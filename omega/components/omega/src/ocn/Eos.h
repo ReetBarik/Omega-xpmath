@@ -20,6 +20,21 @@
 #include "VertCoord.h"
 #include <string>
 
+// TEOS-10 kernels in xpmath float-float (see EosXpmath.h). The single
+// precision library keeps Real. EosCompute is the type the three TEOS-10
+// kernels compute in.
+#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
+#define OMEGA_EOS_XPMATH 1
+#include "EosXpmath.h"
+namespace OMEGA {
+using EosXp::EosCompute;
+}
+#else
+namespace OMEGA {
+using EosCompute = Real;
+}
+#endif
+
 namespace OMEGA {
 
 enum class EosType {
@@ -71,6 +86,13 @@ class Teos10Eos {
 
       parallelForInner(
           Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
+#ifdef OMEGA_EOS_XPMATH
+             // Float-float; the pressure level is clamped as in the code below
+             const I4 KP = Kokkos::max(KMin, Kokkos::min(K + KDisp, KMax));
+             SpecVol(ICell, K) = EosXp::specVol(ConservTemp(ICell, K),
+                                                AbsSalinity(ICell, K),
+                                                Pressure(ICell, KP));
+#else
              Real SpecVolPCoeffs[6];
 
              /// Calculate the local specific volume polynomial pressure
@@ -96,6 +118,7 @@ class Teos10Eos {
                 SpecVol(ICell, K) =
                     calcRefProfile(Pp) + calcDelta(SpecVolPCoeffs, Pp);
              }
+#endif
           });
    }
 
@@ -544,7 +567,11 @@ class Teos10Eos {
 
       parallelForInner(
           Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
+#ifdef OMEGA_EOS_XPMATH
+             EosXp::specVolAndDerivs(
+#else
              calcSpecVolAndDerivsAtPoint(
+#endif
                  ConservTemp(ICell, K), AbsSalinity(ICell, K),
                  Pressure(ICell, K), SpecVol(ICell, K), SpecVolDCt(ICell, K),
                  SpecVolDSa(ICell, K), SpecVolDP(ICell, K));
@@ -884,15 +911,23 @@ class Teos10BruntVaisalaFreqSq {
                  0.5_Real * (Pressure(ICell, K) + Pressure(ICell, K - 1));
              Real SpInt =
                  0.5_Real * (SpecVol(ICell, K) + SpecVol(ICell, K - 1));
+#ifndef OMEGA_EOS_XPMATH
              Real AlphaInt = calcAlpha(SaInt, CtInt, PInt, SpInt);
              Real BetaInt  = calcBeta(SaInt, CtInt, PInt, SpInt);
+#endif
              Real DSa      = AbsSalinity(ICell, K) - AbsSalinity(ICell, K - 1);
              Real DCt      = ConservTemp(ICell, K) - ConservTemp(ICell, K - 1);
              Real DP       = Pressure(ICell, K) - Pressure(ICell, K - 1);
 
+#ifdef OMEGA_EOS_XPMATH
+             // Float-float from the double averages and (exact) differences
+             BruntVaisalaFreqSq(ICell, K) = EosXp::bruntVaisalaFreqSq(
+                 CtInt, SaInt, PInt, SpInt, DSa, DCt, DP);
+#else
              BruntVaisalaFreqSq(ICell, K) = Gravity * Gravity *
                                             (BetaInt * DSa - AlphaInt * DCt) /
                                             (SpInt * DP);
+#endif
           });
    }
 

@@ -52,6 +52,31 @@ if(OMEGA_SINGLE_PRECISION)
   )
 endif()
 
+# Optional: TEOS-10 EOS kernels in xpmath float-float (see ocn/EosXpmath.h).
+# Only the Kokkos-free xp/ headers are used, from an external xpmath install.
+option(OMEGA_ENABLE_XPMATH "Compute the TEOS-10 EOS kernels in xpmath float-float" OFF)
+set(OMEGA_XPMATH_ROOT "" CACHE PATH "xpmath install prefix (contains include/xp)")
+set(OMEGA_XPMATH_TIER "ff" CACHE STRING "xpmath tier: ff or ff_fast")
+set_property(CACHE OMEGA_XPMATH_TIER PROPERTY STRINGS ff ff_fast)
+
+if(OMEGA_ENABLE_XPMATH)
+  if(NOT EXISTS "${OMEGA_XPMATH_ROOT}/include/xp/config.hpp")
+    message(FATAL_ERROR "OMEGA_XPMATH_ROOT must contain include/xp/config.hpp")
+  endif()
+  if(NOT OMEGA_XPMATH_TIER STREQUAL "ff" AND NOT OMEGA_XPMATH_TIER STREQUAL "ff_fast")
+    message(FATAL_ERROR "OMEGA_XPMATH_TIER must be ff or ff_fast")
+  endif()
+  string(TOUPPER "${OMEGA_XPMATH_TIER}" _xp_tier)
+  target_include_directories(OmegaLibFlags SYSTEM INTERFACE ${OMEGA_XPMATH_ROOT}/include)
+  target_compile_definitions(
+      OmegaLibFlags
+      INTERFACE
+      OMEGA_ENABLE_XPMATH=1
+      OMEGA_XPMATH_TIER_${_xp_tier}=1
+      XPMATH_ENABLE_DIAGNOSTICS=0
+  )
+endif()
+
 # Debug builds compile with -g and no -O level, which icpx applies to SYCL
 # device code as -O0. Unoptimized kernels need so much private memory that
 # the GPU runtime's per-kernel private allocations fill a whole PVC tile and
