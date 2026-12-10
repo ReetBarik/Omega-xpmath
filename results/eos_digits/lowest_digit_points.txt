@@ -1,0 +1,579 @@
+# 10 lowest-digit points per (type, quantity). cell/layer are 0-based; for BruntVaisalaFreqSq layer K is the
+# interface between layers K-1 and K. value = kernel output, reference = binary128 reference (as double).
+
+== SpecVol  double  (cap 15.95, median |ref| 9.726e-04)
+  digits 15.253  cell  5581 layer  2  value +9.78029483338262043e-04  reference +9.78029483338262694e-04  relerr 5.59e-16
+      T=28.302 S=35.245 P=2.543e+05 |ref|/median|ref|=1.01e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.272  cell  4089 layer  4  value +9.77173385163793888e-04  reference +9.77173385163794322e-04  relerr 5.35e-16
+      T=25.726 S=35.226 P=4.581e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.278  cell   808 layer  1  value +9.77826053688368854e-04  reference +9.77826053688369288e-04  relerr 5.27e-16
+      T=27.721 S=35.334 P=1.528e+05 |ref|/median|ref|=1.01e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.288  cell  2878 layer  2  value +9.77548979004697364e-04  reference +9.77548979004697798e-04  relerr 5.16e-16
+      T=24.605 S=34.350 P=2.541e+05 |ref|/median|ref|=1.01e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.290  cell  1761 layer  1  value +9.77082440782588374e-04  reference +9.77082440782588808e-04  relerr 5.13e-16
+      T=25.884 S=35.597 P=1.519e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.295  cell  4223 layer  9  value +9.77467898546992330e-04  reference +9.77467898546992764e-04  relerr 5.07e-16
+      T=25.780 S=34.539 P=9.691e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.296  cell  5571 layer  0  value +9.77157992941566408e-04  reference +9.77157992941566841e-04  relerr 5.06e-16
+      T=26.771 S=35.927 P=5.087e+04 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.296  cell  4110 layer  0  value +9.77328169223320867e-04  reference +9.77328169223321301e-04  relerr 5.06e-16
+      T=25.035 S=34.954 P=5.096e+04 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.301  cell   492 layer  0  value +9.78026804543483163e-04  reference +9.78026804543483596e-04  relerr 5.00e-16
+      T=26.978 S=34.783 P=5.064e+04 |ref|/median|ref|=1.01e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.302  cell  2482 layer  5  value +9.77259224257736583e-04  reference +9.77259224257737017e-04  relerr 4.99e-16
+      T=24.911 S=34.708 P=5.602e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+
+== SpecVol  ff  (cap 14.45, median |ref| 9.726e-04)
+  digits 13.804  cell  4995 layer 40  value +9.68633076082688754e-04  reference +9.68633076082703933e-04  relerr 1.57e-14
+      T=3.197 S=34.287 P=1.128e+07 |ref|/median|ref|=9.96e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.822  cell   700 layer 41  value +9.68018105180570160e-04  reference +9.68018105180584796e-04  relerr 1.51e-14
+      T=4.021 S=34.448 P=1.269e+07 |ref|/median|ref|=9.95e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.836  cell  5936 layer 30  value +9.72286195779679951e-04  reference +9.72286195779694155e-04  relerr 1.46e-14
+      T=9.635 S=34.682 P=4.145e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.841  cell  6962 layer  0  value +9.79049635096693183e-04  reference +9.79049635096707277e-04  relerr 1.44e-14
+      T=28.726 S=34.100 P=5.059e+04 |ref|/median|ref|=1.01e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.844  cell  7114 layer  5  value +9.77865209701916926e-04  reference +9.77865209701931021e-04  relerr 1.43e-14
+      T=28.464 S=35.378 P=5.592e+05 |ref|/median|ref|=1.01e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.850  cell  2650 layer 17  value +9.74589338896037632e-04  reference +9.74589338896051402e-04  relerr 1.41e-14
+      T=18.003 S=35.198 P=1.785e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.856  cell  5988 layer  0  value +9.77266899735054761e-04  reference +9.77266899735041101e-04  relerr 1.39e-14
+      T=25.785 S=35.352 P=5.095e+04 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.860  cell  4071 layer  6  value +9.76348247834046834e-04  reference +9.76348247834060278e-04  relerr 1.38e-14
+      T=24.687 S=35.848 P=6.613e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.862  cell  4340 layer  5  value +9.77199073819962072e-04  reference +9.77199073819975516e-04  relerr 1.38e-14
+      T=25.245 S=34.932 P=5.592e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.862  cell  5689 layer  7  value +9.77352580802268167e-04  reference +9.77352580802281611e-04  relerr 1.37e-14
+      T=25.011 S=34.500 P=7.642e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+
+== SpecVol  ff_fast  (cap 14.45, median |ref| 9.726e-04)
+  digits 13.801  cell   490 layer  8  value +9.77325927133967931e-04  reference +9.77325927133983327e-04  relerr 1.58e-14
+      T=26.095 S=34.933 P=8.638e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.820  cell  1419 layer 13  value +9.72800017014715385e-04  reference +9.72800017014730130e-04  relerr 1.51e-14
+      T=-0.156 S=34.156 P=1.374e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.826  cell  4561 layer  3  value +9.76754191173698216e-04  reference +9.76754191173712745e-04  relerr 1.49e-14
+      T=24.500 S=35.372 P=3.566e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.827  cell  3790 layer 21  value +9.73259520591001487e-04  reference +9.73259520591016015e-04  relerr 1.49e-14
+      T=11.440 S=34.867 P=2.261e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.831  cell  6118 layer 56  value +9.52910375860191450e-04  reference +9.52910375860205544e-04  relerr 1.48e-14
+      T=-0.090 S=35.169 P=4.715e+07 |ref|/median|ref|=9.80e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.843  cell  5679 layer  5  value +9.76698621290059132e-04  reference +9.76698621290045038e-04  relerr 1.44e-14
+      T=22.415 S=34.514 P=5.595e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.846  cell  4277 layer 12  value +9.74811513151183778e-04  reference +9.74811513151197656e-04  relerr 1.42e-14
+      T=15.589 S=34.425 P=1.274e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.854  cell  1750 layer 50  value +9.59272354578847783e-04  reference +9.59272354578861227e-04  relerr 1.40e-14
+      T=1.387 S=35.100 P=3.180e+07 |ref|/median|ref|=9.86e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.857  cell  4957 layer  5  value +9.77971305347088982e-04  reference +9.77971305347102643e-04  relerr 1.39e-14
+      T=26.682 S=34.443 P=5.582e+05 |ref|/median|ref|=1.01e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.859  cell  4941 layer 40  value +9.68697981268196173e-04  reference +9.68697981268209617e-04  relerr 1.38e-14
+      T=4.518 S=34.706 P=1.079e+07 |ref|/median|ref|=9.96e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+
+== SpecVolDCt  double  (cap 15.95, median |ref| 1.585e-07)
+  digits 13.381  cell  6015 layer  2  value +1.74033934229370708e-09  reference +1.74033934229363470e-09  relerr 4.16e-14
+      T=-1.176 S=23.724 P=2.501e+05 |ref|/median|ref|=1.10e-02
+      -> |ref| is small against the typical value: close to a zero of the quantity, where the polynomial terms cancel
+  digits 13.857  cell  3644 layer  0  value +1.70073098504294044e-08  reference +1.70073098504291661e-08  relerr 1.39e-14
+      T=-1.520 S=30.283 P=5.031e+04 |ref|/median|ref|=1.07e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.863  cell  5152 layer  0  value +1.69728992535798534e-08  reference +1.69728992535796218e-08  relerr 1.37e-14
+      T=-1.550 S=30.403 P=5.039e+04 |ref|/median|ref|=1.07e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.886  cell   449 layer  2  value +1.86140807571909083e-08  reference +1.86140807571906667e-08  relerr 1.30e-14
+      T=-1.673 S=31.276 P=2.542e+05 |ref|/median|ref|=1.17e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.889  cell  2017 layer  0  value +1.88824278899637306e-08  reference +1.88824278899634858e-08  relerr 1.29e-14
+      T=-1.468 S=30.658 P=5.034e+04 |ref|/median|ref|=1.19e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.895  cell  3646 layer  1  value +1.86764293915312811e-08  reference +1.86764293915310428e-08  relerr 1.27e-14
+      T=-1.423 S=30.294 P=1.506e+05 |ref|/median|ref|=1.18e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.909  cell  2525 layer  3  value +1.94224112534795085e-08  reference +1.94224112534792703e-08  relerr 1.23e-14
+      T=-1.605 S=31.137 P=3.547e+05 |ref|/median|ref|=1.23e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.910  cell  3644 layer  1  value +1.80315285124795904e-08  reference +1.80315285124793687e-08  relerr 1.23e-14
+      T=-1.566 S=30.713 P=1.509e+05 |ref|/median|ref|=1.14e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.913  cell  2520 layer  0  value +1.90576561701501327e-08  reference +1.90576561701499011e-08  relerr 1.22e-14
+      T=-1.616 S=31.368 P=5.085e+04 |ref|/median|ref|=1.20e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.928  cell   666 layer  0  value +1.68087743766643939e-08  reference +1.68087743766641954e-08  relerr 1.18e-14
+      T=-1.473 S=30.009 P=5.035e+04 |ref|/median|ref|=1.06e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+
+== SpecVolDCt  ff  (cap 14.45, median |ref| 1.585e-07)
+  digits 11.868  cell  6015 layer  2  value +1.74033934229599299e-09  reference +1.74033934229363470e-09  relerr 1.36e-12
+      T=-1.176 S=23.724 P=2.501e+05 |ref|/median|ref|=1.10e-02
+      -> |ref| is small against the typical value: close to a zero of the quantity, where the polynomial terms cancel
+  digits 12.256  cell  5154 layer  0  value +1.73935124152190316e-08  reference +1.73935124152286897e-08  relerr 5.55e-13
+      T=-1.375 S=29.767 P=5.026e+04 |ref|/median|ref|=1.10e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.286  cell  2528 layer  0  value +1.77137663758709304e-08  reference +1.77137663758800956e-08  relerr 5.17e-13
+      T=-1.664 S=31.145 P=5.062e+04 |ref|/median|ref|=1.12e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.321  cell   668 layer  0  value +2.46660242299737317e-08  reference +2.46660242299855206e-08  relerr 4.78e-13
+      T=-1.141 S=31.097 P=5.030e+04 |ref|/median|ref|=1.56e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.328  cell  2510 layer  3  value +2.15549413348635250e-08  reference +2.15549413348736530e-08  relerr 4.70e-13
+      T=-1.658 S=32.065 P=3.527e+05 |ref|/median|ref|=1.36e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.336  cell  6511 layer  0  value +1.71642326354215402e-08  reference +1.71642326354294579e-08  relerr 4.61e-13
+      T=-1.629 S=30.814 P=5.085e+04 |ref|/median|ref|=1.08e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.386  cell  7016 layer  1  value +1.91618241623679243e-08  reference +1.91618241623758056e-08  relerr 4.11e-13
+      T=-1.451 S=30.571 P=1.523e+05 |ref|/median|ref|=1.21e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.396  cell  3651 layer  1  value +1.85520590774014689e-08  reference +1.85520590774089235e-08  relerr 4.02e-13
+      T=-1.519 S=30.676 P=1.524e+05 |ref|/median|ref|=1.17e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.399  cell  3658 layer  1  value +2.17372914453205855e-08  reference +2.17372914453292510e-08  relerr 3.99e-13
+      T=-1.362 S=31.016 P=1.508e+05 |ref|/median|ref|=1.37e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.411  cell  2020 layer  2  value +2.13683339087502296e-08  reference +2.13683339087419412e-08  relerr 3.88e-13
+      T=-1.505 S=31.428 P=2.514e+05 |ref|/median|ref|=1.35e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+
+== SpecVolDCt  ff_fast  (cap 14.45, median |ref| 1.585e-07)
+  digits 11.868  cell  6015 layer  2  value +1.74033934229599299e-09  reference +1.74033934229363470e-09  relerr 1.36e-12
+      T=-1.176 S=23.724 P=2.501e+05 |ref|/median|ref|=1.10e-02
+      -> |ref| is small against the typical value: close to a zero of the quantity, where the polynomial terms cancel
+  digits 12.222  cell   307 layer  2  value +2.02366393408030034e-08  reference +2.02366393408151432e-08  relerr 6.00e-13
+      T=-1.617 S=31.556 P=2.512e+05 |ref|/median|ref|=1.28e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.264  cell  4491 layer  4  value +2.16463716401157981e-08  reference +2.16463716401275970e-08  relerr 5.45e-13
+      T=-1.696 S=32.162 P=4.546e+05 |ref|/median|ref|=1.37e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.285  cell  2528 layer  0  value +1.77137663758708907e-08  reference +1.77137663758800724e-08  relerr 5.18e-13
+      T=-1.664 S=31.145 P=5.062e+04 |ref|/median|ref|=1.12e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.310  cell  3655 layer  1  value +1.74442269321999460e-08  reference +1.74442269321913930e-08  relerr 4.90e-13
+      T=-1.556 S=30.481 P=1.526e+05 |ref|/median|ref|=1.10e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.357  cell  2506 layer  1  value +1.93455456456378084e-08  reference +1.93455456456292983e-08  relerr 4.40e-13
+      T=-1.693 S=31.703 P=1.513e+05 |ref|/median|ref|=1.22e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.366  cell  3655 layer  3  value +1.94987973112103467e-08  reference +1.94987973112187343e-08  relerr 4.30e-13
+      T=-1.536 S=30.852 P=3.561e+05 |ref|/median|ref|=1.23e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.387  cell  1358 layer  3  value +2.01963284254853782e-08  reference +2.01963284254770866e-08  relerr 4.11e-13
+      T=3.554 S=8.840 P=3.460e+05 |ref|/median|ref|=1.27e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.392  cell  3652 layer  0  value +1.80191552720174351e-08  reference +1.80191552720101195e-08  relerr 4.06e-13
+      T=-1.556 S=30.765 P=5.067e+04 |ref|/median|ref|=1.14e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.395  cell  3651 layer  1  value +1.85520590774014689e-08  reference +1.85520590774089367e-08  relerr 4.03e-13
+      T=-1.519 S=30.676 P=1.524e+05 |ref|/median|ref|=1.17e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+
+== SpecVolDSa  double  (cap 15.95, median |ref| 7.255e-07)
+  digits 14.001  cell  4485 layer 59  value -6.83448213289692334e-07  reference -6.83448213289685557e-07  relerr 9.97e-15
+      T=0.994 S=35.282 P=5.365e+07 |ref|/median|ref|=9.42e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 14.011  cell  3487 layer 59  value -6.82119640900210828e-07  reference -6.82119640900204157e-07  relerr 9.74e-15
+      T=0.951 S=35.289 P=5.482e+07 |ref|/median|ref|=9.40e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 14.012  cell  5781 layer 53  value -7.00961729965881116e-07  reference -7.00961729965874340e-07  relerr 9.72e-15
+      T=1.096 S=35.073 P=3.953e+07 |ref|/median|ref|=9.66e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 14.013  cell  4482 layer 59  value -6.82562413254049067e-07  reference -6.82562413254042397e-07  relerr 9.71e-15
+      T=1.045 S=35.279 P=5.431e+07 |ref|/median|ref|=9.41e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 14.014  cell  2030 layer 54  value -6.95586940608344900e-07  reference -6.95586940608338124e-07  relerr 9.69e-15
+      T=2.030 S=35.283 P=4.208e+07 |ref|/median|ref|=9.59e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 14.017  cell   165 layer 57  value -6.88302754002881368e-07  reference -6.88302754002874698e-07  relerr 9.62e-15
+      T=0.987 S=35.230 P=4.969e+07 |ref|/median|ref|=9.49e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 14.019  cell  3512 layer 58  value -6.85380743099444271e-07  reference -6.85380743099437706e-07  relerr 9.58e-15
+      T=0.865 S=35.261 P=5.227e+07 |ref|/median|ref|=9.45e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 14.019  cell  6094 layer 52  value -7.02266115122652002e-07  reference -7.02266115122645226e-07  relerr 9.58e-15
+      T=1.953 S=35.206 P=3.699e+07 |ref|/median|ref|=9.68e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 14.020  cell  6939 layer 58  value -6.85869386638297330e-07  reference -6.85869386638290766e-07  relerr 9.55e-15
+      T=0.619 S=35.259 P=5.227e+07 |ref|/median|ref|=9.45e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 14.020  cell  3384 layer 47  value -7.19301961269777938e-07  reference -7.19301961269771055e-07  relerr 9.55e-15
+      T=1.815 S=34.789 P=2.462e+07 |ref|/median|ref|=9.91e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+
+== SpecVolDSa  ff  (cap 14.45, median |ref| 7.255e-07)
+  digits 12.248  cell  3603 layer 23  value -7.20124354137467661e-07  reference -7.20124354137060979e-07  relerr 5.65e-13
+      T=14.711 S=35.830 P=2.554e+06 |ref|/median|ref|=9.93e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.282  cell  2247 layer 59  value -6.82675946415781402e-07  reference -6.82675946415425013e-07  relerr 5.22e-13
+      T=0.657 S=35.295 P=5.483e+07 |ref|/median|ref|=9.41e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.285  cell  2069 layer 44  value -7.26539808991901983e-07  reference -7.26539808991524947e-07  relerr 5.19e-13
+      T=2.623 S=34.833 P=1.792e+07 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.288  cell  2268 layer 18  value -7.11569278311540240e-07  reference -7.11569278311173263e-07  relerr 5.16e-13
+      T=20.231 S=35.607 P=1.889e+06 |ref|/median|ref|=9.81e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.292  cell  4239 layer  3  value -7.58126556994778125e-07  reference -7.58126556995165325e-07  relerr 5.11e-13
+      T=1.030 S=33.152 P=3.550e+05 |ref|/median|ref|=1.05e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.309  cell   823 layer 11  value -7.30147821856036636e-07  reference -7.30147821855678342e-07  relerr 4.91e-13
+      T=11.366 S=34.240 P=1.172e+06 |ref|/median|ref|=1.01e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.313  cell  2721 layer 23  value -7.28774786443289112e-07  reference -7.28774786442934628e-07  relerr 4.86e-13
+      T=11.070 S=34.367 P=2.562e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.315  cell  3787 layer 21  value -7.25803111522064373e-07  reference -7.25803111521712642e-07  relerr 4.85e-13
+      T=12.373 S=35.065 P=2.261e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.317  cell  3095 layer  6  value -7.29037278124403777e-07  reference -7.29037278124052152e-07  relerr 4.82e-13
+      T=12.050 S=34.619 P=6.594e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.318  cell  2455 layer  1  value -7.29298359062935847e-07  reference -7.29298359063286307e-07  relerr 4.81e-13
+      T=12.482 S=34.119 P=1.532e+05 |ref|/median|ref|=1.01e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+
+== SpecVolDSa  ff_fast  (cap 14.45, median |ref| 7.255e-07)
+  digits 12.222  cell  2746 layer 54  value -6.97813467793573472e-07  reference -6.97813467793992435e-07  relerr 6.00e-13
+      T=1.035 S=35.111 P=4.207e+07 |ref|/median|ref|=9.62e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.243  cell  6647 layer 57  value -6.88377820797598047e-07  reference -6.88377820797204282e-07  relerr 5.72e-13
+      T=0.993 S=35.246 P=4.962e+07 |ref|/median|ref|=9.49e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.273  cell  3539 layer 57  value -6.88011265190793021e-07  reference -6.88011265190425832e-07  relerr 5.34e-13
+      T=1.125 S=35.201 P=4.973e+07 |ref|/median|ref|=9.48e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.275  cell  6644 layer  4  value -7.04486741256558511e-07  reference -7.04486741256184652e-07  relerr 5.31e-13
+      T=26.538 S=35.033 P=4.581e+05 |ref|/median|ref|=9.71e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.293  cell  1117 layer 58  value -6.85073900956739164e-07  reference -6.85073900956389869e-07  relerr 5.10e-13
+      T=1.032 S=35.255 P=5.226e+07 |ref|/median|ref|=9.44e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.296  cell  5194 layer  8  value -7.15725864805474542e-07  reference -7.15725864805112647e-07  relerr 5.06e-13
+      T=18.435 S=35.702 P=8.655e+05 |ref|/median|ref|=9.87e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.305  cell  4987 layer 14  value -7.21468618796118727e-07  reference -7.21468618795761173e-07  relerr 4.96e-13
+      T=15.430 S=34.414 P=1.477e+06 |ref|/median|ref|=9.94e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.306  cell  4532 layer  8  value -7.19325775353497391e-07  reference -7.19325775353141532e-07  relerr 4.95e-13
+      T=16.561 S=35.354 P=8.633e+05 |ref|/median|ref|=9.92e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.306  cell    43 layer 45  value -7.23590938767489881e-07  reference -7.23590938767132433e-07  relerr 4.94e-13
+      T=2.584 S=35.025 P=1.999e+07 |ref|/median|ref|=9.97e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 12.308  cell   738 layer 19  value -7.26710712794974371e-07  reference -7.26710712794617029e-07  relerr 4.92e-13
+      T=12.271 S=34.675 P=2.013e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+
+== SpecVolDP  double  (cap 15.95, median |ref| 4.196e-13)
+  digits 15.214  cell  6739 layer  0  value -4.28100037764575501e-13  reference -4.28100037764575249e-13  relerr 6.11e-16
+      T=9.288 S=35.452 P=5.040e+04 |ref|/median|ref|=1.02e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.214  cell  3902 layer 26  value -4.22099978437173315e-13  reference -4.22099978437173062e-13  relerr 6.10e-16
+      T=10.703 S=34.915 P=3.105e+06 |ref|/median|ref|=1.01e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.217  cell  2396 layer 49  value -4.07928450051448547e-13  reference -4.07928450051448295e-13  relerr 6.06e-16
+      T=1.109 S=35.120 P=2.933e+07 |ref|/median|ref|=9.72e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.228  cell  3101 layer 24  value -4.15792086670739806e-13  reference -4.15792086670739553e-13  relerr 5.92e-16
+      T=14.479 S=35.169 P=2.724e+06 |ref|/median|ref|=9.91e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.232  cell  1728 layer  2  value -4.03327796265104598e-13  reference -4.03327796265104345e-13  relerr 5.86e-16
+      T=26.986 S=35.252 P=2.548e+05 |ref|/median|ref|=9.61e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.232  cell  5229 layer 39  value -4.30908016711740533e-13  reference -4.30908016711740280e-13  relerr 5.86e-16
+      T=2.569 S=34.483 P=1.000e+07 |ref|/median|ref|=1.03e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.234  cell  1949 layer 27  value -4.22632233310281343e-13  reference -4.22632233310281090e-13  relerr 5.84e-16
+      T=10.477 S=34.622 P=3.322e+06 |ref|/median|ref|=1.01e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.235  cell  6677 layer 15  value -4.41967158629464961e-13  reference -4.41967158629464709e-13  relerr 5.82e-16
+      T=3.480 S=33.302 P=1.581e+06 |ref|/median|ref|=1.05e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.237  cell  2553 layer  4  value -4.13999388988459059e-13  reference -4.13999388988458807e-13  relerr 5.79e-16
+      T=17.559 S=35.235 P=4.569e+05 |ref|/median|ref|=9.87e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.238  cell  2747 layer 11  value -4.03474803440348111e-13  reference -4.03474803440347859e-13  relerr 5.78e-16
+      T=26.240 S=34.770 P=1.170e+06 |ref|/median|ref|=9.62e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+
+== SpecVolDP  ff  (cap 14.45, median |ref| 4.196e-13)
+  digits 13.606  cell  4843 layer 59  value -3.77171157113873584e-13  reference -3.77171157113882924e-13  relerr 2.48e-14
+      T=0.645 S=35.292 P=5.483e+07 |ref|/median|ref|=8.99e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.669  cell  5867 layer  1  value -4.41665790152533628e-13  reference -4.41665790152543069e-13  relerr 2.14e-14
+      T=4.923 S=32.475 P=1.526e+05 |ref|/median|ref|=1.05e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.703  cell  1256 layer  8  value -4.03152450988258441e-13  reference -4.03152450988266418e-13  relerr 1.98e-14
+      T=27.336 S=34.490 P=8.654e+05 |ref|/median|ref|=9.61e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.708  cell  6536 layer 29  value -4.16637774358621660e-13  reference -4.16637774358629839e-13  relerr 1.96e-14
+      T=13.088 S=35.157 P=3.840e+06 |ref|/median|ref|=9.93e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.712  cell  4983 layer 31  value -4.20793731475352797e-13  reference -4.20793731475360976e-13  relerr 1.94e-14
+      T=11.015 S=34.083 P=4.522e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.717  cell   233 layer  1  value -4.20129464547027498e-13  reference -4.20129464547035576e-13  relerr 1.92e-14
+      T=14.061 S=34.908 P=1.527e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.719  cell  1075 layer  4  value -4.27331160333826650e-13  reference -4.27331160333834829e-13  relerr 1.91e-14
+      T=10.367 S=34.105 P=4.568e+05 |ref|/median|ref|=1.02e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.721  cell  4692 layer  2  value -4.07486287507331727e-13  reference -4.07486287507339502e-13  relerr 1.90e-14
+      T=25.452 S=33.014 P=2.537e+05 |ref|/median|ref|=9.71e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.722  cell  2267 layer  0  value -4.04793463815699744e-13  reference -4.04793463815707418e-13  relerr 1.90e-14
+      T=25.081 S=35.782 P=5.073e+04 |ref|/median|ref|=9.65e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.723  cell  5975 layer  2  value -4.03033311309975525e-13  reference -4.03033311309983149e-13  relerr 1.89e-14
+      T=26.513 S=35.878 P=2.520e+05 |ref|/median|ref|=9.61e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+
+== SpecVolDP  ff_fast  (cap 14.45, median |ref| 4.196e-13)
+  digits 13.696  cell  6430 layer 36  value -4.35767971536372947e-13  reference -4.35767971536381732e-13  relerr 2.01e-14
+      T=2.173 S=34.445 P=7.210e+06 |ref|/median|ref|=1.04e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.696  cell  4152 layer 28  value -4.29675706039229279e-13  reference -4.29675706039237912e-13  relerr 2.01e-14
+      T=7.022 S=34.278 P=3.570e+06 |ref|/median|ref|=1.02e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.707  cell  4002 layer 11  value -4.04797544133420476e-13  reference -4.04797544133412499e-13  relerr 1.96e-14
+      T=24.600 S=35.030 P=1.173e+06 |ref|/median|ref|=9.65e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.707  cell  6217 layer 55  value -3.90335162114072347e-13  reference -3.90335162114080021e-13  relerr 1.96e-14
+      T=0.866 S=35.232 P=4.360e+07 |ref|/median|ref|=9.30e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.711  cell    55 layer  6  value -4.16872818867822984e-13  reference -4.16872818867831112e-13  relerr 1.95e-14
+      T=14.897 S=35.872 P=6.584e+05 |ref|/median|ref|=9.94e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.714  cell  1345 layer 54  value -3.89747372569348480e-13  reference -3.89747372569340958e-13  relerr 1.93e-14
+      T=1.975 S=35.297 P=4.209e+07 |ref|/median|ref|=9.29e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.722  cell   881 layer 19  value -4.16725698659490329e-13  reference -4.16725698659498205e-13  relerr 1.90e-14
+      T=14.687 S=34.903 P=2.011e+06 |ref|/median|ref|=9.93e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.722  cell   797 layer 31  value -4.44123503937418016e-13  reference -4.44123503937426447e-13  relerr 1.89e-14
+      T=0.349 S=34.591 P=4.499e+06 |ref|/median|ref|=1.06e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.723  cell  3726 layer 14  value -4.28991366716239902e-13  reference -4.28991366716248030e-13  relerr 1.89e-14
+      T=8.669 S=34.326 P=1.477e+06 |ref|/median|ref|=1.02e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.724  cell  4587 layer 47  value -4.13413853176160046e-13  reference -4.13413853176167871e-13  relerr 1.89e-14
+      T=1.571 S=34.779 P=2.462e+07 |ref|/median|ref|=9.85e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+
+== BruntVaisalaFreqSq  double  (cap 15.95, median |ref| 1.398e-05)
+  digits  9.960  cell   245 layer  1  value +1.30417990524973103e-09  reference +1.30417990539288166e-09  relerr 1.10e-10
+      T=22.804 S=35.402 P=1.525e+05 |ref|/median|ref|=9.33e-05 dCt=-1.875e-01 dSa=-7.255e-02 cancel=|t1+t2|/(|t1|+|t2|)=1.19e-05 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits 10.046  cell  6319 layer 25  value +1.06217499789037925e-11  reference +1.06217499798597710e-11  relerr 9.00e-11
+      T=9.645 S=34.588 P=2.908e+06 |ref|/median|ref|=7.60e-07 dCt=-1.364e-02 dSa=-3.041e-03 cancel=|t1+t2|/(|t1|+|t2|)=4.29e-06 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits 10.143  cell  5906 layer 20  value +2.20087512674173182e-09  reference +2.20087512658324525e-09  relerr 7.20e-11
+      T=1.238 S=33.558 P=2.113e+06 |ref|/median|ref|=1.57e-04 dCt=4.829e-01 dSa=4.156e-02 cancel=|t1+t2|/(|t1|+|t2|)=1.41e-04 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits 10.305  cell  2108 layer  3  value +7.41292035585665586e-10  reference +7.41292035622415566e-10  relerr 4.96e-11
+      T=17.671 S=36.497 P=3.544e+05 |ref|/median|ref|=5.30e-05 dCt=-3.015e-02 dSa=-9.866e-03 cancel=|t1+t2|/(|t1|+|t2|)=5.24e-05 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits 10.834  cell  3930 layer 11  value -7.12558751863088241e-10  reference -7.12558751873531603e-10  relerr 1.47e-11
+      T=11.600 S=35.180 P=1.171e+06 |ref|/median|ref|=5.10e-05 dCt=1.241e-02 dSa=3.058e-03 cancel=|t1+t2|/(|t1|+|t2|)=1.60e-04 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits 11.051  cell  6011 layer  9  value -1.89887302151458372e-09  reference -1.89887302153148095e-09  relerr 8.90e-12
+      T=5.818 S=33.745 P=9.209e+05 |ref|/median|ref|=1.36e-04 dCt=2.159e-02 dSa=3.417e-03 cancel=|t1+t2|/(|t1|+|t2|)=2.41e-04 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits 11.249  cell  3266 layer 15  value +2.46182230502996527e-08  reference +2.46182230504385033e-08  relerr 5.64e-12
+      T=20.215 S=35.466 P=1.575e+06 |ref|/median|ref|=1.76e-03 dCt=-2.300e-01 dSa=-8.274e-02 cancel=|t1+t2|/(|t1|+|t2|)=2.08e-04 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits 11.282  cell  5953 layer  2  value -3.78848109542058262e-08  reference -3.78848109540079050e-08  relerr 5.22e-12
+      T=22.850 S=35.450 P=2.543e+05 |ref|/median|ref|=2.71e-03 dCt=-1.463e-01 dSa=-5.674e-02 cancel=|t1+t2|/(|t1|+|t2|)=4.75e-04 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits 11.299  cell  5697 layer  1  value +1.28463859410419097e-08  reference +1.28463859411064927e-08  relerr 5.03e-12
+      T=27.594 S=34.036 P=1.524e+05 |ref|/median|ref|=9.19e-04 dCt=-5.627e-02 dSa=-2.461e-02 cancel=|t1+t2|/(|t1|+|t2|)=3.75e-04 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits 11.311  cell  5281 layer 34  value +1.33274897709447762e-08  reference +1.33274897710099233e-08  relerr 4.89e-12
+      T=9.537 S=34.761 P=5.880e+06 |ref|/median|ref|=9.53e-04 dCt=-3.936e-01 dSa=-9.176e-02 cancel=|t1+t2|/(|t1|+|t2|)=5.11e-04 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+
+== BruntVaisalaFreqSq  ff  (cap 14.45, median |ref| 1.398e-05)
+  digits  8.048  cell  6319 layer 25  value +1.06217505609869638e-11  reference +1.06217504657884451e-11  relerr 8.96e-09
+      T=9.645 S=34.588 P=2.908e+06 |ref|/median|ref|=7.60e-07 dCt=-1.364e-02 dSa=-3.041e-03 cancel=|t1+t2|/(|t1|+|t2|)=4.29e-06 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits  9.152  cell  5906 layer 20  value +2.20087512812267097e-09  reference +2.20087512657063199e-09  relerr 7.05e-10
+      T=1.238 S=33.558 P=2.113e+06 |ref|/median|ref|=1.57e-04 dCt=4.829e-01 dSa=4.156e-02 cancel=|t1+t2|/(|t1|+|t2|)=1.41e-04 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits  9.288  cell  2108 layer  3  value +7.41292035240399054e-10  reference +7.41292035622374621e-10  relerr 5.15e-10
+      T=17.671 S=36.497 P=3.544e+05 |ref|/median|ref|=5.30e-05 dCt=-3.015e-02 dSa=-9.866e-03 cancel=|t1+t2|/(|t1|+|t2|)=5.24e-05 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits  9.913  cell  6319 layer 24  value -1.68018662094330892e-09  reference -1.68018662073795078e-09  relerr 1.22e-10
+      T=9.659 S=34.591 P=2.727e+06 |ref|/median|ref|=1.20e-04 dCt=-1.153e-02 dSa=-2.570e-03 cancel=|t1+t2|/(|t1|+|t2|)=7.30e-04 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits  9.983  cell   245 layer  1  value +1.30418156424547664e-09  reference +1.30418156438124510e-09  relerr 1.04e-10
+      T=22.804 S=35.402 P=1.525e+05 |ref|/median|ref|=9.33e-05 dCt=-1.875e-01 dSa=-7.255e-02 cancel=|t1+t2|/(|t1|+|t2|)=1.19e-05 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits 10.092  cell  3266 layer 15  value +2.46182230584094638e-08  reference +2.46182230564184765e-08  relerr 8.09e-11
+      T=20.215 S=35.466 P=1.575e+06 |ref|/median|ref|=1.76e-03 dCt=-2.300e-01 dSa=-8.274e-02 cancel=|t1+t2|/(|t1|+|t2|)=2.08e-04 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits 10.134  cell  5953 layer  2  value -3.78848109577546031e-08  reference -3.78848109549714778e-08  relerr 7.35e-11
+      T=22.850 S=35.450 P=2.543e+05 |ref|/median|ref|=2.71e-03 dCt=-1.463e-01 dSa=-5.674e-02 cancel=|t1+t2|/(|t1|+|t2|)=4.75e-04 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits 10.149  cell  5697 layer  1  value +1.28463859332142896e-08  reference +1.28463859323026804e-08  relerr 7.10e-11
+      T=27.594 S=34.036 P=1.524e+05 |ref|/median|ref|=9.19e-04 dCt=-5.627e-02 dSa=-2.461e-02 cancel=|t1+t2|/(|t1|+|t2|)=3.75e-04 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits 10.183  cell  4028 layer 19  value +1.21200039180742785e-08  reference +1.21200039188691676e-08  relerr 6.56e-11
+      T=-0.538 S=34.469 P=2.012e+06 |ref|/median|ref|=8.67e-04 dCt=1.147e-01 dSa=7.195e-03 cancel=|t1+t2|/(|t1|+|t2|)=1.28e-03 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits 10.186  cell  5900 layer  1  value -2.18535481671594969e-08  reference -2.18535481657367794e-08  relerr 6.51e-11
+      T=22.946 S=33.993 P=1.530e+05 |ref|/median|ref|=1.56e-03 dCt=-4.467e-02 dSa=-1.719e-02 cancel=|t1+t2|/(|t1|+|t2|)=9.07e-04 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+
+== BruntVaisalaFreqSq  ff_fast  (cap 14.45, median |ref| 1.398e-05)
+  digits  8.051  cell  6319 layer 25  value +1.06217500742277890e-11  reference +1.06217499798121661e-11  relerr 8.89e-09
+      T=9.645 S=34.588 P=2.908e+06 |ref|/median|ref|=7.60e-07 dCt=-1.364e-02 dSa=-3.041e-03 cancel=|t1+t2|/(|t1|+|t2|)=4.29e-06 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits  9.139  cell  5906 layer 20  value +2.20087512370940432e-09  reference +2.20087512211047537e-09  relerr 7.26e-10
+      T=1.238 S=33.558 P=2.113e+06 |ref|/median|ref|=1.57e-04 dCt=4.829e-01 dSa=4.156e-02 cancel=|t1+t2|/(|t1|+|t2|)=1.41e-04 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits  9.240  cell  2108 layer  3  value +7.41292035194158831e-10  reference +7.41292035620858916e-10  relerr 5.76e-10
+      T=17.671 S=36.497 P=3.544e+05 |ref|/median|ref|=5.30e-05 dCt=-3.015e-02 dSa=-9.866e-03 cancel=|t1+t2|/(|t1|+|t2|)=5.24e-05 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits  9.337  cell   245 layer  1  value +1.30418155668379514e-09  reference +1.30418155728426271e-09  relerr 4.60e-10
+      T=22.804 S=35.402 P=1.525e+05 |ref|/median|ref|=9.33e-05 dCt=-1.875e-01 dSa=-7.255e-02 cancel=|t1+t2|/(|t1|+|t2|)=1.19e-05 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits  9.690  cell  6787 layer  1  value +4.69921118271562675e-09  reference +4.69921118367534899e-09  relerr 2.04e-10
+      T=1.209 S=33.662 P=1.529e+05 |ref|/median|ref|=3.36e-04 dCt=-6.813e-02 dSa=-5.669e-03 cancel=|t1+t2|/(|t1|+|t2|)=5.49e-04 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits  9.735  cell  5697 layer  1  value +1.28463871710164573e-08  reference +1.28463871686494320e-08  relerr 1.84e-10
+      T=27.594 S=34.036 P=1.524e+05 |ref|/median|ref|=9.19e-04 dCt=-5.627e-02 dSa=-2.461e-02 cancel=|t1+t2|/(|t1|+|t2|)=3.75e-04 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits  9.794  cell  6011 layer  9  value -1.89887302183660389e-09  reference -1.89887302153114139e-09  relerr 1.61e-10
+      T=5.818 S=33.745 P=9.209e+05 |ref|/median|ref|=1.36e-04 dCt=2.159e-02 dSa=3.417e-03 cancel=|t1+t2|/(|t1|+|t2|)=2.41e-04 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits  9.816  cell  6319 layer 24  value -1.68018662064051118e-09  reference -1.68018662038375308e-09  relerr 1.53e-10
+      T=9.659 S=34.591 P=2.727e+06 |ref|/median|ref|=1.20e-04 dCt=-1.153e-02 dSa=-2.570e-03 cancel=|t1+t2|/(|t1|+|t2|)=7.30e-04 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits  9.818  cell  5281 layer 34  value +1.33274897690389719e-08  reference +1.33274897710677862e-08  relerr 1.52e-10
+      T=9.537 S=34.761 P=5.880e+06 |ref|/median|ref|=9.53e-04 dCt=-3.936e-01 dSa=-9.176e-02 cancel=|t1+t2|/(|t1|+|t2|)=5.11e-04 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+  digits 10.113  cell  5900 layer  1  value -2.18535481553433211e-08  reference -2.18535481536580564e-08  relerr 7.71e-11
+      T=22.946 S=33.993 P=1.530e+05 |ref|/median|ref|=1.56e-03 dCt=-4.467e-02 dSa=-1.719e-02 cancel=|t1+t2|/(|t1|+|t2|)=9.07e-04 (layer-averaged derivatives, approximate)
+      -> near a zero crossing of N2 (density-compensated T/S jump: the two terms cancel)
+
+== SpecVolDisplaced  double  (cap 15.95, median |ref| 9.740e-04)
+  digits 15.408  cell   808 layer  1  value +9.77887611001817267e-04  reference +9.77887611001817701e-04  relerr 3.91e-16
+      T=27.721 S=35.334 P=1.528e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.414  cell  5773 layer 15  value +9.76830502406389641e-04  reference +9.76830502406390074e-04  relerr 3.85e-16
+      T=23.700 S=35.148 P=1.580e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.422  cell  4223 layer  9  value +9.77860417043439597e-04  reference +9.77860417043440030e-04  relerr 3.79e-16
+      T=25.780 S=34.539 P=9.691e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.425  cell   911 layer  1  value +9.77097876616005601e-04  reference +9.77097876616006035e-04  relerr 3.76e-16
+      T=21.909 S=34.085 P=1.528e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.425  cell  3390 layer  1  value +9.77640712218294430e-04  reference +9.77640712218294863e-04  relerr 3.76e-16
+      T=26.107 S=34.987 P=1.524e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.425  cell  5581 layer  2  value +9.78131782822284348e-04  reference +9.78131782822284782e-04  relerr 3.76e-16
+      T=28.302 S=35.245 P=2.543e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.427  cell  2052 layer  0  value +9.78177673508315738e-04  reference +9.78177673508316171e-04  relerr 3.74e-16
+      T=26.752 S=34.501 P=5.087e+04 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.427  cell  3575 layer  6  value +9.76829057667505775e-04  reference +9.76829057667506209e-04  relerr 3.74e-16
+      T=20.681 S=34.015 P=6.618e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.428  cell  4089 layer  4  value +9.77358718294132293e-04  reference +9.77358718294132726e-04  relerr 3.73e-16
+      T=25.726 S=35.226 P=4.581e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 15.429  cell  7004 layer  7  value +9.76772001075372313e-04  reference +9.76772001075372747e-04  relerr 3.72e-16
+      T=25.575 S=35.994 P=7.604e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+
+== SpecVolDisplaced  ff  (cap 14.45, median |ref| 9.740e-04)
+  digits 13.823  cell  4995 layer 40  value +9.73548368764788966e-04  reference +9.73548368764803602e-04  relerr 1.50e-14
+      T=3.197 S=34.287 P=1.128e+07 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.859  cell   490 layer 14  value +9.76427684600011860e-04  reference +9.76427684600025413e-04  relerr 1.38e-14
+      T=21.899 S=35.022 P=1.474e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.885  cell  6804 layer 23  value +9.74549386943462741e-04  reference +9.74549386943450056e-04  relerr 1.30e-14
+      T=15.077 S=35.374 P=2.546e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.886  cell  1194 layer 25  value +9.74852922219975743e-04  reference +9.74852922219963058e-04  relerr 1.30e-14
+      T=17.484 S=35.689 P=2.873e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.889  cell  2650 layer 17  value +9.75326505530895241e-04  reference +9.75326505530907818e-04  relerr 1.29e-14
+      T=18.003 S=35.198 P=1.785e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.890  cell   700 layer 41  value +9.73504418896480039e-04  reference +9.73504418896492616e-04  relerr 1.29e-14
+      T=4.021 S=34.448 P=1.269e+07 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.890  cell  6082 layer 17  value +9.74401735807477187e-04  reference +9.74401735807489764e-04  relerr 1.29e-14
+      T=13.625 S=35.171 P=1.785e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.904  cell   766 layer  3  value +9.75366388583680070e-04  reference +9.75366388583692213e-04  relerr 1.25e-14
+      T=22.240 S=36.644 P=3.564e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.905  cell  3099 layer 15  value +9.74366208661121207e-04  reference +9.74366208661133350e-04  relerr 1.25e-14
+      T=12.617 S=34.954 P=1.573e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.908  cell  2104 layer 21  value +9.74128481527504388e-04  reference +9.74128481527516423e-04  relerr 1.24e-14
+      T=14.721 S=35.853 P=2.265e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+
+== SpecVolDisplaced  ff_fast  (cap 14.45, median |ref| 9.740e-04)
+  digits 13.829  cell  4277 layer 12  value +9.75343725616990148e-04  reference +9.75343725617004568e-04  relerr 1.48e-14
+      T=15.589 S=34.425 P=1.274e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.861  cell  1419 layer 13  value +9.73420604399703043e-04  reference +9.73420604399716487e-04  relerr 1.38e-14
+      T=-0.156 S=34.156 P=1.374e+06 |ref|/median|ref|=9.99e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.871  cell  3790 layer 21  value +9.74216846918433792e-04  reference +9.74216846918446911e-04  relerr 1.35e-14
+      T=11.440 S=34.867 P=2.261e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.873  cell  3165 layer 18  value +9.73855962769827437e-04  reference +9.73855962769840447e-04  relerr 1.34e-14
+      T=4.986 S=34.110 P=1.893e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.885  cell  4800 layer  7  value +9.76451098743571187e-04  reference +9.76451098743583872e-04  relerr 1.30e-14
+      T=21.987 S=35.022 P=7.627e+05 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.887  cell  3106 layer 31  value +9.74186034224611141e-04  reference +9.74186034224623718e-04  relerr 1.30e-14
+      T=13.198 S=35.353 P=4.469e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.894  cell  3699 layer 27  value +9.74238838337353197e-04  reference +9.74238838337365665e-04  relerr 1.28e-14
+      T=11.428 S=34.834 P=3.328e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.899  cell  4941 layer 40  value +9.73361224009325690e-04  reference +9.73361224009337942e-04  relerr 1.26e-14
+      T=4.518 S=34.706 P=1.079e+07 |ref|/median|ref|=9.99e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.900  cell  1717 layer 42  value +9.72981679610973658e-04  reference +9.72981679610985910e-04  relerr 1.26e-14
+      T=0.757 S=34.798 P=1.425e+07 |ref|/median|ref|=9.99e-01
+      -> no cancellation: tail of the ordinary rounding-error distribution
+  digits 13.901  cell  6000 layer 13  value +9.74391106386925110e-04  reference +9.74391106386937361e-04  relerr 1.26e-14
+      T=13.965 S=35.278 P=1.375e+06 |ref|/median|ref|=1.00e+00
+      -> no cancellation: tail of the ordinary rounding-error distribution
+
