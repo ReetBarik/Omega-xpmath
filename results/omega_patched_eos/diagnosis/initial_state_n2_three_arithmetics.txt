@@ -1,0 +1,2 @@
+interfaces 354859; N2<0: base 5968 ff 5968 quad 5968; sign(base)!=sign(ff): 0, base!=quad: 0, ff!=quad: 0
+worst plain relative error vs quad: base 2.53e-11, ff 4.64e-10

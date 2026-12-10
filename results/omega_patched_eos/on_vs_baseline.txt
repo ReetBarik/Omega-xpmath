@@ -1,0 +1,64 @@
+ran /vast/projects/pepper_hep/rbarik_omega_run/build-patched-ff -> /vast/projects/pepper_hep/rbarik_omega_run/runs/ff5 (exit 0)
+[info] [OceanDriver.cpp:58] OMEGA successfully completed
+ran /vast/projects/pepper_hep/rbarik_omega_run/build-patched-ff -> /vast/projects/pepper_hep/rbarik_omega_run/runs/ff60 (exit 0)
+[info] [OceanDriver.cpp:58] OMEGA successfully completed
+ran /vast/projects/pepper_hep/rbarik_omega_run/build-patched-ff_fast -> /vast/projects/pepper_hep/rbarik_omega_run/runs/ff_fast5 (exit 0)
+[info] [OceanDriver.cpp:58] OMEGA successfully completed
+ran /vast/projects/pepper_hep/rbarik_omega_run/build-patched-ff_fast -> /vast/projects/pepper_hep/rbarik_omega_run/runs/ff_fast60 (exit 0)
+[info] [OceanDriver.cpp:58] OMEGA successfully completed
+# baseline vs ff, 5 steps  (A=/vast/projects/pepper_hep/rbarik_omega_run/runs/base5/final_state.nc  B=/vast/projects/pepper_hep/rbarik_omega_run/runs/ff5/final_state.nc)
+field                    bitwise  max_abs    rms_abs    rel_max    rel_rms    nNaN
+Temperature              no       1.113e-02  2.519e-05  4.263e-04  2.268e-06  0
+Salinity                 no       8.727e-03  1.893e-05  2.541e-04  5.927e-07  0
+PseudoThickness          no       5.333e-08  1.031e-10  5.210e-09  9.800e-13  0
+NormalVelocity           no       2.085e-05  4.440e-08  1.568e-02  7.999e-06  387542
+SshCell                  no       4.053e-08  7.705e-10  1.568e-05  7.412e-09  0
+SpecVol                  no       2.850e-09  6.176e-12  2.914e-06  6.929e-09  134336
+BruntVaisalaFreqSq       no       5.628e-06  1.130e-08  1.308e+00  1.339e-04  134336
+SpecVolDCt               no       9.497e-11  2.155e-13  3.190e-04  1.304e-06  134336
+SpecVolDSa               no       2.261e-11  5.099e-14  3.203e-05  7.654e-08  134336
+SpecVolDP                no       2.125e-17  4.762e-20  5.243e-05  1.236e-07  134336
+SpecVolDisplaced         no       2.855e-09  6.185e-12  2.919e-06  6.912e-09  134336
+DepthMeanSpecificVolume  no       2.373e-15  3.969e-17  2.452e-12  4.111e-14  0
+# baseline vs ff, 60 steps  (A=/vast/projects/pepper_hep/rbarik_omega_run/runs/base60/final_state.nc  B=/vast/projects/pepper_hep/rbarik_omega_run/runs/ff60/final_state.nc)
+field                    bitwise  max_abs    rms_abs    rel_max    rel_rms    nNaN
+Temperature              no       1.665e-03  3.945e-06  9.166e-05  3.552e-07  134336
+Salinity                 no       4.832e-04  1.201e-06  1.332e-05  3.760e-08  134336
+PseudoThickness          no       1.914e-08  1.817e-10  1.870e-09  1.727e-12  134336
+NormalVelocity           no       1.069e-05  2.858e-08  1.248e-02  4.683e-07  387542
+SshCell                  no       3.217e-07  4.300e-09  1.683e-05  9.636e-09  0
+SpecVol                  no       1.376e-10  3.534e-13  1.412e-07  3.965e-10  134336
+BruntVaisalaFreqSq       no       2.252e-07  6.938e-10  1.111e+00  8.187e-06  134336
+SpecVolDCt               no       1.466e-11  3.400e-14  6.157e-05  2.057e-07  134336
+SpecVolDSa               no       3.287e-12  7.519e-15  4.588e-06  1.129e-08  134336
+SpecVolDP                no       2.881e-18  6.512e-21  6.991e-06  1.690e-08  134336
+SpecVolDisplaced         no       1.372e-10  3.529e-13  1.408e-07  3.944e-10  134336
+DepthMeanSpecificVolume  no       7.176e-14  9.038e-16  7.450e-11  9.361e-13  0
+# baseline vs ff_fast, 5 steps  (A=/vast/projects/pepper_hep/rbarik_omega_run/runs/base5/final_state.nc  B=/vast/projects/pepper_hep/rbarik_omega_run/runs/ff_fast5/final_state.nc)
+field                    bitwise  max_abs    rms_abs    rel_max    rel_rms    nNaN
+Temperature              no       1.737e-02  5.143e-05  3.532e-03  4.631e-06  0
+Salinity                 no       8.727e-03  2.351e-05  2.541e-04  7.363e-07  0
+PseudoThickness          no       4.384e-08  1.416e-10  4.283e-09  1.346e-12  0
+NormalVelocity           no       2.114e-05  5.570e-08  1.018e-02  1.004e-05  387542
+SshCell                  no       4.336e-08  1.261e-09  4.799e-05  1.213e-08  0
+SpecVol                  no       2.850e-09  6.745e-12  2.914e-06  7.568e-09  134336
+BruntVaisalaFreqSq       no       5.628e-06  1.234e-08  1.308e+00  1.463e-04  134336
+SpecVolDCt               no       1.981e-10  5.193e-13  1.927e-03  3.142e-06  134336
+SpecVolDSa               no       4.658e-11  1.214e-13  6.221e-05  1.822e-07  134336
+SpecVolDP                no       4.338e-17  1.124e-19  9.819e-05  2.917e-07  134336
+SpecVolDisplaced         no       2.855e-09  6.752e-12  2.919e-06  7.546e-09  134336
+DepthMeanSpecificVolume  no       1.904e-14  2.278e-16  1.976e-11  2.360e-13  0
+# baseline vs ff_fast, 60 steps  (A=/vast/projects/pepper_hep/rbarik_omega_run/runs/base60/final_state.nc  B=/vast/projects/pepper_hep/rbarik_omega_run/runs/ff_fast60/final_state.nc)
+field                    bitwise  max_abs    rms_abs    rel_max    rel_rms    nNaN
+Temperature              no       1.761e-02  4.495e-05  3.552e-03  4.047e-06  134336
+Salinity                 no       5.869e-03  1.278e-05  1.712e-04  4.002e-07  134336
+PseudoThickness          no       1.032e-07  4.864e-10  1.036e-08  4.622e-12  134336
+NormalVelocity           no       2.731e-05  5.591e-08  1.279e-02  9.162e-07  387542
+SshCell                  no       7.056e-06  9.084e-08  1.284e-05  2.036e-07  0
+SpecVol                  no       1.482e-09  3.207e-12  1.520e-06  3.598e-09  134336
+BruntVaisalaFreqSq       no       2.151e-06  5.379e-09  2.084e+00  6.348e-05  134336
+SpecVolDCt               no       1.980e-10  4.681e-13  1.914e-03  2.832e-06  134336
+SpecVolDSa               no       4.615e-11  1.084e-13  6.166e-05  1.627e-07  134336
+SpecVolDP                no       4.252e-17  9.941e-20  9.628e-05  2.579e-07  134336
+SpecVolDisplaced         no       1.472e-09  3.195e-12  1.509e-06  3.571e-09  134336
+DepthMeanSpecificVolume  no       2.464e-11  3.297e-13  2.528e-08  3.414e-10  0

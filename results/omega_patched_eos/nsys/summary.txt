@@ -1,0 +1,20 @@
+rounds per variant: {'baseline': 3, 'ff': 3, 'ff_fast': 3} (medians; min..max over rounds in parentheses)
+
+per-launch duration [us]     regs   | baseline                 | ff                       | ff_fast                 
+computeSpecVolAndDerivs      52/48/48 |    233.6 (233.6..233.7)  |    116.5 (116.5..116.6)  |     79.1 (78.9..79.1)   
+computeBruntVaisalaFreqSq    62/49/56 |    167.8 (167.7..167.8)  |     76.9 (76.8..77.0)    |     57.1 (57.0..57.1)   
+computeSpecVolDisp           34/32/32 |    107.8 (107.8..107.9)  |     51.5 (51.5..51.6)    |     34.5 (34.5..34.6)   
+
+speedup vs baseline (median of per-launch durations):
+  computeSpecVolAndDerivs      ff 2.01x   ff_fast 2.95x   (launches/step 4)
+  computeBruntVaisalaFreqSq    ff 2.18x   ff_fast 2.94x   (launches/step 5)
+  computeSpecVolDisp           ff 2.09x   ff_fast 3.12x   (launches/step 5)
+
+per step [us]:
+  step wall                        baseline   9104.2 (9102.7..9106.1) | ff   7866.2 (7860.0..7891.8) | ff_fast   7551.5 (7529.5..7587.2)   speedup ff 1.157x ff_fast 1.206x
+  GPU busy                         baseline   7994.7 (7993.5..7997.4) | ff   6789.1 (6786.7..6793.4) | ff_fast   6452.7 (6452.2..6455.7)   speedup ff 1.178x ff_fast 1.239x
+  EOS family (all Eos:: kernels)   baseline   2327.7 (2327.5..2327.7) | ff   1123.3 (1122.6..1124.3) | ff_fast    789.9 (788.5..789.9)   speedup ff 2.072x ff_fast 2.947x
+  three TEOS-10 EOS kernels/step    baseline 2312.5 | ff 1108.1 | ff_fast 774.6
+  EOS share of step                 baseline 25.6% | ff 14.3% | ff_fast 10.5%
+
+GPU log: 185 samples; sm clock MHz min/median/max while busy: 2070/2070/2070; temp C min/max 31/36; power W max 319; throttle-reason values seen: ['0x0000000000000000', '0x0000000000000001']

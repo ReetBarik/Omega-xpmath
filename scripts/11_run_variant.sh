@@ -8,7 +8,7 @@ b=$1; cfg=$2; rundir=$3; shift 3 || true
 [ "${1:-}" = "--" ] && shift
 rm -rf "$rundir"; mkdir -p "$rundir"
 cp "$cfg" "$rundir/omega.yml"
-ln -sf "$MESH_DIR/OmegaMesh.nc" "$rundir/OmegaMesh.nc"
+ln -sf "${MESH_FILE:-$MESH_DIR/OmegaMesh.nc}" "$rundir/OmegaMesh.nc"   # MESH_FILE: optional alternative mesh/initial state
 source "$b/omega_env.sh"
 strip_gcc_ld
 cd "$rundir"

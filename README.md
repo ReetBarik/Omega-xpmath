@@ -6,7 +6,7 @@ Scripts, standalone studies and raw results for a case study of
 component of E3SM, on JLSE (NVIDIA GB300, aarch64).
 
 This repository contains **no Omega source**. `scripts/00_fetch_omega.sh` clones upstream Omega at
-the commit pinned in `pins.env`; patches (none yet) live in `patches/`.
+the commit pinned in `pins.env`; patches live in `patches/` (`0001-xpmath-eos.patch`).
 
 ## Status: what has and has not been shown
 
@@ -18,11 +18,13 @@ the commit pinned in `pins.env`; patches (none yet) live in `patches/`.
 | Float pressure-gradient error is dominated by rounding of stored heights/pressures, not by the anchor arithmetic; a wider-type anchor alone does not help | `studies/pgf_study`, `results/pgf_cpu` | measured, two-column model |
 | Whole-chain float-float pressure gradient reaches ~1e-15..1e-13 m/s^2 and is 1.5-1.9x faster than double on GB300 | `studies/pgf_gpu`, `results/pgf_gpu` | measured, isolated kernel; inputs are exact values rounded once, not Omega's accumulations |
 | Omega QU240 step on GB300: EOS ~26% of the step, pressure gradient ~5% | `results/omega_qu240`, `analysis/analyze_prof.py` | measured (nsys, 1 rank, 49 steady-state steps) |
-| End-to-end speedup of the full model from float-float EOS/pressure gradient: ~1.06-1.29x | Amdahl from the rows above | **projection, not measured** |
-| ... in a patched `omega.exe` | - | **not done** (`patches/` is empty) |
+| Patched `omega.exe`, TEOS-10 EOS kernels in float-float (storage stays double): EOS kernels 2.0-2.2x (`ff`) and 2.9-3.1x (`ff_fast`) faster per launch; step 9.10 -> 7.87 ms (1.157x) and 7.55 ms (1.206x) | `results/omega_patched_eos/nsys`, `patches/0001-xpmath-eos.patch` | **measured**: QU240, 1 rank, 1 GB300, nsys, 49 steady-state steps x 3 interleaved rounds |
+| Same patch: 62/62 CTests pass for OFF, `ff` and `ff_fast`; OFF build reproduces the baseline final state bitwise (5 and 60 steps) | `results/omega_patched_eos` | measured |
+| Same patch: ON vs OFF final states differ by ~1e-2 K in a few columns after ONE step (a convective-mixing / boundary-layer switch triggered by noise in Richardson-number inputs), not by ~1e-14; a double-precision run with 1e-13 relative noise on the initial T,S does the same | `results/omega_patched_eos/diagnosis`, `control_noise_vs_baseline.txt` | measured; what it means for real science runs is **not evaluated** |
+| End-to-end effect of a float-float *pressure gradient* inside Omega | Amdahl from the `studies/pgf_gpu` row | **projection, not measured** (the patch changes only the three EOS kernels) |
 | ... on a GPU with full-rate FP64 | - | **not done**; the float-float advantage exists because GB300 FP64 is ~1 TFLOP/s vs ~65 TFLOP/s FP32 |
 
-Not covered: any mesh larger than QU240 (7153 cells), reductions in double-double, real-ocean
+Not covered: any mesh larger than QU240, more than one rank, a longer integration than 60 steps, a GPU other than GB300 (7153 cells), reductions in double-double, real-ocean
 states (only a resting profile with a 0.01 K contrast was used for the pressure gradient).
 Results marked "ncu" in `results/ncu` came from an agent-driven run and have not been reviewed.
 
@@ -39,7 +41,7 @@ studies/              standalone re-implementations of Omega kernels:
                         smoke, eos_study (CPU), gpu_bench (GPU EOS), pgf_study (CPU), pgf_gpu (GPU)
 analysis/             analyze_prof.py (nsys sqlite -> step breakdown by kernel family)
 results/              raw outputs from the runs reported above (see docs/FIGURES.md)
-patches/              patches against Omega (none yet)
+patches/              0001-xpmath-eos.patch (optional float-float TEOS-10 EOS kernels)
 docs/                 ENVIRONMENT.md (what broke and why), FIGURES.md (planned figures and data)
 ```
 
