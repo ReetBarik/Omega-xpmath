@@ -1,0 +1,181 @@
+$Id: gptl.c,v 1.157 2011-03-28 20:55:18 rosinski Exp $
+GPTL was built without threading
+HAVE_MPI was true
+  HAVE_COMM_F2C was true
+  ENABLE_PMPI was false
+HAVE_PAPI was false
+Underlying timing routine was MPI_Wtime.
+Per-call utr overhead est (at init): 3.8497e-08 sec.
+Per-call utr overhead est (at end): 3.7344e-08 sec.
+If overhead stats are printed, roughly half the estimated number is
+embedded in the wallclock stats for each timer.
+Print method was most_frequent.
+If a '%_of' field is present, it is w.r.t. the first timer for thread 0.
+If a 'e6_per_sec' field is present, it is in millions of PAPI counts per sec.
+
+A '*' in column 1 below means the timer had multiple parents, though the
+values printed are for all calls.
+Further down the listing may be more detailed information about multiple
+parents. Look for 'Multiple parent info'
+
+Stats for thread 0:
+                                                              On  Called Recurse   Wallclock          max          min     UTR Overhead 
+  "Omega:Init"                                                 -       1    -       0.859571     0.859571     0.859571         0.000000 
+    "Omega:ConfigReadAll"                                      -       1    -       0.004360     0.004360     0.004360         0.000000 
+    "Omega:SPIO:PIOc_Init_Intracommx"                          -       1    -       0.000079     0.000079     0.000079         0.000000 
+    "Omega:Decomp init"                                        -       1    -       0.196263     0.196263     0.196263         0.000000 
+      "Omega:Decomp create"                                    -       1    -       0.196240     0.196240     0.196240         0.000000 
+        "Omega:Decomp construct"                               -       1    -       0.194883     0.194883     0.194883         0.000000 
+          "Omega:Decomp read mesh"                             -       1    -       0.119860     0.119860     0.119860         0.000000 
+          "Omega:Decomp part cells"                            -       1    -       0.000024     0.000024     0.000024         0.000000 
+          "Omega:Decomp rearrange cells"                       -       1    -       0.000247     0.000247     0.000247         0.000000 
+          "Omega:Decomp rearrange recon stencil"               -       1    -       0.000173     0.000173     0.000173         0.000000 
+          "Omega:Decomp part edges"                            -       1    -       0.022526     0.022526     0.022526         0.000000 
+          "Omega:Decomp rearrange edges"                       -       1    -       0.001742     0.001742     0.001742         0.000000 
+          "Omega:Decomp part vertices"                         -       1    -       0.010830     0.010830     0.010830         0.000000 
+          "Omega:Decomp rearrange vertices"                    -       1    -       0.000581     0.000581     0.000581         0.000000 
+          "Omega:Decomp construct global to local"             -       1    -       0.037823     0.037823     0.037823         0.000000 
+          "Omega:Decomp construct device copy"                 -       1    -       0.001042     0.001042     0.001042         0.000000 
+*   "Omega:SPIO:PIOc_openfile"                                 -       5    -       0.077323     0.020902     0.011011         0.000000 
+*   "Omega:SPIO:PIOc_inq_dimx"                                 -      80    -       0.000065     0.000016     0.000000         0.000006 
+*   "Omega:SPIO:PIOc_inq_attx"                                 -       6    -       0.000010     0.000005     0.000001         0.000000 
+*   "Omega:SPIO:PIOc_get_attx"                                 -       9    -       0.000032     0.000009     0.000001         0.000001 
+*   "Omega:SPIO:PIOc_init_decomp"                              -      42    -       0.261575     0.083432     0.000348         0.000003 
+      "Omega:PIO:box_rearrange_create"                         -      42    -       0.256542     0.081935     0.000342         0.000003 
+*       "Omega:PIO:pio_swapm"                                  -     171    -       0.006295     0.001795     0.000001         0.000013 
+*   "Omega:SPIO:PIOc_inq_varx"                                 -      48    -       0.000180     0.000012     0.000001         0.000004 
+*   "Omega:SPIO:PIOc_read_darray"                              -      45    -       0.325812     0.033673     0.003872         0.000003 
+      "Omega:PIO:read_darray_nc"                               -      45    -       0.311124     0.029111     0.003839         0.000003 
+      "Omega:PIO:rearrange_io2comp"                            -      45    -       0.014194     0.004541     0.000008         0.000003 
+*   "Omega:SPIO:PIOc_freedecomp"                               -      41    -       0.001276     0.001050     0.000001         0.000003 
+*   "Omega:SPIO:PIOc_sync"                                     -       5    -       0.000007     0.000002     0.000001         0.000000 
+*   "Omega:SPIO:PIOc_closefile"                                -       5    -       0.015407     0.003982     0.002242         0.000000 
+    "Omega:SPIO:PIOc_get_varx"                                 -       1    -       0.004196     0.004196     0.004196         0.000000 
+    "Omega:Forcing:edge1"                                      -       1    -       0.000733     0.000733     0.000733         0.000000 
+    "Omega:Analysis:init"                                      -       1    -       0.000202     0.000202     0.000202         0.000000 
+  "Omega:RunLoop"                                              -       1    -       0.549642     0.549642     0.549642         0.000000 
+    "Omega:Stepper:firstDoStep"                                -       1    -       0.012155     0.012155     0.012155         0.000000 
+    "Omega:Analysis:computeAll"                                -      60    -       0.000095     0.000002     0.000001         0.000004 
+    "Omega:Stepper:doStep"                                     -      59    -       0.536486     0.009167     0.009042         0.000004 
+      "Omega:Tend:computeVelocityTendenciesOnly"               -      59    -       0.054554     0.000941     0.000910         0.000004 
+        "Omega:Tend:PotentialVortHAdv"                         -      59    -       0.011489     0.000201     0.000192         0.000004 
+        "Omega:Tend:KEGrad"                                    -      59    -       0.002075     0.000039     0.000033         0.000004 
+        "Omega:Tend:velocityDiffusion"                         -      59    -       0.003339     0.000063     0.000054         0.000004 
+        "Omega:Tend:velocityHyperDiff"                         -      59    -       0.003493     0.000064     0.000057         0.000004 
+        "Omega:Tend:computeVelocityVAdvTend"                   -      59    -       0.003565     0.000063     0.000058         0.000004 
+        "Omega:Tend:pressureGradTerm"                          -      59    -       0.028264     0.000485     0.000476         0.000004 
+      "Omega:Tend:computePseudoThicknessTendencies"            -      59    -       0.053635     0.000934     0.000898         0.000004 
+*       "Omega:AuxState:computePseudoThickAux"                 -     118    -       0.003515     0.000033     0.000028         0.000009 
+*       "Omega:AuxState:computeMomVertAux"                     -     236    -       0.156406     0.000682     0.000657         0.000018 
+*       "Omega:AuxState:computeTransportVelocity"              -     177    -       0.004856     0.000032     0.000025         0.000013 
+*       "Omega:AuxState:computeVerticalPseudoVelocity"         -     177    -       0.015707     0.000093     0.000086         0.000013 
+        "Omega:Tend:computePseudoThicknessTendenciesOnly"      -      59    -       0.005065     0.000091     0.000080         0.000004 
+          "Omega:Tend:thicknessFluxDiv"                        -      59    -       0.002545     0.000045     0.000041         0.000004 
+          "Omega:Tend:computePseudoThicknessVAdvTend"          -      59    -       0.001167     0.000024     0.000018         0.000004 
+      "Omega:Tend:computeTracerTendencies"                     -      59    -       0.138178     0.002365     0.002329         0.000004 
+        "Omega:Tend:computeTracerAuxCell"                      -      59    -       0.008778     0.000153     0.000146         0.000004 
+        "Omega:AuxState:cellThicknessAux"                      -      59    -       0.002815     0.000053     0.000046         0.000004 
+        "Omega:Tend:computeTracerTendenciesOnly"               -      59    -       0.078006     0.001339     0.001311         0.000004 
+          "Omega:Tend:tracerHorzAdv"                           -      59    -       0.044251     0.000763     0.000744         0.000004 
+          "Omega:Tend:tracerDiffusion"                         -      59    -       0.009503     0.000165     0.000159         0.000004 
+          "Omega:Tend:tracerHyperDiff"                         -      59    -       0.008886     0.000155     0.000148         0.000004 
+          "Omega:Tend:computeTracerVAdvTend"                   -      59    -       0.010606     0.000186     0.000178         0.000004 
+      "Omega:VertMix:computeKineticAuxForBottomDrag"           -      59    -       0.004029     0.000072     0.000066         0.000004 
+      "Omega:Tend:velocityVertMix"                             -      59    -       0.050947     0.000867     0.000859         0.000004 
+      "Omega:Tend:tracerVertMix"                               -      59    -       0.031560     0.000545     0.000530         0.000004 
+      "Omega:AuxState:computeAll"                              -      59    -       0.083666     0.001433     0.001404         0.000004 
+        "Omega:AuxState:computeMomAux"                         -      59    -       0.064847     0.001111     0.001089         0.000004 
+          "Omega:AuxState:vertexAuxState1"                     -      59    -       0.003957     0.000070     0.000065         0.000004 
+          "Omega:AuxState:cellAuxState1"                       -      59    -       0.004016     0.000072     0.000066         0.000004 
+          "Omega:AuxState:edgeAuxState2"                       -      59    -       0.005272     0.000093     0.000086         0.000004 
+          "Omega:AuxState:vertexAuxState2"                     -      59    -       0.002571     0.000046     0.000042         0.000004 
+          "Omega:AuxState:cellAuxState2"                       -      59    -       0.002291     0.000041     0.000037         0.000004 
+        "Omega:AuxState:cellTracerAux"                         -      59    -       0.008795     0.000152     0.000147         0.000004 
+        "Omega:AuxState:cellThickAux"                          -      59    -       0.002773     0.000052     0.000046         0.000004 
+      "Omega:KPP:computeKPPFields"                             -      59    -       0.033921     0.000628     0.000535         0.000004 
+  "Omega:Finalize"                                             -       1    -       0.005641     0.005641     0.005641         0.000000 
+
+Overhead sum =  0.000248 wallclock seconds
+Overhead estimate =   0.00127 wallclock seconds
+Overhead bound =   0.00204 wallclock seconds
+Total calls  = 3326
+
+Multiple parent info for thread 0:
+Columns are count and name for the listed child
+Rows are each parent, with their common child being the last entry, which is indented.
+Count next to each parent is the number of times it called the child.
+Count next to child is total number of times it was called by the listed parents.
+
+       1 Omega:Decomp read mesh          
+       4 Omega:Init                      
+       5   Omega:SPIO:PIOc_openfile        
+
+      14 Omega:Decomp read mesh          
+      66 Omega:Init                      
+      80   Omega:SPIO:PIOc_inq_dimx        
+
+       2 Omega:Decomp read mesh          
+       4 Omega:Init                      
+       6   Omega:SPIO:PIOc_inq_attx        
+
+       1 Omega:Decomp read mesh          
+       8 Omega:Init                      
+       9   Omega:SPIO:PIOc_get_attx        
+
+       6 Omega:Decomp read mesh          
+      36 Omega:Init                      
+      42   Omega:SPIO:PIOc_init_decomp     
+
+     126 Omega:PIO:box_rearrange_create  
+      45 Omega:PIO:rearrange_io2comp     
+     171   Omega:PIO:pio_swapm             
+
+      10 Omega:Decomp read mesh          
+      38 Omega:Init                      
+      48   Omega:SPIO:PIOc_inq_varx        
+
+      10 Omega:Decomp read mesh          
+      35 Omega:Init                      
+      45   Omega:SPIO:PIOc_read_darray     
+
+       6 Omega:Decomp read mesh          
+      35 Omega:Init                      
+      41   Omega:SPIO:PIOc_freedecomp      
+
+       1 Omega:Decomp read mesh          
+       4 Omega:Init                      
+       5   Omega:SPIO:PIOc_sync            
+
+       1 Omega:Decomp read mesh          
+       4 Omega:Init                      
+       5   Omega:SPIO:PIOc_closefile       
+
+      59 Omega:Tend:computePseudoThicknessTendencies
+      59 Omega:Tend:computeTracerTendencies
+     118   Omega:AuxState:computePseudoThickAux
+
+      59 Omega:Tend:computePseudoThicknessTendencies
+      59 Omega:Tend:computeTracerTendencies
+      59 Omega:Stepper:doStep            
+      59 Omega:AuxState:computeMomAux    
+     236   Omega:AuxState:computeMomVertAux
+
+      59 Omega:Tend:computePseudoThicknessTendencies
+      59 Omega:Tend:computeTracerTendencies
+      59 Omega:AuxState:computeAll       
+     177   Omega:AuxState:computeTransportVelocity
+
+      59 Omega:Tend:computePseudoThicknessTendencies
+      59 Omega:Tend:computeTracerTendencies
+      59 Omega:AuxState:computeMomAux    
+     177   Omega:AuxState:computeVerticalPseudoVelocity
+
+
+Thread 0 total memory usage = 55.392 KB
+  Hashmem                   = 32.768 KB
+  Regionmem                 = 21.312 KB (papimem portion = 0 KB)
+  Parent/child arrays       = 1.312 KB
+
+Total memory usage all threads = 55.392 KB
+
+threadid[0] = 0

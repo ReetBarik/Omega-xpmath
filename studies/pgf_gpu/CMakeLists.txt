@@ -1,0 +1,17 @@
+cmake_minimum_required(VERSION 3.18)
+project(pgf_gpu LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(Kokkos 5.1 REQUIRED)
+find_package(xpmath_kokkos REQUIRED)
+set(HOST_CXX "" CACHE FILEPATH "plain host C++ compiler for host_ref.cpp")
+add_custom_command(OUTPUT ${CMAKE_BINARY_DIR}/host_ref.o
+  COMMAND ${HOST_CXX} -O2 -std=c++20 -fopenmp -ffp-contract=off -c ${CMAKE_SOURCE_DIR}/host_ref.cpp -o ${CMAKE_BINARY_DIR}/host_ref.o
+  DEPENDS ${CMAKE_SOURCE_DIR}/host_ref.cpp ${CMAKE_SOURCE_DIR}/teos_full.hpp ${CMAKE_SOURCE_DIR}/pgf_scan.hpp)
+add_library(pgf_ref STATIC ${CMAKE_BINARY_DIR}/host_ref.o)
+set_source_files_properties(${CMAKE_BINARY_DIR}/host_ref.o PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
+set_target_properties(pgf_ref PROPERTIES LINKER_LANGUAGE C)
+target_link_libraries(pgf_ref PUBLIC m stdc++ gomp)
+add_executable(pgf_bench pgf_bench.cpp)
+target_compile_options(pgf_bench PRIVATE -Xptxas=-v)
+target_link_libraries(pgf_bench PRIVATE Kokkos::kokkos xpmath_kokkos::xpmath_kokkos pgf_ref)

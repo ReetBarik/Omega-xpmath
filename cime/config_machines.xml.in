@@ -1,0 +1,48 @@
+<?xml version="1.0"?>
+<config_machines version="2.0">
+  <machine MACH="gb300">
+    <DESC>JLSE graceblackwell01: 1x GB300 (Grace aarch64 + Blackwell sm_103); own MPICH 4.3.0 (non-CUDA), 1 rank = 1 GPU</DESC>
+    <NODENAME_REGEX>graceblackwell.*</NODENAME_REGEX>
+    <OS>LINUX</OS>
+    <COMPILERS>gnugpu</COMPILERS>
+    <MPILIBS>mpich</MPILIBS>
+    <PROJECT>none</PROJECT>
+    <CIME_OUTPUT_ROOT>@WORK@/cime_scratch</CIME_OUTPUT_ROOT>
+    <DIN_LOC_ROOT>@WORK@/inputdata</DIN_LOC_ROOT>
+    <DIN_LOC_ROOT_CLMFORC>@WORK@/inputdata/atm/datm7</DIN_LOC_ROOT_CLMFORC>
+    <DOUT_S_ROOT>$CIME_OUTPUT_ROOT/archive/$CASE</DOUT_S_ROOT>
+    <BASELINE_ROOT>@WORK@/baselines/$COMPILER</BASELINE_ROOT>
+    <CCSM_CPRNC>@WORK@/cprnc</CCSM_CPRNC>
+    <GMAKE_J>8</GMAKE_J>
+    <TESTS>e3sm_developer</TESTS>
+    <BATCH_SYSTEM>none</BATCH_SYSTEM>
+    <SUPPORTED_BY>@USER@</SUPPORTED_BY>
+    <MAX_TASKS_PER_NODE>72</MAX_TASKS_PER_NODE>
+    <MAX_MPITASKS_PER_NODE>72</MAX_MPITASKS_PER_NODE>
+    <mpirun mpilib="default">
+      <executable>@PYSHIM@/mpiexec_nodash</executable>
+      <arguments>
+        <arg name="num_tasks">-n {{ total_tasks }}</arg>
+      </arguments>
+    </mpirun>
+    <module_system type="module" allow_error="true">
+      <init_path lang="sh">/usr/share/Modules/init/sh</init_path>
+      <init_path lang="python">/usr/share/Modules/init/python.py</init_path>
+      <cmd_path lang="sh">module</cmd_path>
+      <cmd_path lang="python">/usr/bin/modulecmd python</cmd_path>
+      <modules>
+        <command name="use">/soft/modulefiles</command>
+        <command name="load">gcc/11.2.0</command>
+        <command name="load">cuda/13.3.1</command>
+      </modules>
+    </module_system>
+    <environment_variables>
+      <env name="NETCDF_PATH">@DEPS@</env>
+      <env name="NETCDF_C_PATH">@DEPS@</env>
+      <env name="PNETCDF_PATH">@DEPS@</env>
+      <env name="METIS_ROOT">@DEPS@</env>
+      <env name="PARMETIS_ROOT">@DEPS@</env>
+      <env name="PATH">@DEPS@/bin:$ENV{PATH}</env>
+    </environment_variables>
+  </machine>
+</config_machines>

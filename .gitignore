@@ -1,0 +1,14 @@
+# machine-specific configuration
+config.sh
+
+# anything large or regenerable
+build*/
+*.o
+*.a
+*.nc
+*.nsys-rep
+*.sqlite
+*.ncu-rep
+*.sass
+__pycache__/
+venv/

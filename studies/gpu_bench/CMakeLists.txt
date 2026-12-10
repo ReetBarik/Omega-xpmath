@@ -1,0 +1,18 @@
+cmake_minimum_required(VERSION 3.18)
+project(teos10_gpu_bench LANGUAGES C CXX)
+set(CMAKE_CXX_STANDARD 20)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+find_package(Kokkos 5.1 REQUIRED)
+find_package(xpmath_kokkos REQUIRED)
+# Host-only __float128 reference compiled by plain gcc (nvcc_wrapper must not see quadmath)
+set(HOST_CXX "" CACHE FILEPATH "plain host C++ compiler for ref_host.cpp")
+get_target_property(XPINC xpmath_kokkos::xpmath_kokkos INTERFACE_INCLUDE_DIRECTORIES)
+add_custom_command(OUTPUT ${CMAKE_BINARY_DIR}/ref_host.o
+  COMMAND ${HOST_CXX} -O2 -std=c++20 -c ${CMAKE_SOURCE_DIR}/ref_host.cpp -o ${CMAKE_BINARY_DIR}/ref_host.o
+  DEPENDS ${CMAKE_SOURCE_DIR}/ref_host.cpp ${CMAKE_SOURCE_DIR}/teos10_dev.hpp)
+add_library(teos_ref STATIC ${CMAKE_BINARY_DIR}/ref_host.o)
+set_source_files_properties(${CMAKE_BINARY_DIR}/ref_host.o PROPERTIES EXTERNAL_OBJECT TRUE GENERATED TRUE)
+set_target_properties(teos_ref PROPERTIES LINKER_LANGUAGE C)
+target_link_libraries(teos_ref PUBLIC m stdc++)
+add_executable(bench bench.cpp)
+target_link_libraries(bench PRIVATE Kokkos::kokkos xpmath_kokkos::xpmath_kokkos teos_ref)

@@ -1,0 +1,3 @@
+#!/bin/bash
+# cmake 4.4.3 needs the system libstdc++, gcc/11.2.0 module's LD_LIBRARY_PATH breaks it
+exec env -u LD_LIBRARY_PATH /soft/buildtools/cmake/4.4.3/bin/cmake "$@"

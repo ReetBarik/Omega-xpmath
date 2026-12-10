@@ -1,0 +1,82 @@
+[info] ----- Omega log omega.log opened 2026-12-09 21:13:41 on task 0 -----
+[info] [TimeMgr.cpp:1127] Omega using calendar type: No Leap
+[info] [IO.cpp:202] IO::init: IOTasks=1 IOStride=1 IOBaseTask=0 IORearranger=box (1)
+[warning] [IOStream.cpp:548] Stream Forcing has IO frequency of never and will be skipped
+[warning] [IOStream.cpp:548] Stream Highfreq has IO frequency of never and will be skipped
+[info] [IOStream.cpp:2492] Successfully read stream HorzMeshIn from file OmegaMesh.nc
+[info] [HorzMesh.cpp:513] HorzMesh: MeshScalingEnable = true; median cell width = 253496.60096917045 m
+[info] [HorzMesh.cpp:515] HorzMesh: MeshScalingDel2 min/max = 0.8763977967697678/1.0092597619418073
+[info] [HorzMesh.cpp:517] HorzMesh: MeshScalingDel4 min/max = 0.673137571005626/1.0280373093606177
+[info] [VertCoord.cpp:621] VertCoord: Error while reading InitialVertCoord stream
+[info] [VertCoord.cpp:631] VertCoord: Error reading MinLayerCell from InitialVertCoord, using MinLayerCell = 0
+[info] [Forcing.cpp:375] Forcing: Error while reading Forcing stream, using zero forcing
+[info] [Frazil.cpp:74] Frazil::init: Frazil tendency disabled; skipping default frazil object creation
+[info] [Frazil.cpp:76] All frazil is off - frazil parameters will be ignored
+[info] [VertMix.cpp:164] VertMix::init: Convective mixing is enabled.
+[info] [VertMix.cpp:190] VertMix::init: Shear mixing is enabled.
+[info] [VertMix.cpp:226] VertMix::init: Rayleigh damping is disabled.
+[info] [KPPMix.cpp:995] KPPMix::defineFields: registered OSBLDepth, OSBLDepthIndex, VertNonLocalFlux, BulkRichardsonNumber, BulkRichardsonShear, UnresolvedShear, BuoyancyJump, TurbulentVelocityScale, PotentialDensity, SurfaceFrictionVelocity, SurfaceBuoyancyFlux, KPPLangmuirFactor
+[warning] [KPPMix.cpp:239] KPPMix::init: KPP initialized enabled=true debugDiagnostics=false match=SimpleShapes
+[info] [OceanState.cpp:55] OceanState: Initializing default state with 60 vertical layers and 2 time levels
+[info] [IOStream.cpp:2492] Successfully read stream InitialState from file OmegaMesh.nc
+[info] [OceanRun.cpp:75] ocnRun: Time step 0 complete, clock time: 0001-01-01-00:10:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 1 complete, clock time: 0001-01-01-00:20:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 2 complete, clock time: 0001-01-01-00:30:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 3 complete, clock time: 0001-01-01-00:40:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 4 complete, clock time: 0001-01-01-00:50:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 5 complete, clock time: 0001-01-01-01:00:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 6 complete, clock time: 0001-01-01-01:10:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 7 complete, clock time: 0001-01-01-01:20:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 8 complete, clock time: 0001-01-01-01:30:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 9 complete, clock time: 0001-01-01-01:40:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 10 complete, clock time: 0001-01-01-01:50:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 11 complete, clock time: 0001-01-01-02:00:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 12 complete, clock time: 0001-01-01-02:10:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 13 complete, clock time: 0001-01-01-02:20:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 14 complete, clock time: 0001-01-01-02:30:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 15 complete, clock time: 0001-01-01-02:40:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 16 complete, clock time: 0001-01-01-02:50:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 17 complete, clock time: 0001-01-01-03:00:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 18 complete, clock time: 0001-01-01-03:10:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 19 complete, clock time: 0001-01-01-03:20:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 20 complete, clock time: 0001-01-01-03:30:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 21 complete, clock time: 0001-01-01-03:40:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 22 complete, clock time: 0001-01-01-03:50:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 23 complete, clock time: 0001-01-01-04:00:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 24 complete, clock time: 0001-01-01-04:10:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 25 complete, clock time: 0001-01-01-04:20:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 26 complete, clock time: 0001-01-01-04:30:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 27 complete, clock time: 0001-01-01-04:40:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 28 complete, clock time: 0001-01-01-04:50:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 29 complete, clock time: 0001-01-01-05:00:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 30 complete, clock time: 0001-01-01-05:10:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 31 complete, clock time: 0001-01-01-05:20:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 32 complete, clock time: 0001-01-01-05:30:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 33 complete, clock time: 0001-01-01-05:40:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 34 complete, clock time: 0001-01-01-05:50:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 35 complete, clock time: 0001-01-01-06:00:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 36 complete, clock time: 0001-01-01-06:10:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 37 complete, clock time: 0001-01-01-06:20:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 38 complete, clock time: 0001-01-01-06:30:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 39 complete, clock time: 0001-01-01-06:40:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 40 complete, clock time: 0001-01-01-06:50:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 41 complete, clock time: 0001-01-01-07:00:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 42 complete, clock time: 0001-01-01-07:10:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 43 complete, clock time: 0001-01-01-07:20:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 44 complete, clock time: 0001-01-01-07:30:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 45 complete, clock time: 0001-01-01-07:40:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 46 complete, clock time: 0001-01-01-07:50:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 47 complete, clock time: 0001-01-01-08:00:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 48 complete, clock time: 0001-01-01-08:10:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 49 complete, clock time: 0001-01-01-08:20:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 50 complete, clock time: 0001-01-01-08:30:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 51 complete, clock time: 0001-01-01-08:40:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 52 complete, clock time: 0001-01-01-08:50:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 53 complete, clock time: 0001-01-01-09:00:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 54 complete, clock time: 0001-01-01-09:10:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 55 complete, clock time: 0001-01-01-09:20:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 56 complete, clock time: 0001-01-01-09:30:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 57 complete, clock time: 0001-01-01-09:40:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 58 complete, clock time: 0001-01-01-09:50:00.0000
+[info] [OceanRun.cpp:75] ocnRun: Time step 59 complete, clock time: 0001-01-01-10:00:00.0000
+[info] [OceanDriver.cpp:58] OMEGA successfully completed

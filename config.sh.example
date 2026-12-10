@@ -1,0 +1,18 @@
+# Copy to config.sh (git-ignored) and edit. Every script reads paths from here;
+# nothing else in the repo hard-codes a user or project directory.
+
+# Big scratch area: dependency builds, Omega build, runs, meshes. Not in git.
+export WORK=${WORK:-/vast/projects/pepper_hep/$USER/omega_xpmath_work}
+
+# Omega checkout (created by scripts/00_fetch_omega.sh if absent).
+export OMEGA_SRC=${OMEGA_SRC:-$WORK/Omega}
+
+# Installed xpmath-kokkos (headers + CMake config) and the Kokkos used by the
+# standalone studies. scripts/build_xpmath.sh and scripts/build_kokkos.sh can
+# create these; point at existing installs if you have them.
+export XPMATH_ROOT=${XPMATH_ROOT:-$WORK/xpmath-install}
+export KOKKOS_ROOT=${KOKKOS_ROOT:-$WORK/kokkos-install}
+
+# GPU node used for runs (scripts only check you are on it; they do not ssh/submit).
+export GPU_NODE=${GPU_NODE:-graceblackwell01}
+export BUILD_JOBS=${BUILD_JOBS:-8}

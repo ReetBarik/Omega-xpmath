@@ -1,0 +1,429 @@
+
+Fatbin elf code:
+================
+arch = sm_103
+code version = [1,8]
+host = linux
+compile_size = 64bit
+
+Resource usage:
+ Common:
+  GLOBAL:0
+
+Fatbin elf code:
+================
+arch = sm_103
+code version = [1,8]
+host = linux
+compile_size = 64bit
+
+Resource usage:
+ Common:
+  GLOBAL:215 CONSTANT[3]:16 CONSTANT[4]:104
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI5ScanFIN2xp10FloatFloatEENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:72 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:992 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_16ViewValueFunctorINS_6DeviceINS_4CudaENS_9CudaSpaceEEEfEENS_11RangePolicyIJS5_NS_9IndexTypeIlEENS8_10DestroyTagEEEES5_EEEEvT_:
+  REG:4 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1016 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI5TileFIdENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:24 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:960 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_8ViewFillINS_4ViewIPdJNS_10LayoutLeftENS_6DeviceINS_4CudaENS_14AnonymousSpaceEEENS_12MemoryTraitsILj0EEEEEES6_S8_Li1ElEENS_11RangePolicyIJS8_NS_9IndexTypeIlEENS_12Experimental15StaticBatchSizeILj16EEEEEES8_EEEEvT_:
+  REG:31 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:992 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI6ProbeFIN2xp14FloatFloatFastEENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:48 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:960 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI5TileFIfENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:24 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:960 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_8ViewCopyINS_4ViewIPdJNS_10LayoutLeftENS_6DeviceINS_4CudaENS_14AnonymousSpaceEEENS_12MemoryTraitsILj0EEEEEENS4_IPKdJS6_SA_SC_EEENS_11LayoutRightES8_Li1ElEENS_11RangePolicyIJS8_NS_9IndexTypeIlEEEEES8_EEEEvT_:
+  REG:27 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1024 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_8ViewCopyINS_4ViewIPdJNS_10LayoutLeftENS_6DeviceINS_6SerialENS_14AnonymousSpaceEEENS_12MemoryTraitsILj0EEEEEENS4_IPKdJS6_NS7_INS_4CudaES9_EESC_EEENS_11LayoutRightESG_Li1ElEENS_11RangePolicyIJSG_NS_9IndexTypeIlEEEEESG_EEEEvT_:
+  REG:27 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1024 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_16ViewValueFunctorINS_6DeviceINS_4CudaENS_9CudaSpaceEEEdEENS_11RangePolicyIJS5_NS_9IndexTypeIlEENS8_10DestroyTagEEEES5_EEEEvT_:
+  REG:4 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1016 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_16ViewValueFunctorINS_6DeviceINS_4CudaENS_9CudaSpaceEEEN2xp14FloatFloatFastEEENS_11RangePolicyIJS5_NS_9IndexTypeIlEENSA_10DestroyTagEEEES5_EEEEvT_:
+  REG:4 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1016 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI7ScanL2FIN2xp10FloatFloatEENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:72 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1000 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI4FmaFIdENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:27 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:944 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI6ProbeFIdENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:48 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:960 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_8ViewFillINS_4ViewIPdJNS_10LayoutLeftENS_6DeviceINS_4CudaENS_14AnonymousSpaceEEENS_12MemoryTraitsILj0EEEEEES6_S8_Li1EiEENS_11RangePolicyIJS8_NS_9IndexTypeIiEENS_12Experimental15StaticBatchSizeILj16EEEEEES8_EEEEvT_:
+  REG:17 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:976 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI4EosFIN2xp14FloatFloatFastEENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:60 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:2432 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI6ProbeFIfENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:48 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:960 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_8ViewCopyINS_4ViewIPdJNS_10LayoutLeftENS_6DeviceINS_4CudaENS_14AnonymousSpaceEEENS_12MemoryTraitsILj0EEEEEENS4_IPKdJS6_SA_SC_EEENS_11LayoutRightES8_Li1EiEENS_11RangePolicyIJS8_NS_9IndexTypeIiEEEEES8_EEEEvT_:
+  REG:19 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1008 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_8ViewCopyINS_4ViewIPdJNS_10LayoutLeftENS_6DeviceINS_6SerialENS_14AnonymousSpaceEEENS_12MemoryTraitsILj0EEEEEENS4_IPKdJS6_NS7_INS_4CudaES9_EESC_EEENS_11LayoutRightESG_Li1EiEENS_11RangePolicyIJSG_NS_9IndexTypeIiEEEEESG_EEEEvT_:
+  REG:19 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1008 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_8ViewFillINS_4ViewIPdJNS_11LayoutRightENS_6DeviceINS_4CudaENS_14AnonymousSpaceEEENS_12MemoryTraitsILj0EEEEEES6_S8_Li1ElEENS_11RangePolicyIJS8_NS_9IndexTypeIlEENS_12Experimental15StaticBatchSizeILj16EEEEEES8_EEEEvT_:
+  REG:31 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:992 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI5TileFIN2xp14FloatFloatFastEENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:24 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:960 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI5TileFIN2xp10FloatFloatEENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:24 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:960 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI4FmaFIfENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:26 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:944 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI7ScanL2FIdENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:70 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1000 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_8ViewFillINS_4ViewIPdJNS_10LayoutLeftENS_6DeviceINS_4CudaENS_14AnonymousSpaceEEENS_12MemoryTraitsILj0EEEEEENS_11LayoutRightES8_Li1EiEENS_11RangePolicyIJS8_NS_9IndexTypeIiEENS_12Experimental15StaticBatchSizeILj16EEEEEES8_EEEEvT_:
+  REG:17 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:976 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI4EosFIN2xp10FloatFloatEENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:53 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:2432 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI7ScanL2FIfENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:48 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:984 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_8ViewCopyINS_4ViewIPdJNS_10LayoutLeftENS_6DeviceINS_4CudaENS_14AnonymousSpaceEEENS_12MemoryTraitsILj0EEEEEENS4_IPKdJS6_SA_SC_EEES6_S8_Li1ElEENS_11RangePolicyIJS8_NS_9IndexTypeIlEEEEES8_EEEEvT_:
+  REG:27 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1024 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_8ViewCopyINS_4ViewIPdJNS_10LayoutLeftENS_6DeviceINS_6SerialENS_14AnonymousSpaceEEENS_12MemoryTraitsILj0EEEEEENS4_IPKdJS6_NS7_INS_4CudaES9_EESC_EEES6_SG_Li1ElEENS_11RangePolicyIJSG_NS_9IndexTypeIlEEEEESG_EEEEvT_:
+  REG:27 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1024 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_8ViewFillINS_4ViewIPdJNS_11LayoutRightENS_6DeviceINS_4CudaENS_14AnonymousSpaceEEENS_12MemoryTraitsILj0EEEEEES6_S8_Li1EiEENS_11RangePolicyIJS8_NS_9IndexTypeIiEENS_12Experimental15StaticBatchSizeILj16EEEEEES8_EEEEvT_:
+  REG:17 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:976 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI5ScanFIN2xp14FloatFloatFastEENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:72 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:992 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_16ViewValueFunctorINS_6DeviceINS_4CudaENS_9CudaSpaceEEEN2xp10FloatFloatEEENS_11RangePolicyIJS5_NS_9IndexTypeIlEENSA_10DestroyTagEEEES5_EEEEvT_:
+  REG:4 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1016 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_8ViewCopyINS_4ViewIPdJNS_10LayoutLeftENS_6DeviceINS_4CudaENS_14AnonymousSpaceEEENS_12MemoryTraitsILj0EEEEEENS4_IPKdJS6_SA_SC_EEES6_S8_Li1EiEENS_11RangePolicyIJS8_NS_9IndexTypeIiEEEEES8_EEEEvT_:
+  REG:19 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1008 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_8ViewCopyINS_4ViewIPdJNS_10LayoutLeftENS_6DeviceINS_6SerialENS_14AnonymousSpaceEEENS_12MemoryTraitsILj0EEEEEENS4_IPKdJS6_NS7_INS_4CudaES9_EESC_EEES6_SG_Li1EiEENS_11RangePolicyIJSG_NS_9IndexTypeIiEEEEESG_EEEEvT_:
+  REG:19 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1008 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_8ViewFillINS_4ViewIPdJNS_10LayoutLeftENS_6DeviceINS_4CudaENS_14AnonymousSpaceEEENS_12MemoryTraitsILj0EEEEEENS_11LayoutRightES8_Li1ElEENS_11RangePolicyIJS8_NS_9IndexTypeIlEENS_12Experimental15StaticBatchSizeILj16EEEEEES8_EEEEvT_:
+  REG:31 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:992 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI7ScanL2FIN2xp14FloatFloatFastEENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:72 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1000 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI5ScanFIdENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:64 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:992 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_16ViewValueFunctorINS_6DeviceINS_4CudaENS_9CudaSpaceEEEjEENS_11RangePolicyIJS5_NS_9IndexTypeIlEENS8_10DestroyTagEEEES5_EEEEvT_:
+  REG:4 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:1016 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI6ProbeFIN2xp10FloatFloatEENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:48 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:960 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI5ScanFIfENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:56 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:976 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_14ParallelReduceINS0_22CombinedFunctorReducerI4SumFNS0_15FunctorAnalysisINS0_23FunctorPatternInterface6REDUCEENS_11RangePolicyIJEEES4_dE7ReducerEvEES9_NS_4CudaEEEEEvT_:
+  REG:24 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:976 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForI4EosFIdENS_11RangePolicyIJEEENS_4CudaEEEEEvT_:
+  REG:59 STACK:0 SHARED:1024 LOCAL:0 CONSTANT[0]:2432 TEXTURE:0 SURFACE:0 SAMPLER:0
+
+Fatbin ptx code:
+================
+arch = sm_103
+code version = [9,3]
+host = linux
+compile_size = 64bit
+compressed
+ptxasOptions = -v  
+
+Fatbin elf code:
+================
+arch = sm_103
+code version = [1,8]
+host = linux
+compile_size = 64bit
+
+Resource usage:
+ Common:
+  GLOBAL:0
+
+Fatbin ptx code:
+================
+arch = sm_103
+code version = [9,3]
+host = linux
+compile_size = 64bit
+compressed
+ptxasOptions = 
+
+Fatbin elf code:
+================
+arch = sm_103
+code version = [1,8]
+host = linux
+compile_size = 64bit
+
+Resource usage:
+ Common:
+  GLOBAL:0 CONSTANT[3]:16
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_16ViewValueFunctorINS_6DeviceINS_4CudaENS_9CudaSpaceEEEjEENS_11RangePolicyIJS5_NS_9IndexTypeIlEENS8_10DestroyTagEEEES5_EEEEvT_:
+  REG:4 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:1016 TEXTURE:0 SURFACE:0 SAMPLER:0
+
+Fatbin ptx code:
+================
+arch = sm_103
+code version = [9,3]
+host = linux
+compile_size = 64bit
+compressed
+ptxasOptions = 
+
+Fatbin elf code:
+================
+arch = sm_103
+code version = [1,8]
+host = linux
+compile_size = 64bit
+
+Resource usage:
+ Common:
+  GLOBAL:0 CONSTANT[3]:16
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_16ViewValueFunctorINS_6DeviceINS_4CudaENS_9CudaSpaceEEEjEENS_11RangePolicyIJS5_NS_9IndexTypeIlEENS8_10DestroyTagEEEES5_EEEEvT_:
+  REG:4 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:1016 TEXTURE:0 SURFACE:0 SAMPLER:0
+
+Fatbin ptx code:
+================
+arch = sm_103
+code version = [9,3]
+host = linux
+compile_size = 64bit
+compressed
+ptxasOptions = 
+
+Fatbin elf code:
+================
+arch = sm_103
+code version = [1,8]
+host = linux
+compile_size = 64bit
+
+Resource usage:
+ Common:
+  GLOBAL:0 CONSTANT[3]:16
+
+Fatbin ptx code:
+================
+arch = sm_103
+code version = [9,3]
+host = linux
+compile_size = 64bit
+compressed
+ptxasOptions = 
+
+Fatbin elf code:
+================
+arch = sm_103
+code version = [1,8]
+host = linux
+compile_size = 64bit
+
+Resource usage:
+ Common:
+  GLOBAL:0
+
+Fatbin ptx code:
+================
+arch = sm_103
+code version = [9,3]
+host = linux
+compile_size = 64bit
+compressed
+ptxasOptions = 
+
+Fatbin elf code:
+================
+arch = sm_103
+code version = [1,8]
+host = linux
+compile_size = 64bit
+
+Resource usage:
+ Common:
+  GLOBAL:0 CONSTANT[3]:16
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_16ViewValueFunctorINS_6DeviceINS_4CudaENS_9CudaSpaceEEEjEENS_11RangePolicyIJS5_NS_9IndexTypeIlEENS8_10DestroyTagEEEES5_EEEEvT_:
+  REG:4 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:1016 TEXTURE:0 SURFACE:0 SAMPLER:0
+
+Fatbin ptx code:
+================
+arch = sm_103
+code version = [9,3]
+host = linux
+compile_size = 64bit
+compressed
+ptxasOptions = 
+
+Fatbin elf code:
+================
+arch = sm_103
+code version = [1,8]
+host = linux
+compile_size = 64bit
+
+Resource usage:
+ Common:
+  GLOBAL:0
+
+Fatbin ptx code:
+================
+arch = sm_103
+code version = [9,3]
+host = linux
+compile_size = 64bit
+compressed
+ptxasOptions = 
+
+Fatbin elf code:
+================
+arch = sm_103
+code version = [1,8]
+host = linux
+compile_size = 64bit
+
+Resource usage:
+ Common:
+  GLOBAL:0 CONSTANT[3]:16
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_16ViewValueFunctorINS_6DeviceINS_4CudaENS_9CudaSpaceEEEjEENS_11RangePolicyIJS5_NS_9IndexTypeIlEENS8_10DestroyTagEEEES5_EEEEvT_:
+  REG:4 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:1016 TEXTURE:0 SURFACE:0 SAMPLER:0
+
+Fatbin ptx code:
+================
+arch = sm_103
+code version = [9,3]
+host = linux
+compile_size = 64bit
+compressed
+ptxasOptions = 
+
+Fatbin elf code:
+================
+arch = sm_103
+code version = [1,8]
+host = linux
+compile_size = 64bit
+
+Resource usage:
+ Common:
+  GLOBAL:0 CONSTANT[3]:16
+ Function _ZN6Kokkos4Impl57_GLOBAL__N__1f97b09e_24_Kokkos_Cuda_Instance_cpp_f3693ba322query_cuda_kernel_archEPi:
+  REG:8 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:904 TEXTURE:0 SURFACE:0 SAMPLER:0
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_16ViewValueFunctorINS_6DeviceINS_4CudaENS_9CudaSpaceEEEjEENS_11RangePolicyIJS5_NS_9IndexTypeIlEENS8_10DestroyTagEEEES5_EEEEvT_:
+  REG:4 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:1016 TEXTURE:0 SURFACE:0 SAMPLER:0
+
+Fatbin ptx code:
+================
+arch = sm_103
+code version = [9,3]
+host = linux
+compile_size = 64bit
+compressed
+ptxasOptions = 
+
+Fatbin elf code:
+================
+arch = sm_103
+code version = [1,8]
+host = linux
+compile_size = 64bit
+
+Resource usage:
+ Common:
+  GLOBAL:0 CONSTANT[3]:16
+ Function _ZN6Kokkos4Impl33cuda_parallel_launch_local_memoryINS0_11ParallelForINS0_16ViewValueFunctorINS_6DeviceINS_4CudaENS_9CudaSpaceEEEjEENS_11RangePolicyIJS5_NS_9IndexTypeIlEENS8_10DestroyTagEEEES5_EEEEvT_:
+  REG:4 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:1016 TEXTURE:0 SURFACE:0 SAMPLER:0
+
+Fatbin ptx code:
+================
+arch = sm_103
+code version = [9,3]
+host = linux
+compile_size = 64bit
+compressed
+ptxasOptions = 
+
+Fatbin elf code:
+================
+arch = sm_103
+code version = [1,8]
+host = linux
+compile_size = 64bit
+
+Resource usage:
+ Common:
+  GLOBAL:0 CONSTANT[3]:16
+ Function _ZN5desul52_GLOBAL__N__9ad60e62_19_Lock_Array_CUDA_cpp_4d2bf3a028init_lock_arrays_cuda_kernelEv:
+  REG:10 STACK:0 SHARED:0 LOCAL:0 CONSTANT[0]:896 TEXTURE:0 SURFACE:0 SAMPLER:0
+
+Fatbin ptx code:
+================
+arch = sm_103
+code version = [9,3]
+host = linux
+compile_size = 64bit
+compressed
+ptxasOptions = 
+
+Fatbin elf code:
+================
+arch = sm_103
+code version = [1,8]
+host = linux
+compile_size = 64bit
+
+Resource usage:
+ Common:
+  GLOBAL:0
+
+Fatbin ptx code:
+================
+arch = sm_103
+code version = [9,3]
+host = linux
+compile_size = 64bit
+compressed
+ptxasOptions = 
+
+Fatbin elf code:
+================
+arch = sm_103
+code version = [1,8]
+host = linux
+compile_size = 64bit
+
+Resource usage:
+ Common:
+  GLOBAL:0
+
+Fatbin ptx code:
+================
+arch = sm_103
+code version = [9,3]
+host = linux
+compile_size = 64bit
+compressed
+ptxasOptions = 
+
+Fatbin elf code:
+================
+arch = sm_103
+code version = [1,8]
+host = linux
+compile_size = 64bit
+
+Resource usage:
+ Common:
+  GLOBAL:0 CONSTANT[3]:16
+
+Fatbin ptx code:
+================
+arch = sm_103
+code version = [9,3]
+host = linux
+compile_size = 64bit
+compressed
+ptxasOptions = 
+
+Fatbin elf code:
+================
+arch = sm_103
+code version = [1,8]
+host = linux
+compile_size = 64bit
+
+Resource usage:
+ Common:
+  GLOBAL:0 CONSTANT[3]:16
+
+Fatbin ptx code:
+================
+arch = sm_103
+code version = [9,3]
+host = linux
+compile_size = 64bit
+compressed
+ptxasOptions = 

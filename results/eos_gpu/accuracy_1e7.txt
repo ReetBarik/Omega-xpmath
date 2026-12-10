@@ -1,0 +1,4 @@
+ACC variant=double vs_double(N=10000000): max=0.000e+00 med=0.000e+00 | vs_quad(n=200000): max=5.172e-16 med=1.306e-16
+ACC variant=float vs_double(N=10000000): max=2.746e-07 med=4.602e-08 | vs_quad(n=200000): max=2.523e-07 med=4.603e-08
+ACC variant=ff vs_double(N=10000000): max=1.841e-14 med=1.775e-15 | vs_quad(n=200000): max=1.648e-14 med=1.802e-15
+ACC variant=ff_fast vs_double(N=10000000): max=2.089e-14 med=1.774e-15 | vs_quad(n=200000): max=1.680e-14 med=1.808e-15

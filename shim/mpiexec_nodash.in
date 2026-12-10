@@ -1,0 +1,4 @@
+#!/bin/bash
+# Hydra mpiexec (MPICH 4.3.0 ch3) rejects the "--" separator that Omega's CTest/run scripts pass; strip it.
+args=(); for a in "$@"; do [ "$a" = "--" ] || args+=("$a"); done
+exec @DEPS@/bin/mpiexec "${args[@]}"
