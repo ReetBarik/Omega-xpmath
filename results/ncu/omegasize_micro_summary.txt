@@ -1,0 +1,11 @@
+Microbenchmarks at Omega problem size (ncu kernel duration, cache-control none, clock-control none; mean of 5 launches)
+eos_double       n=5 dur   104.8 us  waves 3.15  occ 39%  issue 9%  fp64pipe 86%
+eos_ff           n=5 dur    53.4 us  waves 1.38  occ 79%  issue 81%  fp64pipe 24%
+eos_ff_fast      n=5 dur    36.9 us  waves 1.84  occ 62%  issue 82%  fp64pipe 33%
+eos_float        n=5 dur     7.0 us  waves 1.38  occ 79%  issue 59%  fp64pipe 60%
+pgf_N60_double   n=5 dur   583.1 us  waves 0.14  occ 7%  issue 9%  fp64pipe 46%
+pgf_N60_ff       n=5 dur   629.0 us  waves 0.16  occ 7%  issue 14%  fp64pipe 1%
+pgf_N60_ff_fast  n=5 dur   606.9 us  waves 0.16  occ 7%  issue 13%  fp64pipe 1%
+pgf_N60_float    n=5 dur   275.4 us  waves 0.13  occ 7%  issue 13%  fp64pipe 1%
+eos speedup vs double: {'float': 15.03, 'ff': 1.96, 'ff_fast': 2.84}
+pgf_N60 speedup vs double: {'float': 2.12, 'ff': 0.93, 'ff_fast': 0.96}

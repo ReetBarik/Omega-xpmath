@@ -86,6 +86,19 @@ Fresh measurements are written to `$RESULTS_OUT` (default `$WORK/results_out`), 
 | `scripts/build_studies_gpu.sh` | syntax-checked only; mirrors the cmake lines used for the reported builds |
 | `scripts/10_ncu_omega_kernel.sh` | syntax-checked only; adapted from the script that produced `results/ncu` |
 
+## Performance figures (no GPU needed)
+
+```bash
+python3 analysis/make_perf_figures.py        # numpy + matplotlib only; reads results/ only
+```
+
+Writes `figures/perfA_kernel_speedup`, `perfB_step_breakdown`, `perfC_speedup_vs_size` (`.png` at
+300 dpi and `.pdf`) and `figures/data/perf_summary.csv` (every plotted value with its source file).
+Inputs: `results/omega_patched_eos/nsys/breakdown_*_r{1,2,3}.txt`, `results/eos_gpu/timings.txt`,
+`results/ncu/omegasize_micro_summary.txt`. The microbenchmark in figure C is the specific-volume
+polynomial only (GB300), not Omega; the Omega numbers are QU240, 1 rank, 1 GB300, 49 steady-state
+steps, 3 interleaved rounds.
+
 ## Licensing
 
 Not decided yet. Before publishing:

@@ -1,0 +1,48 @@
+figure,quantity,series,value,err_lo,err_hi,unit,source
+F-A,speedup_vs_double,computeSpecVolAndDerivs/ff,2.00515,2.00343,2.00515,x,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-A,time_per_launch,computeSpecVolAndDerivs/ff,116.5,,,us,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-A,speedup_vs_double,computeBruntVaisalaFreqSq/ff,2.18205,2.17922,2.1849,x,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-A,time_per_launch,computeBruntVaisalaFreqSq/ff,76.9,,,us,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-A,speedup_vs_double,computeSpecVolDisp/ff,2.0932,2.08915,2.0932,x,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-A,time_per_launch,computeSpecVolDisp/ff,51.5,,,us,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-A,speedup_vs_double,computeSpecVolAndDerivs/ff_fast,2.95322,2.95322,2.96071,x,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-A,time_per_launch,computeSpecVolAndDerivs/ff_fast,79.1,,,us,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-A,speedup_vs_double,computeBruntVaisalaFreqSq/ff_fast,2.9387,2.9387,2.94386,x,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-A,time_per_launch,computeBruntVaisalaFreqSq/ff_fast,57.1,,,us,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-A,speedup_vs_double,computeSpecVolDisp/ff_fast,3.12464,3.11561,3.12464,x,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-A,time_per_launch,computeSpecVolDisp/ff_fast,34.5,,,us,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-A,time_per_launch,computeSpecVolAndDerivs/double,233.6,,,us,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-A,time_per_launch,computeBruntVaisalaFreqSq/double,167.8,,,us,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-A,time_per_launch,computeSpecVolDisp/double,107.8,,,us,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-B,step_wall,double,9.1042,9.1027,9.1061,ms,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-B,eos_family_time,double,2.3277,2.3275,2.3277,ms,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-B,everything_else,double,6.7765,,,ms,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt (step wall - EOS family; includes GPU idle gaps)"
+F-B,eos_share_of_step,double,25.5673,,,%,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-B,step_speedup,double,1,0.999791,1.00016,x,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt (min/max: median baseline wall / each patched round)"
+F-B,step_wall,ff,7.8662,7.86,7.8918,ms,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-B,eos_family_time,ff,1.1233,1.1226,1.1243,ms,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-B,everything_else,ff,6.7429,,,ms,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt (step wall - EOS family; includes GPU idle gaps)"
+F-B,eos_share_of_step,ff,14.2801,,,%,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-B,step_speedup,ff,1.15738,1.15363,1.1583,x,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt (min/max: median baseline wall / each patched round)"
+F-B,step_wall,ff_fast,7.5515,7.5295,7.5872,ms,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-B,eos_family_time,ff_fast,0.7899,0.7885,0.7899,ms,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-B,everything_else,ff_fast,6.7616,,,ms,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt (step wall - EOS family; includes GPU idle gaps)"
+F-B,eos_share_of_step,ff_fast,10.4602,,,%,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+F-B,step_speedup,ff_fast,1.20561,1.19994,1.20914,x,"results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt (min/max: median baseline wall / each patched round)"
+F-C,microbench_speedup,ff/N=100000,1.48442,1.45266,1.50739,x,results/eos_gpu/timings.txt (med_ms; value=median double/median variant over 3 runs; min/max of paired per-run ratios)
+F-C,microbench_speedup,ff/N=1000000,2.09976,2.0983,2.11194,x,results/eos_gpu/timings.txt (med_ms; value=median double/median variant over 3 runs; min/max of paired per-run ratios)
+F-C,microbench_speedup,ff/N=10000000,2.37404,2.37404,2.37448,x,results/eos_gpu/timings.txt (med_ms; value=median double/median variant over 3 runs; min/max of paired per-run ratios)
+F-C,microbench_speedup,ff/N=100000000,2.4102,2.409,2.41154,x,results/eos_gpu/timings.txt (med_ms; value=median double/median variant over 3 runs; min/max of paired per-run ratios)
+F-C,microbench_speedup,ff_fast/N=100000,1.73644,1.70962,1.75828,x,results/eos_gpu/timings.txt (med_ms; value=median double/median variant over 3 runs; min/max of paired per-run ratios)
+F-C,microbench_speedup,ff_fast/N=1000000,2.88542,2.86279,2.89009,x,results/eos_gpu/timings.txt (med_ms; value=median double/median variant over 3 runs; min/max of paired per-run ratios)
+F-C,microbench_speedup,ff_fast/N=10000000,3.28928,3.2884,3.29208,x,results/eos_gpu/timings.txt (med_ms; value=median double/median variant over 3 runs; min/max of paired per-run ratios)
+F-C,microbench_speedup,ff_fast/N=100000000,3.34698,3.34521,3.34885,x,results/eos_gpu/timings.txt (med_ms; value=median double/median variant over 3 runs; min/max of paired per-run ratios)
+F-C,qu240_points_per_launch,QU240,429180,,,points,7153 cells x 60 layers (README / nsys launch grid in results/omega_patched_eos/nsys/summary.txt)
+F-C,omega_kernel_speedup,computeSpecVolAndDerivs/ff,2.00515,2.00343,2.00515,x,"results/omega_patched_eos/nsys/breakdown_*_r{1,2,3}.txt"
+F-C,omega_kernel_speedup,computeSpecVolAndDerivs/ff_fast,2.95322,2.95322,2.96071,x,"results/omega_patched_eos/nsys/breakdown_*_r{1,2,3}.txt"
+F-C,omega_kernel_speedup,computeBruntVaisalaFreqSq/ff,2.18205,2.17922,2.1849,x,"results/omega_patched_eos/nsys/breakdown_*_r{1,2,3}.txt"
+F-C,omega_kernel_speedup,computeBruntVaisalaFreqSq/ff_fast,2.9387,2.9387,2.94386,x,"results/omega_patched_eos/nsys/breakdown_*_r{1,2,3}.txt"
+F-C,omega_kernel_speedup,computeSpecVolDisp/ff,2.0932,2.08915,2.0932,x,"results/omega_patched_eos/nsys/breakdown_*_r{1,2,3}.txt"
+F-C,omega_kernel_speedup,computeSpecVolDisp/ff_fast,3.12464,3.11561,3.12464,x,"results/omega_patched_eos/nsys/breakdown_*_r{1,2,3}.txt"
+F-C,omegasize_microbench_speedup,ff/N=429180,1.96255,,,x,"results/ncu/omegasize_micro_summary.txt (copied from /home/rbarik/omega-xpmath-eos/omega_run/ncu); ncu duration, mean of 5 launches: double 104.8 us, ff 53.4 us"
+F-C,omegasize_microbench_speedup,ff_fast/N=429180,2.84011,,,x,"results/ncu/omegasize_micro_summary.txt (copied from /home/rbarik/omega-xpmath-eos/omega_run/ncu); ncu duration, mean of 5 launches: double 104.8 us, ff_fast 36.9 us"
