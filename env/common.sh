@@ -3,6 +3,10 @@
 _here="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 export REPO_ROOT="$(cd "$_here/.." && pwd)"
 
+# OMEGA_SRC / OMEGA_BUILD from the calling environment win over config.sh and the default below,
+# so several source trees / build directories can coexist (e.g. OMEGA_BUILD=$WORK/build-patched-ff).
+_omega_src_env=${OMEGA_SRC:-}; _omega_build_env=${OMEGA_BUILD:-}
+
 # shellcheck source=/dev/null
 source "$REPO_ROOT/pins.env"
 if [ -f "$REPO_ROOT/config.sh" ]; then
@@ -13,13 +17,15 @@ else
   return 1 2>/dev/null || exit 1
 fi
 
+[ -z "$_omega_src_env" ] || export OMEGA_SRC=$_omega_src_env
+
 # Derived locations (all under $WORK except the source checkout and installs)
 export DEPS="$WORK/deps/install"           # MPICH, PnetCDF, HDF5, NetCDF-C, ParMETIS (aarch64)
 export DEPS_SRC="$WORK/deps/src"
 export DEPS_BUILD="$WORK/deps/build"
 export PYSHIM="$WORK/pyshim"               # python3 >= 3.9, mpiexec_nodash, cmake_nold
 export CIME_USER="$WORK/cime_user"         # machine definition for the GB300 node
-export OMEGA_BUILD="$WORK/build-gb300-release"
+export OMEGA_BUILD="${_omega_build_env:-$WORK/build-gb300-release}"
 export MESH_DIR="$WORK/meshes"
 export RUNS="$WORK/runs"
 export RESULTS_OUT="$WORK/results_out"     # fresh measurements go here, not into results/
