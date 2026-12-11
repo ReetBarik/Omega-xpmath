@@ -1,0 +1,55 @@
+# Arm A (regular 1:1 stencil) Re-Run at OMEGA_TEAMSIZE=64 (NVIDIA GB300)
+# 60 vertical layers, OMEGA_TEAMSIZE=64, 3 warm-up + 20 timed reps, 3 independent process runs
+# Harness: studies/vertmix_micro/bench.cpp (commit 3884f33, unchanged) run with --regular --edge-ratio 1
+# N = nCells * 60, nEdges = nCells (1,667 / 16,667 / 166,667 / 1,666,667)
+# Speedup = paired per-run ratio med_ms(double) / med_ms(variant); median [min..max]
+
+CONCLUSION: Changing team size from 60 to 64 moves Arm A's combined ratios by only -0.008x to -0.017x at N>=1e6 (+0.025x/+0.026x at N=1e5); Arm A still shows a strong speedup at 1e8 (1.279x ff, 1.401x ff_fast vs. 1.293x, 1.418x at team=60), confirming the team-size difference does not confound the Arm A-to-C edge-ratio comparison.
+
+=== Combined VertMix::VertMixImplicit: Arm A (team=64) vs. Arm A (team=60, results/vertmix_micro_subset/) ===
+         N  Config           nCells   nEdges  double_ms      ff_ms ff_fast_ms               ff_speedup          ff_fast_speedup
+    100020  Arm A (team=60)    1667     1667    0.02834    0.02854    0.02688    0.993x [0.988..0.996]    1.054x [1.045..1.056]
+    100020  Arm A (team=64)    1667     1667    0.02824    0.02794    0.02629    1.019x [1.011..1.054]    1.079x [1.069..1.090]
+
+   1000020  Arm A (team=60)   16667    16667    0.14882    0.12243    0.11414    1.216x [1.209..1.216]    1.304x [1.300..1.307]
+   1000020  Arm A (team=64)   16667    16667    0.14826    0.12277    0.11421    1.208x [1.205..1.212]    1.295x [1.294..1.315]
+
+  10000020  Arm A (team=60)  166667   166667    1.35684    1.05989    0.96895    1.280x [1.280..1.280]    1.400x [1.399..1.401]
+  10000020  Arm A (team=64)  166667   166667    1.35061    1.06191    0.97156    1.272x [1.271..1.272]    1.390x [1.389..1.392]
+
+ 100000020  Arm A (team=60) 1666667  1666667   13.42461   10.38444    9.46789    1.293x [1.292..1.293]    1.418x [1.417..1.418]
+ 100000020  Arm A (team=64) 1666667  1666667   13.32109   10.41912    9.51099    1.279x [1.279..1.279]    1.401x [1.401..1.401]
+
+=== Arm A (team=64) Piece 1: Tangential reconstruction (TanReconEdge on NEdges, regular 10-neighbor stencil) ===
+         N   nEdges  double_ms      ff_ms ff_fast_ms               ff_speedup          ff_fast_speedup
+    100020     1667    0.01358    0.01680    0.01563    0.816x [0.800..0.861]    0.846x [0.813..0.877]
+   1000020    16667    0.03016    0.05482    0.05431    0.549x [0.548..0.554]    0.555x [0.554..0.557]
+  10000020   166667    0.18890    0.42090    0.42061    0.449x [0.447..0.450]    0.450x [0.449..0.450]
+ 100000020  1666667    1.75833    4.06810    4.06943    0.432x [0.432..0.432]    0.432x [0.432..0.432]
+
+=== Arm A (team=64) Piece 2: computeKineticAuxForBottomDrag (kinetic aux on NCells, regular 6-neighbor stencil) ===
+         N   nCells  double_ms      ff_ms ff_fast_ms               ff_speedup          ff_fast_speedup
+    100020     1667    0.02450    0.02066    0.01941    1.133x [1.127..1.232]    1.229x [1.210..1.273]
+   1000020    16667    0.12883    0.07933    0.07002    1.628x [1.622..1.632]    1.839x [1.823..1.840]
+  10000020   166667    1.17159    0.65136    0.56076    1.799x [1.798..1.800]    2.090x [2.088..2.092]
+ 100000020  1666667   11.57399    6.36146    5.45353    1.819x [1.819..1.820]    2.122x [2.122..2.123]
+
+=== Arm A (team=64) Diagnostic: Omega TeamScratch FP64 baseline vs Scalar<double> (median across 3 runs) ===
+N=    100020: total scratch=0.02946ms vs double=0.02824ms | kinetic_aux scratch=0.02528ms vs double=0.02450ms
+N=   1000020: total scratch=0.15048ms vs double=0.14826ms | kinetic_aux scratch=0.13053ms vs double=0.12883ms
+N=  10000020: total scratch=1.36613ms vs double=1.35061ms | kinetic_aux scratch=1.18645ms vs double=1.17159ms
+N= 100000020: total scratch=13.46011ms vs double=13.32109ms | kinetic_aux scratch=11.71174ms vs double=11.57399ms
+
+# Correctness (run=1, L_inf relative difference max|a-b|/max|b|; bit-for-bit identical to Arm A team=60):
+# ACC variant=double N=100020 max_rel_tan=0.000e+00 max_rel_ke=0.000e+00 max_rel_div=0.000e+00 max_rel_all=0.000e+00
+# ACC variant=ff N=100020 max_rel_tan=1.544e-14 max_rel_ke=1.015e-14 max_rel_div=6.099e-15 max_rel_all=1.544e-14
+# ACC variant=ff_fast N=100020 max_rel_tan=1.653e-14 max_rel_ke=9.812e-15 max_rel_div=6.994e-15 max_rel_all=1.653e-14
+# ACC variant=double N=1000020 max_rel_tan=0.000e+00 max_rel_ke=0.000e+00 max_rel_div=0.000e+00 max_rel_all=0.000e+00
+# ACC variant=ff N=1000020 max_rel_tan=1.351e-14 max_rel_ke=1.092e-14 max_rel_div=5.890e-15 max_rel_all=1.351e-14
+# ACC variant=ff_fast N=1000020 max_rel_tan=1.834e-14 max_rel_ke=1.192e-14 max_rel_div=6.394e-15 max_rel_all=1.834e-14
+# ACC variant=double N=10000020 max_rel_tan=0.000e+00 max_rel_ke=0.000e+00 max_rel_div=0.000e+00 max_rel_all=0.000e+00
+# ACC variant=ff N=10000020 max_rel_tan=3.010e-14 max_rel_ke=1.307e-14 max_rel_div=1.278e-14 max_rel_all=3.010e-14
+# ACC variant=ff_fast N=10000020 max_rel_tan=3.217e-14 max_rel_ke=1.279e-14 max_rel_div=1.360e-14 max_rel_all=3.217e-14
+# ACC variant=double N=100000020 max_rel_tan=0.000e+00 max_rel_ke=0.000e+00 max_rel_div=0.000e+00 max_rel_all=0.000e+00
+# ACC variant=ff N=100000020 max_rel_tan=2.394e-14 max_rel_ke=1.552e-14 max_rel_div=1.052e-14 max_rel_all=2.394e-14
+# ACC variant=ff_fast N=100000020 max_rel_tan=2.580e-14 max_rel_ke=1.511e-14 max_rel_div=9.753e-15 max_rel_all=2.580e-14
