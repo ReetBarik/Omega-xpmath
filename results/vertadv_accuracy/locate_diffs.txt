@@ -1,0 +1,336 @@
+=== locate_diffs: baseline vs ff, 1 steps ===
+T diff > 1e-6 : 6 points; > 1e-3: 6; > 1e-10: 12; (of 429180 finite)
+columns with T diff > 1e-6: 3 of 7153; layers hit: [1 2]
+N2 sign differs at 0 points (finite 369165); |N2| there: base max 0.00e+00, ff max 0.00e+00
+N2 < 0: base 5765, B 5765 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 267518 points
+N2 rel diff > 1e-09 : 1148 points
+N2 rel diff > 1e-06 : 21 points
+N2 rel diff > 1e-03 : 12 points
+N2 rel diff > 1e-01 : 6 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+3509 2 1.114e-02 26.0938  N2(j)=-6.112e-06/-4.821e-07  N2(j+1)=3.659e-05/3.378e-05
+3509 1 1.114e-02 26.1179  N2(j)=6.923e-06/4.107e-06  N2(j+1)=-6.112e-06/-4.821e-07
+2627 1 3.086e-03 17.5838  N2(j)=7.768e-06/7.515e-06  N2(j+1)=-5.497e-07/-4.286e-08
+2627 2 3.086e-03 17.5905  N2(j)=-5.497e-07/-4.286e-08  N2(j+1)=1.341e-06/1.087e-06
+6569 1 1.688e-03 18.1468  N2(j)=8.031e-06/8.006e-06  N2(j+1)=-5.578e-08/-4.388e-09
+=== locate_diffs: baseline vs ff_fast, 1 steps ===
+T diff > 1e-6 : 16 points; > 1e-3: 12; > 1e-10: 25; (of 429180 finite)
+columns with T diff > 1e-6: 6 of 7153; layers hit: [0 1 2 3]
+N2 sign differs at 0 points (finite 369165); |N2| there: base max 0.00e+00, ff max 0.00e+00
+N2 < 0: base 5765, B 5765 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 266534 points
+N2 rel diff > 1e-09 : 1174 points
+N2 rel diff > 1e-06 : 35 points
+N2 rel diff > 1e-03 : 24 points
+N2 rel diff > 1e-01 : 14 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+5949 1 5.369e-02 23.0936  N2(j)=3.368e-06/2.661e-06  N2(j+1)=-1.549e-06/-1.219e-07
+5949 2 5.369e-02 22.9770  N2(j)=-1.549e-06/-1.219e-07  N2(j+1)=5.537e-05/5.465e-05
+4296 2 1.738e-02 4.9543  N2(j)=-1.610e-06/-1.266e-07  N2(j+1)=7.184e-06/6.436e-06
+4296 1 1.738e-02 4.9166  N2(j)=-1.058e-05/-1.131e-05  N2(j+1)=-1.610e-06/-1.266e-07
+5013 1 1.193e-02 25.7968  N2(j)=2.151e-05/1.817e-05  N2(j+1)=-7.266e-06/-5.747e-07
+=== locate_diffs: baseline vs noise_1e-13, 1 steps ===
+T diff > 1e-6 : 4 points; > 1e-3: 4; > 1e-10: 8; (of 429180 finite)
+columns with T diff > 1e-6: 2 of 7153; layers hit: [1 2]
+N2 sign differs at 0 points (finite 369165); |N2| there: base max 0.00e+00, ff max 0.00e+00
+N2 < 0: base 5765, B 5765 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 358958 points
+N2 rel diff > 1e-09 : 2494 points
+N2 rel diff > 1e-06 : 14 points
+N2 rel diff > 1e-03 : 8 points
+N2 rel diff > 1e-01 : 3 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+1964 1 1.100e-02 26.1151  N2(j)=1.243e-05/1.144e-05  N2(j+1)=-2.155e-06/-1.705e-07
+1964 2 1.100e-02 26.0912  N2(j)=-2.155e-06/-1.705e-07  N2(j+1)=2.197e-05/2.098e-05
+2627 1 3.086e-03 17.5838  N2(j)=7.768e-06/7.515e-06  N2(j+1)=-5.497e-07/-4.286e-08
+2627 2 3.086e-03 17.5905  N2(j)=-5.497e-07/-4.286e-08  N2(j+1)=1.341e-06/1.087e-06
+1964 3 6.397e-07 26.0708  N2(j)=2.197e-05/2.098e-05  N2(j+1)=2.494e-05/2.494e-05
+=== locate_diffs: baseline vs noise_1e-12, 1 steps ===
+T diff > 1e-6 : 18 points; > 1e-3: 14; > 1e-10: 32; (of 429180 finite)
+columns with T diff > 1e-6: 7 of 7153; layers hit: [0 1 2 3]
+N2 sign differs at 0 points (finite 369165); |N2| there: base max 0.00e+00, ff max 0.00e+00
+N2 < 0: base 5765, B 5765 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 368200 points
+N2 rel diff > 1e-09 : 49008 points
+N2 rel diff > 1e-06 : 53 points
+N2 rel diff > 1e-03 : 28 points
+N2 rel diff > 1e-01 : 20 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+5949 1 5.369e-02 23.0936  N2(j)=3.368e-06/2.661e-06  N2(j+1)=-1.549e-06/-1.219e-07
+5949 2 5.369e-02 22.9770  N2(j)=-1.549e-06/-1.219e-07  N2(j+1)=5.537e-05/5.465e-05
+4296 2 1.738e-02 4.9543  N2(j)=-1.610e-06/-1.266e-07  N2(j+1)=7.184e-06/6.436e-06
+4296 1 1.738e-02 4.9166  N2(j)=-1.058e-05/-1.131e-05  N2(j+1)=-1.610e-06/-1.266e-07
+1122 1 1.293e-02 25.4156  N2(j)=2.053e-05/2.809e-05  N2(j+1)=-1.297e-06/-1.642e-05
+=== locate_diffs: baseline vs ff, 2 steps ===
+T diff > 1e-6 : 8 points; > 1e-3: 6; > 1e-10: 304; (of 362012 finite)
+columns with T diff > 1e-6: 3 of 7153; layers hit: [0 1 2 3]
+N2 sign differs at 0 points (finite 369165); |N2| there: base max 0.00e+00, ff max 0.00e+00
+N2 < 0: base 7762, B 7762 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 289531 points
+N2 rel diff > 1e-09 : 1145 points
+N2 rel diff > 1e-06 : 29 points
+N2 rel diff > 1e-03 : 12 points
+N2 rel diff > 1e-01 : 4 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+3509 1 1.113e-02 26.1174  N2(j)=-1.614e-04/-1.642e-04  N2(j+1)=-6.118e-06/-4.898e-07
+3509 2 1.113e-02 26.0932  N2(j)=-6.118e-06/-4.898e-07  N2(j+1)=3.659e-05/3.378e-05
+2627 2 3.085e-03 17.5905  N2(j)=-5.491e-07/-4.234e-08  N2(j+1)=1.341e-06/1.087e-06
+2627 1 3.085e-03 17.5838  N2(j)=7.778e-06/7.525e-06  N2(j+1)=-5.491e-07/-4.234e-08
+6569 2 1.687e-03 18.1505  N2(j)=-5.453e-08/-3.149e-09  N2(j+1)=2.050e-06/2.024e-06
+=== locate_diffs: baseline vs ff_fast, 2 steps ===
+T diff > 1e-6 : 20 points; > 1e-3: 10; > 1e-10: 762; (of 362012 finite)
+columns with T diff > 1e-6: 6 of 7153; layers hit: [0 1 2 3]
+N2 sign differs at 0 points (finite 369165); |N2| there: base max 0.00e+00, ff max 0.00e+00
+N2 < 0: base 7762, B 7762 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 288555 points
+N2 rel diff > 1e-09 : 1248 points
+N2 rel diff > 1e-06 : 59 points
+N2 rel diff > 1e-03 : 22 points
+N2 rel diff > 1e-01 : 7 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+4296 2 1.738e-02 4.9544  N2(j)=-1.606e-06/-1.230e-07  N2(j+1)=7.184e-06/6.436e-06
+4296 1 1.738e-02 4.9166  N2(j)=5.422e-05/5.348e-05  N2(j+1)=-1.606e-06/-1.230e-07
+3509 1 1.113e-02 26.1174  N2(j)=-1.614e-04/-1.642e-04  N2(j+1)=-6.118e-06/-4.898e-07
+3509 2 1.113e-02 26.0932  N2(j)=-6.118e-06/-4.898e-07  N2(j+1)=3.659e-05/3.378e-05
+1964 2 1.099e-02 26.0915  N2(j)=-2.147e-06/-1.630e-07  N2(j+1)=2.197e-05/2.098e-05
+=== locate_diffs: baseline vs noise_1e-13, 2 steps ===
+T diff > 1e-6 : 5 points; > 1e-3: 4; > 1e-10: 231; (of 362012 finite)
+columns with T diff > 1e-6: 2 of 7153; layers hit: [0 1 2]
+N2 sign differs at 0 points (finite 369165); |N2| there: base max 0.00e+00, ff max 0.00e+00
+N2 < 0: base 7762, B 7762 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 358833 points
+N2 rel diff > 1e-09 : 2281 points
+N2 rel diff > 1e-06 : 23 points
+N2 rel diff > 1e-03 : 8 points
+N2 rel diff > 1e-01 : 3 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+1964 2 1.099e-02 26.0915  N2(j)=-2.147e-06/-1.630e-07  N2(j+1)=2.197e-05/2.098e-05
+1964 1 1.099e-02 26.1154  N2(j)=1.029e-04/1.019e-04  N2(j+1)=-2.147e-06/-1.630e-07
+2627 2 3.085e-03 17.5905  N2(j)=-5.491e-07/-4.234e-08  N2(j+1)=1.341e-06/1.087e-06
+2627 1 3.085e-03 17.5838  N2(j)=7.778e-06/7.525e-06  N2(j+1)=-5.491e-07/-4.234e-08
+1964 0 1.408e-06 25.9889  N2(j)=1.029e-04/1.019e-04  N2(j+1)=1.029e-04/1.019e-04
+=== locate_diffs: baseline vs noise_1e-12, 2 steps ===
+T diff > 1e-6 : 22 points; > 1e-3: 12; > 1e-10: 954; (of 362012 finite)
+columns with T diff > 1e-6: 7 of 7153; layers hit: [0 1 2 3]
+N2 sign differs at 0 points (finite 369165); |N2| there: base max 0.00e+00, ff max 0.00e+00
+N2 < 0: base 7762, B 7762 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 368191 points
+N2 rel diff > 1e-09 : 46832 points
+N2 rel diff > 1e-06 : 82 points
+N2 rel diff > 1e-03 : 26 points
+N2 rel diff > 1e-01 : 10 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+4296 2 1.738e-02 4.9544  N2(j)=-1.606e-06/-1.230e-07  N2(j+1)=7.184e-06/6.436e-06
+4296 1 1.738e-02 4.9166  N2(j)=5.422e-05/5.348e-05  N2(j+1)=-1.606e-06/-1.230e-07
+3507 2 1.208e-02 25.5894  N2(j)=-1.503e-05/-1.184e-06  N2(j+1)=3.964e-05/3.271e-05
+3507 1 1.208e-02 25.6157  N2(j)=7.534e-05/6.842e-05  N2(j+1)=-1.503e-05/-1.184e-06
+5949 2 4.226e-03 23.0310  N2(j)=-1.210e-07/-8.775e-09  N2(j+1)=5.466e-05/5.460e-05
+=== locate_diffs: baseline vs ff, 3 steps ===
+T diff > 1e-6 : 8 points; > 1e-3: 6; > 1e-10: 401; (of 429180 finite)
+columns with T diff > 1e-6: 3 of 7153; layers hit: [0 1 2 3]
+N2 sign differs at 1 points (finite 369165); |N2| there: base max 5.00e-08, ff max 1.37e-09
+N2 < 0: base 7855, B 7854 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 302764 points
+N2 rel diff > 1e-09 : 1568 points
+N2 rel diff > 1e-06 : 56 points
+N2 rel diff > 1e-03 : 10 points
+N2 rel diff > 1e-01 : 4 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+3509 1 1.113e-02 26.1176  N2(j)=-9.863e-05/-1.014e-04  N2(j+1)=-6.129e-06/-5.003e-07
+3509 2 1.113e-02 26.0934  N2(j)=-6.129e-06/-5.003e-07  N2(j+1)=3.658e-05/3.377e-05
+2627 2 3.085e-03 17.5905  N2(j)=-5.496e-07/-4.298e-08  N2(j+1)=1.341e-06/1.087e-06
+2627 1 3.085e-03 17.5838  N2(j)=-1.170e-05/-1.195e-05  N2(j+1)=-5.496e-07/-4.298e-08
+6569 2 1.687e-03 18.1506  N2(j)=-5.001e-08/1.370e-09  N2(j+1)=2.050e-06/2.024e-06
+=== locate_diffs: baseline vs ff_fast, 3 steps ===
+T diff > 1e-6 : 19 points; > 1e-3: 10; > 1e-10: 963; (of 429180 finite)
+columns with T diff > 1e-6: 6 of 7153; layers hit: [0 1 2 3]
+N2 sign differs at 2 points (finite 369165); |N2| there: base max 1.10e-07, ff max 2.58e-09
+N2 < 0: base 7855, B 7853 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 301663 points
+N2 rel diff > 1e-09 : 1790 points
+N2 rel diff > 1e-06 : 83 points
+N2 rel diff > 1e-03 : 20 points
+N2 rel diff > 1e-01 : 7 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+4296 2 1.737e-02 4.9544  N2(j)=-1.601e-06/-1.180e-07  N2(j+1)=7.185e-06/6.437e-06
+4296 1 1.737e-02 4.9167  N2(j)=8.761e-05/8.688e-05  N2(j+1)=-1.601e-06/-1.180e-07
+3509 1 1.113e-02 26.1176  N2(j)=-9.863e-05/-1.014e-04  N2(j+1)=-6.129e-06/-5.003e-07
+3509 2 1.113e-02 26.0934  N2(j)=-6.129e-06/-5.003e-07  N2(j+1)=3.658e-05/3.377e-05
+1964 2 1.099e-02 26.0914  N2(j)=-2.140e-06/-1.567e-07  N2(j+1)=2.197e-05/2.098e-05
+=== locate_diffs: baseline vs noise_1e-13, 3 steps ===
+T diff > 1e-6 : 5 points; > 1e-3: 4; > 1e-10: 334; (of 429180 finite)
+columns with T diff > 1e-6: 2 of 7153; layers hit: [0 1 2]
+N2 sign differs at 0 points (finite 369165); |N2| there: base max 0.00e+00, ff max 0.00e+00
+N2 < 0: base 7855, B 7855 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 358845 points
+N2 rel diff > 1e-09 : 2409 points
+N2 rel diff > 1e-06 : 26 points
+N2 rel diff > 1e-03 : 8 points
+N2 rel diff > 1e-01 : 3 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+1964 2 1.099e-02 26.0914  N2(j)=-2.140e-06/-1.567e-07  N2(j+1)=2.197e-05/2.098e-05
+1964 1 1.099e-02 26.1153  N2(j)=7.305e-05/7.206e-05  N2(j+1)=-2.140e-06/-1.567e-07
+2627 2 3.085e-03 17.5905  N2(j)=-5.496e-07/-4.298e-08  N2(j+1)=1.341e-06/1.087e-06
+2627 1 3.085e-03 17.5838  N2(j)=-1.170e-05/-1.195e-05  N2(j+1)=-5.496e-07/-4.298e-08
+1964 0 1.585e-06 26.0372  N2(j)=7.305e-05/7.206e-05  N2(j+1)=7.305e-05/7.206e-05
+=== locate_diffs: baseline vs noise_1e-12, 3 steps ===
+T diff > 1e-6 : 19 points; > 1e-3: 10; > 1e-10: 1174; (of 429180 finite)
+columns with T diff > 1e-6: 7 of 7153; layers hit: [0 1 2 3]
+N2 sign differs at 2 points (finite 369165); |N2| there: base max 1.10e-07, ff max 2.58e-09
+N2 < 0: base 7855, B 7853 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 368181 points
+N2 rel diff > 1e-09 : 46748 points
+N2 rel diff > 1e-06 : 82 points
+N2 rel diff > 1e-03 : 24 points
+N2 rel diff > 1e-01 : 9 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+4296 2 1.737e-02 4.9544  N2(j)=-1.601e-06/-1.180e-07  N2(j+1)=7.185e-06/6.437e-06
+4296 1 1.737e-02 4.9167  N2(j)=8.761e-05/8.688e-05  N2(j+1)=-1.601e-06/-1.180e-07
+5949 2 4.225e-03 23.0309  N2(j)=-1.097e-07/2.581e-09  N2(j+1)=5.466e-05/5.460e-05
+5949 1 4.223e-03 23.0401  N2(j)=9.700e-05/9.694e-05  N2(j+1)=-1.097e-07/2.581e-09
+2626 1 3.229e-03 17.8569  N2(j)=-5.504e-05/-5.543e-05  N2(j+1)=-8.651e-07/-7.205e-08
+=== locate_diffs: baseline vs ff, 5 steps ===
+T diff > 1e-6 : 9 points; > 1e-3: 6; > 1e-10: 615; (of 429180 finite)
+columns with T diff > 1e-6: 3 of 7153; layers hit: [0 1 2 3 4]
+N2 sign differs at 1 points (finite 369165); |N2| there: base max 3.93e-08, ff max 1.21e-08
+N2 < 0: base 8088, B 8087 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 316748 points
+N2 rel diff > 1e-09 : 2543 points
+N2 rel diff > 1e-06 : 143 points
+N2 rel diff > 1e-03 : 14 points
+N2 rel diff > 1e-01 : 4 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+3509 1 1.113e-02 26.1186  N2(j)=1.969e-04/1.941e-04  N2(j+1)=-6.100e-06/-4.722e-07
+3509 2 1.112e-02 26.0944  N2(j)=-6.100e-06/-4.722e-07  N2(j+1)=3.655e-05/3.374e-05
+2627 2 3.083e-03 17.5902  N2(j)=-5.585e-07/-5.199e-08  N2(j+1)=1.341e-06/1.087e-06
+2627 1 3.083e-03 17.5835  N2(j)=-1.023e-04/-1.026e-04  N2(j+1)=-5.585e-07/-5.199e-08
+6569 2 1.686e-03 18.1506  N2(j)=-3.927e-08/1.210e-08  N2(j+1)=2.050e-06/2.024e-06
+=== locate_diffs: baseline vs ff_fast, 5 steps ===
+T diff > 1e-6 : 19 points; > 1e-3: 10; > 1e-10: 1274; (of 429180 finite)
+columns with T diff > 1e-6: 6 of 7153; layers hit: [0 1 2 3 4]
+N2 sign differs at 2 points (finite 369165); |N2| there: base max 9.91e-08, ff max 1.33e-08
+N2 < 0: base 8088, B 8086 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 315780 points
+N2 rel diff > 1e-09 : 2812 points
+N2 rel diff > 1e-06 : 177 points
+N2 rel diff > 1e-03 : 24 points
+N2 rel diff > 1e-01 : 7 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+4296 2 1.737e-02 4.9543  N2(j)=-1.599e-06/-1.166e-07  N2(j+1)=7.195e-06/6.447e-06
+4296 1 1.736e-02 4.9166  N2(j)=1.911e-05/1.838e-05  N2(j+1)=-1.599e-06/-1.166e-07
+3509 1 1.113e-02 26.1186  N2(j)=1.969e-04/1.941e-04  N2(j+1)=-6.100e-06/-4.722e-07
+3509 2 1.112e-02 26.0944  N2(j)=-6.100e-06/-4.722e-07  N2(j+1)=3.655e-05/3.374e-05
+1964 2 1.099e-02 26.0910  N2(j)=-2.137e-06/-1.549e-07  N2(j+1)=2.197e-05/2.098e-05
+=== locate_diffs: baseline vs noise_1e-13, 5 steps ===
+T diff > 1e-6 : 5 points; > 1e-3: 4; > 1e-10: 554; (of 429180 finite)
+columns with T diff > 1e-6: 2 of 7153; layers hit: [0 1 2]
+N2 sign differs at 0 points (finite 369165); |N2| there: base max 0.00e+00, ff max 0.00e+00
+N2 < 0: base 8088, B 8088 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 358844 points
+N2 rel diff > 1e-09 : 2817 points
+N2 rel diff > 1e-06 : 38 points
+N2 rel diff > 1e-03 : 9 points
+N2 rel diff > 1e-01 : 3 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+1964 2 1.099e-02 26.0910  N2(j)=-2.137e-06/-1.549e-07  N2(j+1)=2.197e-05/2.098e-05
+1964 1 1.099e-02 26.1149  N2(j)=-7.048e-05/-7.148e-05  N2(j+1)=-2.137e-06/-1.549e-07
+2627 2 3.083e-03 17.5902  N2(j)=-5.585e-07/-5.199e-08  N2(j+1)=1.341e-06/1.087e-06
+2627 1 3.083e-03 17.5835  N2(j)=-1.023e-04/-1.026e-04  N2(j+1)=-5.585e-07/-5.199e-08
+1964 0 2.625e-06 26.2685  N2(j)=-7.048e-05/-7.148e-05  N2(j+1)=-7.048e-05/-7.148e-05
+=== locate_diffs: baseline vs noise_1e-12, 5 steps ===
+T diff > 1e-6 : 18 points; > 1e-3: 10; > 1e-10: 1661; (of 429180 finite)
+columns with T diff > 1e-6: 7 of 7153; layers hit: [0 1 2 3]
+N2 sign differs at 2 points (finite 369165); |N2| there: base max 9.91e-08, ff max 1.33e-08
+N2 < 0: base 8088, B 8086 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 368193 points
+N2 rel diff > 1e-09 : 47174 points
+N2 rel diff > 1e-06 : 135 points
+N2 rel diff > 1e-03 : 24 points
+N2 rel diff > 1e-01 : 9 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+4296 2 1.737e-02 4.9543  N2(j)=-1.599e-06/-1.166e-07  N2(j+1)=7.195e-06/6.447e-06
+4296 1 1.736e-02 4.9166  N2(j)=1.911e-05/1.838e-05  N2(j+1)=-1.599e-06/-1.166e-07
+5949 2 4.224e-03 23.0303  N2(j)=-9.906e-08/1.327e-08  N2(j+1)=5.468e-05/5.462e-05
+5949 1 4.221e-03 23.0396  N2(j)=-7.730e-05/-7.736e-05  N2(j+1)=-9.906e-08/1.327e-08
+2626 1 3.228e-03 17.8570  N2(j)=-3.501e-05/-3.540e-05  N2(j+1)=-8.724e-07/-7.962e-08
+=== locate_diffs: baseline vs ff, 60 steps ===
+T diff > 1e-6 : 99 points; > 1e-3: 2; > 1e-10: 6016; (of 362012 finite)
+columns with T diff > 1e-6: 15 of 7153; layers hit: [ 0  1  2  3  4  5  7  8  9 10 11 12 13 14 15 16 17 18 19 20]
+N2 sign differs at 1 points (finite 369165); |N2| there: base max 1.68e-07, ff max 1.86e-08
+N2 < 0: base 6968, B 6967 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 355425 points
+N2 rel diff > 1e-09 : 12601 points
+N2 rel diff > 1e-06 : 1015 points
+N2 rel diff > 1e-03 : 47 points
+N2 rel diff > 1e-01 : 14 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+6569 2 1.665e-03 18.1610  N2(j)=-1.681e-07/1.864e-08  N2(j+1)=2.097e-06/2.044e-06
+6569 1 1.645e-03 18.1577  N2(j)=8.975e-05/8.952e-05  N2(j+1)=-1.681e-07/1.864e-08
+3509 1 8.824e-04 26.1047  N2(j)=-1.058e-08/-6.499e-09  N2(j+1)=1.533e-07/4.629e-08
+3509 2 5.245e-04 26.1019  N2(j)=1.533e-07/4.629e-08  N2(j+1)=2.903e-05/2.925e-05
+3509 3 3.791e-04 26.0710  N2(j)=2.903e-05/2.925e-05  N2(j+1)=2.996e-05/2.985e-05
+=== locate_diffs: baseline vs ff_fast, 60 steps ===
+T diff > 1e-6 : 204 points; > 1e-3: 8; > 1e-10: 7990; (of 362012 finite)
+columns with T diff > 1e-6: 39 of 7153; layers hit: [ 0  1  2  3  4  5  7  8  9 10 11 12 13 14 15 16 17 18 19 20]
+N2 sign differs at 3 points (finite 369165); |N2| there: base max 1.70e-06, ff max 6.32e-07
+N2 < 0: base 6968, B 6965 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 355390 points
+N2 rel diff > 1e-09 : 13759 points
+N2 rel diff > 1e-06 : 1212 points
+N2 rel diff > 1e-03 : 86 points
+N2 rel diff > 1e-01 : 18 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+4296 2 1.761e-02 4.9559  N2(j)=-1.696e-06/4.550e-07  N2(j+1)=9.145e-06/7.595e-06
+4296 1 1.662e-02 4.9173  N2(j)=9.845e-05/9.781e-05  N2(j+1)=-1.696e-06/4.550e-07
+1964 2 1.110e-02 26.0898  N2(j)=-5.835e-07/6.324e-07  N2(j+1)=2.322e-05/2.236e-05
+1964 1 1.066e-02 26.1134  N2(j)=3.137e-05/3.140e-05  N2(j+1)=-5.835e-07/6.324e-07
+5949 2 4.261e-03 23.0179  N2(j)=2.502e-06/2.623e-06  N2(j+1)=5.984e-05/5.978e-05
+=== locate_diffs: baseline vs noise_1e-13, 60 steps ===
+T diff > 1e-6 : 51 points; > 1e-3: 2; > 1e-10: 4565; (of 362012 finite)
+columns with T diff > 1e-6: 13 of 7153; layers hit: [ 0  1  2  3  4  5  7  8  9 10 11 12 13 14 15 16 17 18 19 20]
+N2 sign differs at 1 points (finite 369165); |N2| there: base max 5.84e-07, ff max 6.33e-07
+N2 < 0: base 6968, B 6967 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 359182 points
+N2 rel diff > 1e-09 : 10129 points
+N2 rel diff > 1e-06 : 218 points
+N2 rel diff > 1e-03 : 17 points
+N2 rel diff > 1e-01 : 1 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+1964 2 1.110e-02 26.0898  N2(j)=-5.835e-07/6.327e-07  N2(j+1)=2.322e-05/2.236e-05
+1964 1 1.066e-02 26.1134  N2(j)=3.137e-05/3.139e-05  N2(j+1)=-5.835e-07/6.327e-07
+1964 3 4.940e-04 26.0687  N2(j)=2.322e-05/2.236e-05  N2(j+1)=2.621e-05/2.625e-05
+1964 4 7.998e-05 26.0442  N2(j)=2.621e-05/2.625e-05  N2(j+1)=3.467e-05/3.466e-05
+31 1 6.381e-05 26.2358  N2(j)=-1.645e-05/-1.646e-05  N2(j+1)=5.855e-07/5.970e-07
+=== locate_diffs: baseline vs noise_1e-12, 60 steps ===
+T diff > 1e-6 : 148 points; > 1e-3: 6; > 1e-10: 11228; (of 362012 finite)
+columns with T diff > 1e-6: 41 of 7153; layers hit: [ 0  1  2  3  4  5  8  9 10 11 12 13 14 15 16 17 18 19 20 21]
+N2 sign differs at 2 points (finite 369165); |N2| there: base max 1.70e-06, ff max 4.55e-07
+N2 < 0: base 6968, B 6966 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 368095 points
+N2 rel diff > 1e-09 : 54326 points
+N2 rel diff > 1e-06 : 782 points
+N2 rel diff > 1e-03 : 58 points
+N2 rel diff > 1e-01 : 8 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+4296 2 1.761e-02 4.9559  N2(j)=-1.696e-06/4.550e-07  N2(j+1)=9.145e-06/7.595e-06
+4296 1 1.662e-02 4.9173  N2(j)=9.845e-05/9.781e-05  N2(j+1)=-1.696e-06/4.550e-07
+5949 2 4.261e-03 23.0179  N2(j)=2.502e-06/2.623e-06  N2(j+1)=5.984e-05/5.978e-05
+5949 1 4.040e-03 23.0375  N2(j)=-3.586e-05/-3.593e-05  N2(j+1)=2.502e-06/2.623e-06
+6569 2 1.659e-03 18.1610  N2(j)=-1.681e-07/1.778e-08  N2(j+1)=2.097e-06/2.044e-06
+=== locate_diffs: baseline vs noise_1e-11, 1 steps ===
+T diff > 1e-6 : 40 points; > 1e-3: 33; > 1e-10: 55534; (of 429180 finite)
+columns with T diff > 1e-6: 16 of 7153; layers hit: [0 1 2 3 4]
+N2 sign differs at 2 points (finite 369165); |N2| there: base max 3.49e-06, ff max 6.90e-06
+N2 < 0: base 5765, B 5767 points ; N2 == 0: base 0, B 0
+N2 rel diff > 1e-12 : 369059 points
+N2 rel diff > 1e-09 : 280517 points
+N2 rel diff > 1e-06 : 279 points
+N2 rel diff > 1e-03 : 66 points
+N2 rel diff > 1e-01 : 43 points
+--- the 5 largest |dT| points: col layer dT  T_a  N2_a(layer,layer+1)  N2_b
+2674 1 1.703e-01 19.5550  N2(j)=2.168e-05/1.657e-05  N2(j+1)=-1.148e-05/-8.822e-07
+2674 2 1.703e-01 19.9239  N2(j)=-1.148e-05/-8.822e-07  N2(j+1)=3.485e-06/-2.000e-06
+5949 1 5.369e-02 23.0936  N2(j)=3.368e-06/2.661e-06  N2(j+1)=-1.549e-06/-1.219e-07
+5949 2 5.369e-02 22.9770  N2(j)=-1.549e-06/-1.219e-07  N2(j+1)=5.537e-05/5.465e-05
+4296 2 1.738e-02 4.9543  N2(j)=-1.610e-06/-1.266e-07  N2(j+1)=7.184e-06/6.436e-06

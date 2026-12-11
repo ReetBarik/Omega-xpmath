@@ -13,6 +13,10 @@
 #include "Field.h"
 #include "Tracers.h"
 
+#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
+#include "VertAdvXpmath.h"
+#endif
+
 #include <limits>
 
 namespace OMEGA {
@@ -476,6 +480,118 @@ void VertAdv::computeVerticalPseudoVelocityImpl(
    OMEGA_SCOPE(LocMaxLayerEdgeTop, VCoord->MaxLayerEdgeTop);
 
    // Loop over all cells owned by the task
+#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
+   {
+      using Scalar = VertAdvXp::VertAdvCompute;
+      using ScratchArray1DScalar =
+          Kokkos::View<Scalar *, MemLayout, ScratchMemSpace,
+                       Kokkos::MemoryUnmanaged>;
+      struct ScanScalar {
+         Scalar V;
+         KOKKOS_INLINE_FUNCTION ScanScalar() : V(0.0f) {}
+         KOKKOS_INLINE_FUNCTION ScanScalar(int) : V(0.0f) {}
+         KOKKOS_INLINE_FUNCTION ScanScalar(Scalar In) : V(In) {}
+         KOKKOS_INLINE_FUNCTION ScanScalar &operator+=(const ScanScalar &O) {
+            V = V + O.V;
+            return *this;
+         }
+         KOKKOS_INLINE_FUNCTION ScanScalar
+         operator+(const ScanScalar &O) const {
+            return ScanScalar(V + O.V);
+         }
+      };
+      const Scalar DtS = VertAdvXp::fromDouble<Scalar>(Dt);
+      parallelForOuter(
+          "computeVerticalPseudoVelocity",
+          LaunchConfig({NCellsHalo0}, TeamScratch<Scalar>(NVertLayers)),
+          KOKKOS_LAMBDA(int ICell, const TeamMember &Team) {
+             ScratchArray1DScalar DivHU(teamScratch(Team), LocNVertLayers);
+
+             const Scalar InvAreaCell =
+                 VertAdvXp::invScalar<Scalar>(LocAreaCell(ICell));
+
+             const I4 KMin = MinLayerCell(ICell);
+             const I4 KMax = MaxLayerCell(ICell);
+             I4 KRange     = vertRangeChunked(KMin, KMax);
+
+             // Compute thickness-weighted divergence of horizontal velocity
+             // in each layer
+             parallelForInner(
+                 Team, KRange, INNER_LAMBDA(int KChunk) {
+                    Scalar DivHUTmp[VecLength];
+                    for (int KVec = 0; KVec < VecLength; ++KVec) {
+                       DivHUTmp[KVec] = Scalar(0.0f);
+                    }
+                    const I4 KStart = chunkStart(KChunk, KMin);
+                    const I4 KLen   = chunkLength(KChunk, KStart, KMax);
+
+                    for (int J = 0; J < LocNEOnC(ICell); ++J) {
+                       const I4 JEdge    = LocEOnC(ICell, J);
+                       const I4 MaxKEdge = LocMaxLayerEdgeTop(JEdge);
+                       for (int KVec = 0; KVec < KLen; ++KVec) {
+                          const I4 K = KStart + KVec;
+                          if (K <= MaxKEdge) {
+                             DivHUTmp[KVec] =
+                                 DivHUTmp[KVec] -
+                                 VertAdvXp::divHUTerm<Scalar>(
+                                     LocDvE(JEdge), LocESOnC(ICell, J),
+                                     FluxPseudoThickEdge(JEdge, K),
+                                     NormalVelocity(JEdge, K), InvAreaCell);
+                          }
+                       }
+                    }
+                    for (int KVec = 0; KVec < KLen; ++KVec) {
+                       const I4 K = KStart + KVec;
+                       DivHU(K)   = DivHUTmp[KVec];
+                    }
+                 });
+
+             teamBarrier(Team);
+
+             // Set velocity through top and bottom interfaces to zero
+             Kokkos::single(
+                 PerTeam(Team), INNER_LAMBDA() {
+                    VertPseudoVel(ICell, KMin)          = 0.;
+                    VertPseudoVel(ICell, KMax + 1)      = 0.;
+                    TotalVertPseudoVel(ICell, KMin)     = 0.;
+                    TotalVertPseudoVel(ICell, KMax + 1) = 0.;
+                 });
+             KRange = vertRange(KMin + 1, KMax);
+
+             // Prefix sum of divergence to determine velocity through each
+             // interface
+             parallelScanInner(
+                 Team, KRange,
+                 INNER_LAMBDA(int K, ScanScalar &Accum, bool IsFinal) {
+                    const I4 KRev = KMax - K;
+                    Accum.V       = Accum.V - DivHU(KRev);
+
+                    if (IsFinal) {
+                       VertPseudoVel(ICell, KRev) =
+                           VertAdvXp::toDouble(Accum.V);
+                    }
+                 });
+
+             // Add contribution to transport pseudo-velocity from movement of
+             // layer interfaces, store in TotalVertPseudoVel.
+             parallelScanInner(
+                 Team, KRange,
+                 INNER_LAMBDA(int K, ScanScalar &Accum, bool IsFinal) {
+                    const I4 KRev     = KMax - K;
+                    const Scalar AleT = VertAdvXp::aleTerm<Scalar>(
+                        LocPseudoThickTarget(ICell, KRev),
+                        PseudoThickness(ICell, KRev), DtS);
+
+                    Accum.V = Accum.V - (DivHU(KRev) + AleT);
+
+                    if (IsFinal) {
+                       TotalVertPseudoVel(ICell, KRev) =
+                           VertAdvXp::toDouble(Accum.V);
+                    }
+                 });
+          });
+   }
+#else
    parallelForOuter(
        "computeVerticalPseudoVelocity",
        LaunchConfig({NCellsHalo0}, TeamScratch<Real>(NVertLayers)),
@@ -555,6 +671,7 @@ void VertAdv::computeVerticalPseudoVelocityImpl(
                  }
               });
        });
+#endif
 
 } // end computeVerticalPseudoVelocityImpl
 
@@ -592,8 +709,17 @@ void VertAdv::computePseudoThicknessVAdvTend(
                  const I4 KLen   = chunkLength(KChunk, KStart, KMax);
                  for (int KVec = 0; KVec < KLen; ++KVec) {
                     const I4 K = KStart + KVec;
+#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
+                    ThickTend(ICell, K) =
+                        VertAdvXp::pseudoThicknessVAdvTendUpdate<
+                            VertAdvXp::VertAdvCompute>(
+                            ThickTend(ICell, K),
+                            LocTotVertTransVel(ICell, K + 1),
+                            LocTotVertTransVel(ICell, K));
+#else
                     ThickTend(ICell, K) += LocTotVertTransVel(ICell, K + 1) -
                                            LocTotVertTransVel(ICell, K);
+#endif
                  }
               });
        });
@@ -624,6 +750,66 @@ void VertAdv::computeVelocityVAdvTend(
    OMEGA_SCOPE(LocNVertLayersP1, NVertLayersP1);
 
    // Loop over every owned edge
+#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
+   {
+      using Scalar = VertAdvXp::VertAdvCompute;
+      using ScratchArray1DScalar =
+          Kokkos::View<Scalar *, MemLayout, ScratchMemSpace,
+                       Kokkos::MemoryUnmanaged>;
+      parallelForOuter(
+          "computeVelocityVAdvTend",
+          LaunchConfig({NEdgesOwned}, TeamScratch<Scalar>(NVertLayersP1)),
+          KOKKOS_LAMBDA(int IEdge, const TeamMember &Team) {
+             const I4 Cell1 = LocCOnE(IEdge, 0);
+             const I4 Cell2 = LocCOnE(IEdge, 1);
+             const I4 KMin  = MinLayerEdgeBot(IEdge);
+             const I4 KMax  = MaxLayerEdgeTop(IEdge);
+             I4 KRange      = vertRangeChunked(KMin + 1, KMax);
+
+             ScratchArray1DScalar WDuDzEdge(teamScratch(Team),
+                                            LocNVertLayersP1);
+
+             Kokkos::single(
+                 PerTeam(Team), INNER_LAMBDA() {
+                    WDuDzEdge(KMin)     = Scalar(0.0f);
+                    WDuDzEdge(KMax + 1) = Scalar(0.0f);
+                 });
+
+             parallelForInner(
+                 Team, KRange, INNER_LAMBDA(int KChunk) {
+                    const I4 KStart = chunkStart(KChunk, KMin + 1);
+                    const I4 KLen   = chunkLength(KChunk, KStart, KMax);
+
+                    for (int KVec = 0; KVec < KLen; ++KVec) {
+                       const I4 K = KStart + KVec;
+                       WDuDzEdge(K) = VertAdvXp::wDuDzEdge<Scalar>(
+                           LocTotVertVelocity(Cell1, K),
+                           LocTotVertVelocity(Cell2, K),
+                           NormalVelocity(IEdge, K - 1),
+                           NormalVelocity(IEdge, K),
+                           FluxPseudoThickEdge(IEdge, K - 1),
+                           FluxPseudoThickEdge(IEdge, K));
+                    }
+                 });
+
+             teamBarrier(Team);
+
+             KRange = vertRangeChunked(KMin, KMax);
+             parallelForInner(
+                 Team, KRange, INNER_LAMBDA(int KChunk) {
+                    const I4 KStart = chunkStart(KChunk, KMin);
+                    const I4 KLen   = chunkLength(KChunk, KStart, KMax);
+
+                    for (int KVec = 0; KVec < KLen; ++KVec) {
+                       const I4 K = KStart + KVec;
+                       VelTend(IEdge, K) = VertAdvXp::velVAdvTendUpdate<Scalar>(
+                           VelTend(IEdge, K), EdgeMask(IEdge, K), WDuDzEdge(K),
+                           WDuDzEdge(K + 1));
+                    }
+                 });
+          });
+   }
+#else
    parallelForOuter(
        "computeVelocityVAdvTend",
        LaunchConfig({NEdgesOwned}, TeamScratch<Real>(NVertLayersP1)),
@@ -682,6 +868,7 @@ void VertAdv::computeVelocityVAdvTend(
                  }
               });
        });
+#endif
 
 } // end computeVelocityVAdvTend
 
@@ -752,6 +939,14 @@ void VertAdv::computeVerticalFluxes(
                     const I4 KLen   = chunkLength(KChunk, KStart, KMax - 1);
                     for (int KVec = 0; KVec < KLen; ++KVec) {
                        const I4 K = KStart + KVec;
+#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
+                       LocVertFlux(L, ICell, K) =
+                           VertAdvXp::vertFluxSecond<VertAdvXp::VertAdvCompute>(
+                               LocTotVertTransVel(ICell, K),
+                               PseudoThickness(ICell, K - 1),
+                               PseudoThickness(ICell, K),
+                               Tracers(L, ICell, K - 1), Tracers(L, ICell, K));
+#else
                        const Real InvPseudoThickSum =
                            1._Real / (PseudoThickness(ICell, K - 1) +
                                       PseudoThickness(ICell, K));
@@ -763,6 +958,7 @@ void VertAdv::computeVerticalFluxes(
                            LocTotVertTransVel(ICell, K) *
                            (VerticalWeightK * Tracers(L, ICell, K) +
                             VerticalWeightKm1 * Tracers(L, ICell, K - 1));
+#endif
                     }
                  });
           });
@@ -781,6 +977,14 @@ void VertAdv::computeVerticalFluxes(
                     const I4 KLen   = chunkLength(KChunk, KStart, KMax - 1);
                     for (int KVec = 0; KVec < KLen; ++KVec) {
                        const I4 K = KStart + KVec;
+#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
+                       LocVertFlux(L, ICell, K) =
+                           VertAdvXp::vertFluxThird<VertAdvXp::VertAdvCompute>(
+                               LocTotVertTransVel(ICell, K), LocCoef3rdOrder,
+                               Tracers(L, ICell, K - 2),
+                               Tracers(L, ICell, K - 1), Tracers(L, ICell, K),
+                               Tracers(L, ICell, K + 1));
+#else
                        LocVertFlux(L, ICell, K) =
                            (LocTotVertTransVel(ICell, K) *
                                 (7._Real * (Tracers(L, ICell, K) +
@@ -794,6 +998,7 @@ void VertAdv::computeVerticalFluxes(
                                  3._Real * (Tracers(L, ICell, K) -
                                             Tracers(L, ICell, K - 1)))) /
                            12._Real;
+#endif
                     }
                  });
           });
@@ -812,6 +1017,14 @@ void VertAdv::computeVerticalFluxes(
                     const I4 KLen   = chunkLength(KChunk, KStart, KMax - 1);
                     for (int KVec = 0; KVec < KLen; ++KVec) {
                        const I4 K = KStart + KVec;
+#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
+                       LocVertFlux(L, ICell, K) =
+                           VertAdvXp::vertFluxFourth<VertAdvXp::VertAdvCompute>(
+                               LocTotVertTransVel(ICell, K),
+                               Tracers(L, ICell, K - 2),
+                               Tracers(L, ICell, K - 1), Tracers(L, ICell, K),
+                               Tracers(L, ICell, K + 1));
+#else
                        LocVertFlux(L, ICell, K) =
                            LocTotVertTransVel(ICell, K) *
                            (7._Real * (Tracers(L, ICell, K) +
@@ -819,6 +1032,7 @@ void VertAdv::computeVerticalFluxes(
                             (Tracers(L, ICell, K + 1) +
                              Tracers(L, ICell, K - 2))) /
                            12._Real;
+#endif
                     }
                  });
           });
@@ -837,6 +1051,13 @@ void VertAdv::computeVerticalFluxes(
              LocVertFlux(L, ICell, K) = 0._Real;
           }
           for (int K : {KMin + 1, KMax}) {
+#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
+             LocVertFlux(L, ICell, K) =
+                 VertAdvXp::vertFluxSecond<VertAdvXp::VertAdvCompute>(
+                     LocTotVertTransVel(ICell, K),
+                     PseudoThickness(ICell, K - 1), PseudoThickness(ICell, K),
+                     Tracers(L, ICell, K - 1), Tracers(L, ICell, K));
+#else
              const Real InvPseudoThickSum =
                  1._Real /
                  (PseudoThickness(ICell, K - 1) + PseudoThickness(ICell, K));
@@ -848,6 +1069,7 @@ void VertAdv::computeVerticalFluxes(
                  LocTotVertTransVel(ICell, K) *
                  (VerticalWeightK * Tracers(L, ICell, K) +
                   VerticalWeightKm1 * Tracers(L, ICell, K - 1));
+#endif
           }
        });
 
@@ -870,6 +1092,16 @@ void VertAdv::computeVerticalFluxes(
                     const I4 KLen   = chunkLength(KChunk, KStart, KMax);
                     for (int KVec = 0; KVec < KLen; ++KVec) {
                        const I4 K = KStart + KVec;
+#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
+                       double LowOut  = 0.0;
+                       double HighOut = 0.0;
+                       VertAdvXp::vertFluxLowOrder<VertAdvXp::VertAdvCompute>(
+                           LocTotVertTransVel(ICell, K),
+                           Tracers(L, ICell, K - 1), Tracers(L, ICell, K),
+                           LocVertFlux(L, ICell, K), LowOut, HighOut);
+                       LocLowOrderVertFlux(L, ICell, K) = LowOut;
+                       LocVertFlux(L, ICell, K)         = HighOut;
+#else
                        LocLowOrderVertFlux(L, ICell, K) =
                            Kokkos::min(0._Real, LocTotVertTransVel(ICell, K)) *
                                Tracers(L, ICell, K - 1) +
@@ -878,6 +1110,7 @@ void VertAdv::computeVerticalFluxes(
 
                        LocVertFlux(L, ICell, K) -=
                            LocLowOrderVertFlux(L, ICell, K);
+#endif
                     }
                  });
           });
@@ -910,8 +1143,16 @@ void VertAdv::computeStdVAdvTend(
                  const I4 KLen   = chunkLength(KChunk, KStart, KMax);
                  for (int KVec = 0; KVec < KLen; ++KVec) {
                     const I4 K = KStart + KVec;
+#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
+                    TracerTend(L, ICell, K) =
+                        VertAdvXp::stdVAdvTendUpdate<VertAdvXp::VertAdvCompute>(
+                            TracerTend(L, ICell, K),
+                            LocVertFlux(L, ICell, K + 1),
+                            LocVertFlux(L, ICell, K));
+#else
                     TracerTend(L, ICell, K) +=
                         LocVertFlux(L, ICell, K + 1) - LocVertFlux(L, ICell, K);
+#endif
                  }
               });
        });
@@ -938,6 +1179,117 @@ void VertAdv::computeFCTVAdvTend(
    OMEGA_SCOPE(LocNVertLayers, NVertLayers);
    OMEGA_SCOPE(LocEps, Eps);
 
+#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
+   {
+      using Scalar = VertAdvXp::VertAdvCompute;
+      using ScratchArray1DScalar =
+          Kokkos::View<Scalar *, MemLayout, ScratchMemSpace,
+                       Kokkos::MemoryUnmanaged>;
+      const Scalar DtS  = VertAdvXp::fromDouble<Scalar>(Dt);
+      const Scalar EpsS = VertAdvXp::fromDouble<Scalar>(LocEps);
+
+      parallelForOuter(
+          "computeFCTVAdvTend",
+          LaunchConfig({NTracers, NCellsOwned},
+                       TeamScratch<Scalar>(4 * NVertLayers + 1)),
+          KOKKOS_LAMBDA(int L, int ICell, const TeamMember &Team) {
+             const I4 KMin = MinLayerCell(ICell);
+             const I4 KMax = MaxLayerCell(ICell);
+             I4 KRange     = vertRangeChunked(KMin, KMax);
+
+             ScratchArray1DScalar WorkTend(teamScratch(Team), LocNVertLayers);
+             ScratchArray1DScalar FlxIn(teamScratch(Team), LocNVertLayers);
+             ScratchArray1DScalar FlxOut(teamScratch(Team), LocNVertLayers);
+             ScratchArray1DScalar RescaledFlux(teamScratch(Team),
+                                               LocNVertLayers + 1);
+
+             parallelForInner(
+                 Team, KRange, INNER_LAMBDA(int KChunk) {
+                    const I4 KStart = chunkStart(KChunk, KMin);
+                    const I4 KLen   = chunkLength(KChunk, KStart, KMax);
+
+                    for (int KVec = 0; KVec < KLen; ++KVec) {
+                       const I4 K = KStart + KVec;
+                       Real TracerMax;
+                       Real TracerMin;
+                       if (K == KMin) {
+                          TracerMax = Kokkos::max(Tracers(L, ICell, K),
+                                                  Tracers(L, ICell, K + 1));
+                          TracerMin = Kokkos::min(Tracers(L, ICell, K),
+                                                  Tracers(L, ICell, K + 1));
+                       } else if (K == KMax) {
+                          TracerMax = Kokkos::max(Tracers(L, ICell, K - 1),
+                                                  Tracers(L, ICell, K));
+                          TracerMin = Kokkos::min(Tracers(L, ICell, K - 1),
+                                                  Tracers(L, ICell, K));
+                       } else {
+                          TracerMax = Kokkos::max(
+                              Tracers(L, ICell, K - 1),
+                              Kokkos::max(Tracers(L, ICell, K),
+                                          Tracers(L, ICell, K + 1)));
+                          TracerMin = Kokkos::min(
+                              Tracers(L, ICell, K - 1),
+                              Kokkos::min(Tracers(L, ICell, K),
+                                          Tracers(L, ICell, K + 1)));
+                       }
+
+                       Scalar WorkTendK;
+                       Scalar FlxInK;
+                       Scalar FlxOutK;
+                       VertAdvXp::fctLayerScaleFactors<Scalar>(
+                           ProvPseudoThickness(ICell, K),
+                           LocTotVertTransVel(ICell, K + 1),
+                           LocTotVertTransVel(ICell, K), Tracers(L, ICell, K),
+                           TracerMin, TracerMax,
+                           LocLowOrderVertFlux(L, ICell, K + 1),
+                           LocLowOrderVertFlux(L, ICell, K),
+                           LocVertFlux(L, ICell, K + 1),
+                           LocVertFlux(L, ICell, K), DtS, EpsS, WorkTendK,
+                           FlxInK, FlxOutK);
+                       WorkTend(K) = WorkTendK;
+                       FlxIn(K)    = FlxInK;
+                       FlxOut(K)   = FlxOutK;
+                    }
+                 });
+
+             teamBarrier(Team);
+
+             KRange = vertRangeChunked(KMin + 1, KMax);
+
+             RescaledFlux(KMin)     = Scalar(0.0f);
+             RescaledFlux(KMax + 1) = Scalar(0.0f);
+             parallelForInner(
+                 Team, KRange, INNER_LAMBDA(int KChunk) {
+                    const I4 KStart = chunkStart(KChunk, KMin + 1);
+                    const I4 KLen   = chunkLength(KChunk, KStart, KMax);
+
+                    for (int KVec = 0; KVec < KLen; ++KVec) {
+                       const I4 K = KStart + KVec;
+                       RescaledFlux(K) = VertAdvXp::fctRescaledFlux<Scalar>(
+                           LocVertFlux(L, ICell, K), FlxOut(K), FlxIn(K - 1),
+                           FlxOut(K - 1), FlxIn(K));
+                    }
+                 });
+
+             teamBarrier(Team);
+
+             KRange = vertRangeChunked(KMin, KMax);
+             parallelForInner(
+                 Team, KRange, INNER_LAMBDA(int KChunk) {
+                    const I4 KStart = chunkStart(KChunk, KMin);
+                    const I4 KLen   = chunkLength(KChunk, KStart, KMax);
+
+                    for (int KVec = 0; KVec < KLen; ++KVec) {
+                       const I4 K = KStart + KVec;
+                       TracerTend(L, ICell, K) =
+                           VertAdvXp::fctTendUpdate<Scalar>(
+                               TracerTend(L, ICell, K), WorkTend(K),
+                               RescaledFlux(K + 1), RescaledFlux(K));
+                    }
+                 });
+          });
+   }
+#else
    parallelForOuter(
        "computeFCTVAdvTend",
        LaunchConfig({NTracers, NCellsOwned},
@@ -1069,6 +1421,7 @@ void VertAdv::computeFCTVAdvTend(
               });
           // TODO: Monotonicity and diagnostic checks
        });
+#endif
 
 } // end computeFTCVAdvTend
 

@@ -1,0 +1,53 @@
+Node: graceblackwell00 (NVIDIA GB300)
+Enabled xpmath families in ff / ff_fast builds: EOS + VertMix + Tendencies + AuxiliaryState + VertAdv (all OFF in baseline)
+Rounds per variant: {'baseline': 3, 'ff': 3, 'ff_fast': 3} (medians; [min..max] over rounds)
+Profiled steps per round: 50 (60-step QU240 run, first 9 steps skipped as warm-up)
+
+=== VertAdv functions: per-step time [us/step] ===
+function                                           lnch/st |               baseline |                     ff |                ff_fast
+OMEGA::VertAdv::computeVerticalPseudoVelocityImp       4.0 |   289.6 [289.6..289.9] |   229.9 [229.8..230.0] |   219.1 [218.8..219.2]
+OMEGA::VertAdv::computeFCTVAdvTend                     1.0 |   117.8 [117.7..117.9] |      50.0 [50.0..50.1] |      47.0 [46.9..47.0]
+OMEGA::VertAdv::computeVelocityVAdvTend                1.0 |      45.5 [45.5..45.6] |      33.1 [33.0..33.1] |      32.3 [32.3..32.3]
+OMEGA::VertAdv::computeVerticalFluxes                  2.0 |      41.3 [41.3..41.4] |      36.1 [36.1..36.1] |      35.7 [35.7..35.7]
+OMEGA::VertAdv::computePseudoThicknessVAdvTend         1.0 |         5.6 [5.6..5.6] |         6.4 [6.4..6.4] |         6.4 [6.3..6.4]
+
+=== VertAdv functions: speedup vs baseline FP64 ===
+  OMEGA::VertAdv::computeVerticalPseudoVelocityImp    ff  1.26x [1.26..1.26x]   ff_fast  1.32x [1.32..1.32x]
+  OMEGA::VertAdv::computeFCTVAdvTend                  ff  2.36x [2.35..2.36x]   ff_fast  2.51x [2.50..2.51x]
+  OMEGA::VertAdv::computeVelocityVAdvTend             ff  1.37x [1.37..1.38x]   ff_fast  1.41x [1.41..1.41x]
+  OMEGA::VertAdv::computeVerticalFluxes               ff  1.14x [1.14..1.15x]   ff_fast  1.16x [1.16..1.16x]
+  OMEGA::VertAdv::computePseudoThicknessVAdvTend      ff  0.87x [0.87..0.87x]   ff_fast  0.87x [0.87..0.89x]  <-- SLOWER
+
+=== Per-kernel breakdown inside VertAdv [us/step] ===
+kernel                             |           baseline |                 ff |            ff_fast |   ff spd |  fff spd
+VertPseudoVel#0                    | 72.47 [72.42..72.58] | 58.78 [58.72..58.79] | 56.20 [56.16..56.28] |    1.23x |    1.29x
+VertPseudoVel#1                    | 71.95 [71.92..71.96] | 56.73 [56.65..56.77] | 53.99 [53.93..54.02] |    1.27x |    1.33x
+VertPseudoVel#2                    | 73.04 [72.99..73.11] | 57.82 [57.80..57.88] | 55.14 [55.08..55.15] |    1.26x |    1.32x
+VertPseudoVel#3                    | 72.20 [72.18..72.22] | 56.60 [56.55..56.62] | 53.76 [53.61..53.82] |    1.28x |    1.34x
+FCTVAdvTend                        | 117.85 [117.72..117.86] | 50.05 [50.04..50.05] | 46.96 [46.88..46.97] |    2.35x |    2.51x
+VelocityVAdvTend                   | 45.48 [45.47..45.57] | 33.05 [32.96..33.07] | 32.32 [32.32..32.32] |    1.38x |    1.41x
+VertFlux:HighOrder                 | 29.91 [29.91..29.92] | 20.54 [20.53..20.58] | 20.30 [20.26..20.32] |    1.46x |    1.47x
+VertFlux:TopBot                    | 11.43 [11.41..11.44] | 15.56 [15.53..15.57] | 15.43 [15.41..15.44] |    0.73x |    0.74x  <-- SLOWER
+PseudoThicknessVAdvTend            |  5.58 [5.57..5.58] |  6.36 [6.36..6.38] |  6.35 [6.35..6.36] |    0.88x |    0.88x  <-- SLOWER
+
+=== Family & whole-step summary (EOS + VertMix + Tendencies + AuxiliaryState + VertAdv cumulative) ===
+  Step wall (total)                      [us/step]: base 9069.6 [9053.8..9075.4] | ff 6541.4 [6500.0..6689.7] | ff_fast 6072.2 [6061.1..6089.7]
+                                         speedup : ff 1.386x [1.357..1.393x] | ff_fast 1.494x [1.489..1.497x]
+  GPU busy (all kernels)                 [us/step]: base 7996.1 [7995.3..8000.6] | ff 5447.2 [5446.9..5449.1] | ff_fast 5009.6 [5008.8..5009.7]
+                                         speedup : ff 1.468x [1.467..1.469x] | ff_fast 1.596x [1.596..1.597x]
+  EOS family (18 launches/step)          [us/step]: base 2329.1 [2328.9..2330.0] | ff 1122.3 [1121.4..1122.6] | ff_fast   789.0 [788.9..789.1]
+                                         speedup : ff 2.075x [2.075..2.077x] | ff_fast 2.952x [2.951..2.953x]
+  VertMix family (11 launches/step)      [us/step]: base 1670.9 [1669.7..1671.0] | ff   584.7 [584.0..584.9] | ff_fast   546.6 [546.5..546.9]
+                                         speedup : ff 2.858x [2.855..2.861x] | ff_fast 3.057x [3.053..3.057x]
+  Tendencies family (23 launches/step)   [us/step]: base 1349.9 [1349.3..1351.2] | ff 1431.9 [1431.5..1432.8] | ff_fast 1405.1 [1404.8..1406.0]
+                                         speedup : ff 0.943x [0.942..0.944x] | ff_fast 0.961x [0.960..0.962x]
+  AuxiliaryState family (19 lnch/st)     [us/step]: base   842.0 [841.6..842.4] | ff   645.7 [645.3..646.3] | ff_fast   621.2 [621.2..621.2]
+                                         speedup : ff 1.304x [1.303..1.305x] | ff_fast 1.355x [1.355..1.356x]
+  VertAdv family (9 launches/step)       [us/step]: base   499.8 [499.7..500.2] | ff   355.5 [355.3..355.6] | ff_fast   340.4 [340.2..340.6]
+                                         speedup : ff 1.406x [1.406..1.407x] | ff_fast 1.468x [1.467..1.469x]
+  EOS+VertMix+Tend+Aux+VertAdv (80)      [us/step]: base 6690.5 [6690.4..6694.8] | ff 4139.0 [4138.6..4142.2] | ff_fast 3702.1 [3701.9..3703.7]
+                                         speedup : ff 1.616x [1.615..1.617x] | ff_fast 1.807x [1.806..1.808x]
+  Other GPU kernels                      [us/step]: base 1305.7 [1304.8..1305.8] | ff 1308.2 [1306.9..1308.3] | ff_fast 1306.9 [1305.9..1307.6]
+  Host/launch idle gap                   [us/step]: base 1069.0 [1057.7..1080.1] | ff 1094.2 [1053.1..1240.6] | ff_fast 1062.5 [1051.5..1080.9]
+
+Converted share of baseline FP64: 83.7% of GPU busy, 73.8% of step wall

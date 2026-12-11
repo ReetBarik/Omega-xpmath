@@ -1,0 +1,285 @@
+{
+  "uniform_cap": 16.0,
+  "quantities": {
+    "VerticalPseudoVelocity": {
+      "kernel": "VertAdv::computeVerticalPseudoVelocityImpl",
+      "loc": "cell_interface",
+      "n_valid": 354859,
+      "types": {
+        "double": {
+          "median": 15.762701174804961,
+          "p05": 14.843394005417718,
+          "p01": 14.157959822870973,
+          "min": 10.750056727761098,
+          "nonfinite": 0
+        },
+        "ff": {
+          "median": 14.307572264125703,
+          "p05": 13.364148123026714,
+          "p01": 12.659973108491776,
+          "min": 9.212353381407235,
+          "nonfinite": 0
+        },
+        "ff_fast": {
+          "median": 14.31831635187126,
+          "p05": 13.366020635979648,
+          "p01": 12.662028776449409,
+          "min": 9.114608547564119,
+          "nonfinite": 0
+        }
+      }
+    },
+    "TotalVerticalPseudoVelocity": {
+      "kernel": "VertAdv::computeVerticalPseudoVelocityImpl",
+      "loc": "cell_interface",
+      "n_valid": 354859,
+      "types": {
+        "double": {
+          "median": 15.986654732622242,
+          "p05": 15.403728198348139,
+          "p01": 15.238048054290667,
+          "min": 14.933020627101596,
+          "nonfinite": 0
+        },
+        "ff": {
+          "median": 12.757215654921398,
+          "p05": 12.195379894465672,
+          "p01": 11.902873336080468,
+          "min": 11.233620649955755,
+          "nonfinite": 0
+        },
+        "ff_fast": {
+          "median": 12.757273214635049,
+          "p05": 12.195379894465672,
+          "p01": 11.902873336080468,
+          "min": 11.233620649955755,
+          "nonfinite": 0
+        }
+      }
+    },
+    "PseudoThickVAdvTend": {
+      "kernel": "VertAdv::computePseudoThicknessVAdvTend",
+      "loc": "cell_layer",
+      "n_valid": 362012,
+      "types": {
+        "double": {
+          "median": 16.0,
+          "p05": 16.0,
+          "p01": 16.0,
+          "min": 15.958995765218667,
+          "nonfinite": 0
+        },
+        "ff": {
+          "median": 13.289706002759106,
+          "p05": 12.116239053418273,
+          "p01": 11.851727988298459,
+          "min": 11.4971996221512,
+          "nonfinite": 0
+        },
+        "ff_fast": {
+          "median": 13.289706002759106,
+          "p05": 12.116239053418273,
+          "p01": 11.851727988298459,
+          "min": 11.4971996221512,
+          "nonfinite": 0
+        }
+      }
+    },
+    "VelocityVAdvTend": {
+      "kernel": "VertAdv::computeVelocityVAdvTend",
+      "loc": "edge_layer",
+      "n_valid": 1021331,
+      "types": {
+        "double": {
+          "median": 16.0,
+          "p05": 15.736989268915956,
+          "p01": 15.57828855052144,
+          "min": 12.00525622383469,
+          "nonfinite": 0
+        },
+        "ff": {
+          "median": 14.021013465948476,
+          "p05": 12.678628955084655,
+          "p01": 11.965614231147507,
+          "min": 7.915737128491809,
+          "nonfinite": 0
+        },
+        "ff_fast": {
+          "median": 14.02182487684163,
+          "p05": 12.678620906762852,
+          "p01": 11.965744918951685,
+          "min": 7.915736836985083,
+          "nonfinite": 0
+        }
+      }
+    },
+    "VertFlux_Temp": {
+      "kernel": "VertAdv::computeVerticalFluxes",
+      "loc": "cell_interface",
+      "n_valid": 354859,
+      "types": {
+        "double": {
+          "median": 14.415479141530401,
+          "p05": 13.208821774713302,
+          "p01": 12.350553632228426,
+          "min": 7.363377016922584,
+          "nonfinite": 0
+        },
+        "ff": {
+          "median": 12.95600360527258,
+          "p05": 11.734196826166777,
+          "p01": 10.883725941046507,
+          "min": 6.112448598678917,
+          "nonfinite": 0
+        },
+        "ff_fast": {
+          "median": 12.965371020214944,
+          "p05": 11.742964008687181,
+          "p01": 10.8926956565852,
+          "min": 7.3409746313524655,
+          "nonfinite": 0
+        }
+      }
+    },
+    "VertFlux_Salt": {
+      "kernel": "VertAdv::computeVerticalFluxes",
+      "loc": "cell_interface",
+      "n_valid": 354859,
+      "types": {
+        "double": {
+          "median": 12.65312207018304,
+          "p05": 11.47055553743605,
+          "p01": 10.721058354148543,
+          "min": 6.519736882959014,
+          "nonfinite": 0
+        },
+        "ff": {
+          "median": 11.211887782134866,
+          "p05": 10.021460584461185,
+          "p01": 9.268604741033753,
+          "min": 5.196315890044712,
+          "nonfinite": 0
+        },
+        "ff_fast": {
+          "median": 11.212668124733067,
+          "p05": 10.020090978110623,
+          "p01": 9.267622839916228,
+          "min": 5.272113801041526,
+          "nonfinite": 0
+        }
+      }
+    },
+    "LowOrderVertFlux_Temp": {
+      "kernel": "VertAdv::computeVerticalFluxes",
+      "loc": "cell_interface",
+      "n_valid": 354859,
+      "types": {
+        "double": {
+          "median": 16.0,
+          "p05": 16.0,
+          "p01": 16.0,
+          "min": 15.955194135346352,
+          "nonfinite": 0
+        },
+        "ff": {
+          "median": 14.981026337903934,
+          "p05": 14.432659459381059,
+          "p01": 14.282104371090877,
+          "min": 13.938009441600272,
+          "nonfinite": 0
+        },
+        "ff_fast": {
+          "median": 15.017063062639082,
+          "p05": 14.448722663867727,
+          "p01": 14.267210684540855,
+          "min": 13.889086342099928,
+          "nonfinite": 0
+        }
+      }
+    },
+    "LowOrderVertFlux_Salt": {
+      "kernel": "VertAdv::computeVerticalFluxes",
+      "loc": "cell_interface",
+      "n_valid": 354859,
+      "types": {
+        "double": {
+          "median": 16.0,
+          "p05": 16.0,
+          "p01": 16.0,
+          "min": 15.954733439313296,
+          "nonfinite": 0
+        },
+        "ff": {
+          "median": 14.935759380249815,
+          "p05": 14.390977643809736,
+          "p01": 14.243291735814632,
+          "min": 13.896553397743448,
+          "nonfinite": 0
+        },
+        "ff_fast": {
+          "median": 14.963833679107958,
+          "p05": 14.394584560785901,
+          "p01": 14.21013372376836,
+          "min": 13.86725641384922,
+          "nonfinite": 0
+        }
+      }
+    },
+    "FCTVAdvTend_Temp": {
+      "kernel": "VertAdv::computeFCTVAdvTend",
+      "loc": "cell_layer",
+      "n_valid": 362012,
+      "types": {
+        "double": {
+          "median": 16.0,
+          "p05": 14.389566184734589,
+          "p01": 13.143753713415846,
+          "min": 10.280090576379965,
+          "nonfinite": 0
+        },
+        "ff": {
+          "median": 13.98603714086369,
+          "p05": 12.43077138549816,
+          "p01": 11.523081155120723,
+          "min": 6.556920664853229,
+          "nonfinite": 0
+        },
+        "ff_fast": {
+          "median": 13.985889734150714,
+          "p05": 12.43790757080574,
+          "p01": 11.53653910280287,
+          "min": 6.556920664853229,
+          "nonfinite": 0
+        }
+      }
+    },
+    "FCTVAdvTend_Salt": {
+      "kernel": "VertAdv::computeFCTVAdvTend",
+      "loc": "cell_layer",
+      "n_valid": 362012,
+      "types": {
+        "double": {
+          "median": 16.0,
+          "p05": 13.301044285731217,
+          "p01": 12.84361727128047,
+          "min": 9.636071349277527,
+          "nonfinite": 0
+        },
+        "ff": {
+          "median": 13.172960227175505,
+          "p05": 11.585950280198418,
+          "p01": 11.142391123526735,
+          "min": 7.923784178124232,
+          "nonfinite": 0
+        },
+        "ff_fast": {
+          "median": 13.173419641687536,
+          "p05": 11.597843036408218,
+          "p01": 11.143663638402577,
+          "min": 7.923784178124232,
+          "nonfinite": 0
+        }
+      }
+    }
+  }
+}
