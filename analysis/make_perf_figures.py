@@ -8,9 +8,10 @@ and figures/data/perf_summary.csv (every plotted number + its source file).
 
 Needs python3 with numpy and matplotlib (tested numpy 1.19, matplotlib 3.3).
 
-Converted kernels (7): three TEOS-10 EOS kernels and four VertMix kernels. All step breakdowns
-come from ONE nsys run per variant (results/omega_patched_eos_vertmix/nsys), so EOS, VertMix and
-the rest of the step are measured in the same runs.
+Converted kernels (10): three TEOS-10 EOS kernels, four VertMix kernels, and three Tendencies
+kernels. All step breakdowns come from ONE nsys run per variant
+(results/omega_patched_tendencies/nsys), so EOS, VertMix, Tendencies, and the rest of the step
+are measured in the same runs.
 
 Style reused from error_analysis/float/plot_kokkos_fp64_speedup.py: default matplotlib font
 and sizes (axis titles 10-12 pt), horizontal grid only (alpha 0.35, axisbelow), grouped bars with
@@ -31,7 +32,7 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 COL = {"double": "#7f7f7f", "ff": "#1f77b4", "ff_fast": "#d95f02"}
-FAM_COL = {"EOS": "#1b9e77", "VertMix": "#7570b3"}
+FAM_COL = {"EOS": "#1b9e77", "VertMix": "#7570b3", "Tendencies": "#e7298a"}
 OTHER_COL = "#e0e0e0"
 GAP_COL = "#8c8c8c"
 LABEL = {"double": "FP64 (baseline)", "ff": "xp::ff", "ff_fast": "xp::ff_fast"}
@@ -46,11 +47,14 @@ CONVERTED = [
     ("VertMix::applyTracerVertMixImplicit", "VertMix"),
     ("VertMix::computeVertMix", "VertMix"),
     ("VertMix::VertMixImplicit", "VertMix"),
+    ("Tendencies::computeTracerTendenciesOnly", "Tendencies"),
+    ("Tendencies::computeVelocityTendenciesOnly", "Tendencies"),
+    ("Tendencies::computePseudoThicknessTendenciesOnly", "Tendencies"),
 ]
 KNAMES = [k for k, _ in CONVERTED]
 NSTEPS = 50  # profiled steady-state steps per nsys round (60 run, 9 warm-up, 50 windows)
-RUN = "omega_patched_eos_vertmix/nsys"
-SRC = "results/omega_patched_eos_vertmix/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+RUN = "omega_patched_tendencies/nsys"
+SRC = "results/omega_patched_tendencies/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
 CONTEXT = "Omega QU240, 1 rank, 1 GB300, %d steady-state steps, 3 interleaved rounds (nsys)" % NSTEPS
 STEP_LABEL = "Profiled steps = %d" % NSTEPS
 
@@ -84,10 +88,12 @@ def parse_breakdown(path):
     d["nwin"] = int(re.search(r"steady-state windows: (\d+)", txt).group(1))
     d["k"] = {}
     for k in KNAMES:
-        m = re.search(r"^OMEGA::%s\s+([\d.]+)\s+[\d.]+\s+([\d.]+)\s+([\d.]+)\s*$" % re.escape(k),
+        # Breakdown table truncates function names to 48 chars (e.g. OMEGA::Tendencies::computePseudoThicknessTendenc)
+        tag = ("OMEGA::" + k)[:48]
+        m = re.search(r"^%s\s+([\d.]+)\s+[\d.]+\s+([\d.]+)\s+([\d.]+)\s*$" % re.escape(tag),
                       txt, re.M)
         if m is None:
-            raise SystemExit("%s: no line for OMEGA::%s" % (path, k))
+            raise SystemExit("%s: no line for %s" % (path, tag))
         d["k"][k] = {"us_step": float(m.group(1)), "n": float(m.group(2)),
                      "avg": float(m.group(3))}
     return d
@@ -150,7 +156,7 @@ def kernel_speedups(nsys):
 
 def fig_a(nsys, out):
     sp, tm, us = kernel_speedups(nsys)
-    fig, ax = plt.subplots(figsize=(13, 5.9))
+    fig, ax = plt.subplots(figsize=(15.8, 6.0))
     x = np.arange(len(CONVERTED), dtype=float)
     bw = 0.82 / 2
     for j, v in enumerate(("ff", "ff_fast")):
@@ -162,9 +168,9 @@ def fig_a(nsys, out):
                yerr=[y - lo, hi - y], capsize=4, error_kw={"elinewidth": 1})
         for i, k in enumerate(KNAMES):
             ax.text(x[i] + off, hi[i] + 0.05, "%.2fx" % y[i], ha="center", va="bottom",
-                    fontsize=9, fontweight="bold")
+                    fontsize=8.5, fontweight="bold")
             ax.text(x[i] + off, 0.08, "%.1f ms" % tm[k][v], ha="center", va="bottom",
-                    fontsize=8, color="white", rotation=90)
+                    fontsize=7.5, color="white", rotation=90)
             rec("F-A", "speedup_vs_double", "%s/%s" % (k, v), y[i], lo[i], hi[i], "x", SRC)
             rec("F-A", "cumulative_time_%dsteps" % NSTEPS, "%s/%s" % (k, v), tm[k][v], None,
                 None, "ms", SRC)
@@ -175,10 +181,19 @@ def fig_a(nsys, out):
         rec("F-A", "time_per_launch", "%s/double" % k, us[k]["baseline"], None, None, "us", SRC)
     ax.axhline(1.0, color="k", ls="--", lw=1)
     ax.set_xticks(x)
-    ax.set_xticklabels(["%s::\n%s\n(FP64: %.1f ms)" % (k.split("::")[0], k.split("::")[1],
-                                                       tm[k]["baseline"]) for k in KNAMES],
-                       fontsize=8)
-    ax.set_xlabel("Converted Omega kernels (TEOS-10 EOS and VertMix)", fontsize=11)
+    short_fn = {
+        "computeSpecVolAndDerivs": "computeSpecVol\nAndDerivs",
+        "computeBruntVaisalaFreqSq": "computeBrunt\nVaisalaFreqSq",
+        "computePseudoThicknessTendenciesOnly": "computePseudoThickness\nTendenciesOnly",
+        "computeTracerTendenciesOnly": "computeTracer\nTendenciesOnly",
+        "computeVelocityTendenciesOnly": "computeVelocity\nTendenciesOnly",
+        "applyVelVertMixImplicit": "applyVelVertMix\nImplicit",
+        "applyTracerVertMixImplicit": "applyTracerVertMix\nImplicit",
+    }
+    ax.set_xticklabels(["%s::\n%s\n(FP64: %.1f ms)" % (
+        k.split("::")[0], short_fn.get(k.split("::")[1], k.split("::")[1]), tm[k]["baseline"])
+        for k in KNAMES], fontsize=7.5)
+    ax.set_xlabel("Converted Omega kernels (TEOS-10 EOS, VertMix, and Tendencies)", fontsize=11)
     ax.set_ylabel("Speedup vs. FP64", fontsize=11)
     ax.set_ylim(0, 5.6)
     ax.grid(axis="y", alpha=0.35)
@@ -188,13 +203,13 @@ def fig_a(nsys, out):
                  fontsize=12)
     fig.tight_layout()
     caption = (
-        "Speedup of xp::ff and xp::ff_fast over FP64 (double) for the seven converted Omega "
-        "kernels: three TEOS-10 EOS kernels and four VertMix kernels (" + CONTEXT + "). Bar "
-        "height is median-of-rounds baseline time divided by median-of-rounds patched time; error "
-        "bars show min to max across the 3 rounds. Times inside bars are the cumulative GPU time "
-        "of that kernel over the %d profiled steps; baseline FP64 cumulative times are in the "
-        "x-axis tick labels. Measured, not projected. VertMix::VertMixImplicit is slower than FP64 "
-        "in both tiers." % NSTEPS
+        "Speedup of xp::ff and xp::ff_fast over FP64 (double) for the ten converted Omega "
+        "kernels: three TEOS-10 EOS kernels, four VertMix kernels, and three Tendencies kernels ("
+        + CONTEXT + "). Bar height is median-of-rounds baseline time divided by median-of-rounds "
+        "patched time; error bars show min to max across the 3 rounds. Times inside bars are the "
+        "cumulative GPU time of that kernel over the %d profiled steps; baseline FP64 cumulative "
+        "times are in the x-axis tick labels. Measured, not projected. VertMix::VertMixImplicit "
+        "and Tendencies::computeTracerTendenciesOnly are slower than FP64 in both tiers." % NSTEPS
     )
     save(fig, out, "perfA_kernel_speedup", caption)
     return sp, tm
@@ -207,29 +222,31 @@ def fig_b(nsys, out):
     busy = {v: cum_ms(med(v, lambda x: x["busy"])) for v in VARIANTS}
     eos = {v: cum_ms(med(v, lambda x: conv_us(x, "EOS"))) for v in VARIANTS}
     vmx = {v: cum_ms(med(v, lambda x: conv_us(x, "VertMix"))) for v in VARIANTS}
-    other = {v: busy[v] - eos[v] - vmx[v] for v in VARIANTS}
+    tnd = {v: cum_ms(med(v, lambda x: conv_us(x, "Tendencies"))) for v in VARIANTS}
+    other = {v: busy[v] - eos[v] - vmx[v] - tnd[v] for v in VARIANTS}
     gap = {v: wall[v] - busy[v] for v in VARIANTS}
-    colored = {v: 100 * (eos[v] + vmx[v]) / wall[v] for v in VARIANTS}
+    colored = {v: 100 * (eos[v] + vmx[v] + tnd[v]) / wall[v] for v in VARIANTS}
 
-    fig, ax = plt.subplots(figsize=(8.5, 6.2))
+    fig, ax = plt.subplots(figsize=(8.8, 6.4))
     x = np.arange(3)
     segs = [("EOS", eos, FAM_COL["EOS"], "converted EOS kernels (3)"),
             ("VertMix", vmx, FAM_COL["VertMix"], "converted VertMix kernels (4)"),
+            ("Tendencies", tnd, FAM_COL["Tendencies"], "converted Tendencies kernels (3)"),
             ("other", other, OTHER_COL, "other GPU kernels (not converted)"),
             ("gap", gap, GAP_COL, "launch/idle gap")]
-    ymax = 1.32 * wall["baseline"]
+    ymax = 1.36 * wall["baseline"]
     bottom = np.zeros(3)
     for name, d, color, lab in segs:
         h = np.array([d[v] for v in VARIANTS])
         ax.bar(x, h, 0.6, bottom=bottom, color=color, edgecolor="k", linewidth=0.5, label=lab)
         for i, v in enumerate(VARIANTS):
             if h[i] > 0.05 * ymax:
-                txt_color = "white" if name in ("EOS", "VertMix", "gap") else "black"
+                txt_color = "white" if name in ("EOS", "VertMix", "Tendencies", "gap") else "black"
                 ax.text(x[i], bottom[i] + h[i] / 2,
                         "%s %.1f ms\n%.1f%%" % (name if name != "other" else "other",
                                                h[i], 100 * h[i] / wall[v]),
                         ha="center", va="center", fontsize=8.5, color=txt_color,
-                        fontweight="bold" if name in ("EOS", "VertMix") else "normal")
+                        fontweight="bold" if name in ("EOS", "VertMix", "Tendencies") else "normal")
             rec("F-B", "segment_cumulative_%dsteps" % NSTEPS, "%s/%s" % (name, KEY[v]), h[i],
                 None, None, "ms", SRC)
         bottom += h
@@ -260,10 +277,11 @@ def fig_b(nsys, out):
     fig.tight_layout()
     caption = (
         "Cumulative Omega timestep wall time (" + CONTEXT + "), split into the converted kernels "
-        "(teal: three TEOS-10 EOS kernels; purple: four VertMix kernels), other GPU kernels that "
-        "are not converted yet (light grey), and the launch/idle gap (dark grey: step wall minus "
-        "GPU busy time). Converted kernels make up %.1f%% of the FP64 step and %.1f%% of the "
-        "xp::ff_fast step. Bars are medians over the 3 rounds. Step speedups are measured."
+        "(teal: three TEOS-10 EOS kernels; purple: four VertMix kernels; magenta: three Tendencies "
+        "kernels), other GPU kernels that are not converted yet (light grey), and the launch/idle "
+        "gap (dark grey: step wall minus GPU busy time). Converted kernels make up %.1f%% of the "
+        "FP64 step and %.1f%% of the xp::ff_fast step. Bars are medians over the 3 rounds. Step "
+        "speedups are measured."
         % (colored["baseline"], colored["ff_fast"])
     )
     save(fig, out, "perfB_step_breakdown", caption)
