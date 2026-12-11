@@ -2,17 +2,19 @@
 # -*- coding: utf-8 -*-
 """Box plots of precise decimal digits for ALL quantities written by the converted Omega kernels.
 
-28 quantities = 6 from the three TEOS-10 EOS kernels (studies/eos_digits) + 10 from the four VertMix
-kernels (studies/vertmix_digits) + 12 from the three Tendencies kernels (studies/tendencies_digits).
+43 quantities = 6 from the three TEOS-10 EOS kernels (studies/eos_digits) + 10 from the four VertMix
+kernels (studies/vertmix_digits) + 12 from the three Tendencies kernels (studies/tendencies_digits)
++ 15 from the AuxiliaryState functions (studies/aux_digits).
 One figure, three panels (FP64 baseline, xp::ff, xp::ff_fast), x = output quantity, y = precise
 decimal digits (shared, 0 to 17). Uniform digit cap 16.0.
 
 Digits are recomputed from the stored binary128-reference errors with the same digits_vec() rule as
-each study (see the docstrings there). Reads only the three npz files written by the studies.
+each study (see the docstrings there). Reads only the four npz files written by the studies.
 
     python3 analysis/plot_digits_boxplot.py \
         --eos-npz $WORK/eos_digits/eos_digits.npz --vertmix-npz $WORK/vertmix_digits/vertmix_digits.npz \
         --tendencies-npz $WORK/tendencies_digits/tendencies_digits.npz \
+        --aux-npz $WORK/aux_digits/aux_digits.npz \
         --out figures/digits_boxplot
 """
 import argparse
@@ -29,9 +31,11 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, 'studies', 'eos_digits'))
 sys.path.insert(0, os.path.join(ROOT, 'studies', 'vertmix_digits'))
 sys.path.insert(0, os.path.join(ROOT, 'studies', 'tendencies_digits'))
+sys.path.insert(0, os.path.join(ROOT, 'studies', 'aux_digits'))
 import eos_digits_common as E  # noqa: E402
 import vertmix_digits_common as V  # noqa: E402
 import tendencies_digits_common as T  # noqa: E402
+import aux_digits_common as A  # noqa: E402
 
 UNIFORM_CAP = 16.0
 Y_MAX = 17.0
@@ -41,6 +45,7 @@ TYPE_LABEL = {'double': 'FP64 (baseline)', 'ff': 'xp::ff', 'ff_fast': 'xp::ff_fa
 EOS_Q = [(q, q) for q in E.QUANTITIES]
 VM_Q = [(q, q) for q in V.QUANTITIES]
 TEND_Q = [(q, q) for q in T.QUANTITIES]
+AUX_Q = [(q, q) for q in A.QUANTITIES]
 
 
 def load_series(npz_path, quantities, digits_fn, extra_kw):
@@ -75,6 +80,7 @@ def main():
     ap.add_argument('--eos-npz', required=True)
     ap.add_argument('--vertmix-npz', required=True)
     ap.add_argument('--tendencies-npz', required=True)
+    ap.add_argument('--aux-npz', required=True)
     ap.add_argument('--out', required=True,
                     help='output path without extension; .png (300 dpi), .pdf and .txt are written')
     ap.add_argument('--cap', type=float, default=UNIFORM_CAP)
@@ -84,47 +90,61 @@ def main():
     s_eos, n_eos, nf_eos = load_series(a.eos_npz, EOS_Q, E.digits_vec, {'cap': cap})
     s_vm, n_vm, nf_vm = load_series(a.vertmix_npz, VM_Q, V.digits_vec, {'cap': cap})
     s_tend, n_tend, nf_tend = load_series(a.tendencies_npz, TEND_Q, T.digits_vec, {'cap': cap})
-    quantities = [q for q, _ in EOS_Q] + [q for q, _ in VM_Q] + [q for q, _ in TEND_Q]
-    labels = quantities  # names are unique across the three families
-    series = {t: s_eos[t] + s_vm[t] + s_tend[t] for t in TYPES}
+    s_aux, n_aux, nf_aux = load_series(a.aux_npz, AUX_Q, A.digits_vec, {'cap': cap})
+    quantities = ([q for q, _ in EOS_Q] + [q for q, _ in VM_Q] + [q for q, _ in TEND_Q]
+                  + [q for q, _ in AUX_Q])
+    labels = quantities  # names are unique across the four families
+    series = {t: s_eos[t] + s_vm[t] + s_tend[t] + s_aux[t] for t in TYPES}
     nq = len(quantities)
     n_eos_q = len(EOS_Q)
     n_vm_q = len(VM_Q)
+    n_tend_q = len(TEND_Q)
+    n_aux_q = len(AUX_Q)
+    b1 = n_eos_q                 # last EOS index
+    b2 = b1 + n_vm_q             # last VertMix index
+    b3 = b2 + n_tend_q           # last Tendencies index
 
-    fig, axes = plt.subplots(1, 3, figsize=(24, 6.2), sharex=True, sharey=True)
-    for ax, t in zip(axes, TYPES):
-        bp = ax.boxplot(
-            series[t], positions=range(1, nq + 1), patch_artist=True, widths=0.6,
-            flierprops=dict(marker='o', markerfacecolor='darkorange', markeredgecolor='darkorange',
-                            markersize=3, linestyle='none', markeredgewidth=0.3))
-        for patch in bp['boxes']:
-            patch.set_facecolor('yellow')
-            patch.set_edgecolor('black')
-        for median in bp['medians']:
-            median.set_color('red')
-            median.set_linewidth(1.5)
-        for fl in bp['fliers']:
-            fl.set_rasterized(True)  # hundreds of thousands of outliers: keep the PDF small
-        ax.axhline(cap, color='gray', linestyle=':', linewidth=1.0)
-        ax.text(0.6, cap + 0.12, 'cap %g' % cap, fontsize=7, color='gray', va='bottom')
-        ax.axvline(n_eos_q + 0.5, color='gray', linestyle='-', linewidth=0.8, alpha=0.6)
-        ax.axvline(n_eos_q + n_vm_q + 0.5, color='gray', linestyle='-', linewidth=0.8, alpha=0.6)
-        ax.set_title(TYPE_LABEL[t], fontsize=11, fontweight='bold')
-        ax.set_ylim(0.0, Y_MAX)
-        ax.grid(True, alpha=0.3, linestyle='--')
-        ax.set_xticks(range(1, nq + 1))
-        ax.set_xticklabels(labels, rotation=45, ha='right', fontsize=7.5)
-        ax.set_xlabel('Output quantity', fontsize=10)
-        ax.text((1 + n_eos_q) / 2.0, Y_MAX - 0.35, 'EOS (3)', ha='center',
-                va='top', fontsize=8, style='italic')
-        ax.text((n_eos_q + 1 + n_eos_q + n_vm_q) / 2.0, Y_MAX - 0.35, 'VertMix (4)', ha='center',
-                va='top', fontsize=8, style='italic')
-        ax.text((n_eos_q + n_vm_q + 1 + nq) / 2.0, Y_MAX - 0.35, 'Tendencies (3)', ha='center',
-                va='top', fontsize=8, style='italic')
-    axes[0].set_ylabel('Precise Decimal Digits', fontsize=10)
+    fam_rows = [
+        ('TEOS-10 EOS (3 kernels)', [q for q, _ in EOS_Q], s_eos),
+        ('VertMix (4 kernels)', [q for q, _ in VM_Q], s_vm),
+        ('Tendencies (3 kernels)', [q for q, _ in TEND_Q], s_tend),
+        ('AuxiliaryState (6 functions)', [q for q, _ in AUX_Q], s_aux),
+    ]
+
+    fig, axes = plt.subplots(len(fam_rows), 3, figsize=(20, 15.5), sharey=True)
+    for row_idx, (fam_title, row_labels, row_series) in enumerate(fam_rows):
+        nr = len(row_labels)
+        for col_idx, t in enumerate(TYPES):
+            ax = axes[row_idx, col_idx]
+            bp = ax.boxplot(
+                row_series[t], positions=range(1, nr + 1), patch_artist=True, widths=0.58,
+                flierprops=dict(marker='o', markerfacecolor='darkorange',
+                                markeredgecolor='darkorange', markersize=3,
+                                linestyle='none', markeredgewidth=0.3))
+            for patch in bp['boxes']:
+                patch.set_facecolor('yellow')
+                patch.set_edgecolor('black')
+            for median in bp['medians']:
+                median.set_color('red')
+                median.set_linewidth(1.5)
+            for fl in bp['fliers']:
+                fl.set_rasterized(True)  # hundreds of thousands of outliers: keep the PDF small
+            ax.axhline(cap, color='gray', linestyle=':', linewidth=1.0)
+            ax.text(0.55, cap + 0.12, 'cap %g' % cap, fontsize=7.5, color='gray', va='bottom')
+            if row_idx == 0:
+                ax.set_title(TYPE_LABEL[t], fontsize=12, fontweight='bold', pad=8)
+            ax.set_ylim(0.0, Y_MAX)
+            ax.grid(True, alpha=0.3, linestyle='--')
+            ax.set_xticks(range(1, nr + 1))
+            ax.set_xticklabels(row_labels, rotation=40, ha='right', fontsize=8.5)
+            if col_idx == 0:
+                ax.set_ylabel('%s\nPrecise Decimal Digits' % fam_title, fontsize=9.5,
+                              fontweight='bold')
+            if row_idx == len(fam_rows) - 1:
+                ax.set_xlabel('Output quantity', fontsize=10)
     fig.suptitle('Omega Converted Kernels: Precise Decimal Digits vs. Binary128 Reference '
-                 '(%d quantities)' % nq, fontsize=12, y=1.0)
-    fig.tight_layout()
+                 '(%d quantities)' % nq, fontsize=14, fontweight='bold', y=0.995)
+    fig.tight_layout(rect=[0, 0, 1, 0.985])
 
     os.makedirs(os.path.dirname(os.path.abspath(a.out)), exist_ok=True)
     fig.savefig(a.out + '.png', dpi=300, bbox_inches='tight')
@@ -145,19 +165,25 @@ def main():
     n_vm_iface = n_vm[('double', 'GradRichNum')]
     n_tend_cell = n_tend[('double', 'PseudoThicknessTend')]
     n_tend_edge = n_tend[('double', 'NormalVelocityTend')]
+    n_aux_cell = n_aux[('double', 'KineticEnergyCell')]
+    n_aux_edge = n_aux[('double', 'MeanPseudoThickEdge')]
+    n_aux_vert = n_aux[('double', 'RelVortVertex')]
     caption = (
-        'Precise decimal digits of all %d quantities written by the ten converted Omega kernels '
-        '(%d TEOS-10 EOS quantities on the EOS QU240 state: %d active cell-layer points each, '
-        '%d interior interfaces for BruntVaisalaFreqSq; %d VertMix quantities on the 5-step QU240 '
-        'state: %d cell-layer, %d edge-layer and %d interface points, by quantity; %d Tendencies '
-        'quantities on the 5-step QU240 state: %d cell-layer and %d edge-layer points, by quantity). '
+        'Precise decimal digits of all %d quantities written by the sixteen converted Omega '
+        'functions. TEOS-10 EOS (%d quantities on the EOS QU240 state: %d active cell-layer points '
+        'each, %d interior interfaces for BruntVaisalaFreqSq); VertMix (%d quantities on the 5-step '
+        'QU240 state: %d cell-layer, %d edge-layer and %d interface points, by quantity); '
+        'Tendencies (%d quantities on the 5-step QU240 state: %d cell-layer and %d edge-layer points, '
+        'by quantity); AuxiliaryState (%d quantities on the 5-step QU240 state: %d edge-layer, %d '
+        'cell-layer and %d vertex-layer points, by quantity). '
         'The FP64 baseline, xp::ff, and xp::ff_fast values are compared with a binary128 evaluation '
         'of the same algorithm on the same stored double inputs (arithmetic error, not model error). '
         'Digits are defined as -log10(|x - ref| / |ref|), uniformly capped at %g in all panels; '
         'exact agreement scores the cap. Non-finite outputs score 0 digits; this run had %d '
         'non-finite outputs in total.'
         % (nq, n_eos_q, n_points_eos, n_bvf, len(VM_Q), n_vm_cell, n_vm_edge, n_vm_iface,
-           len(TEND_Q), n_tend_cell, n_tend_edge, cap, nf_eos + nf_vm + nf_tend)
+           len(TEND_Q), n_tend_cell, n_tend_edge, n_aux_q, n_aux_edge, n_aux_cell, n_aux_vert,
+           cap, nf_eos + nf_vm + nf_tend + nf_aux)
     )
     with open(a.out + '.txt', 'w') as f:
         f.write(caption + '\n')
