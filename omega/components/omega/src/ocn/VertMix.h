@@ -20,6 +20,23 @@
 #include "VertCoord.h"
 #include <string>
 
+// VertMix kernels in xpmath float-float (see VertMixXpmath.h). The single
+// precision library keeps Real.
+#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
+#define OMEGA_VERTMIX_XPMATH 1
+#include "VertMixXpmath.h"
+namespace OMEGA {
+using VertMixXp::VertMixCompute;
+static_assert(sizeof(VertMixCompute) == sizeof(Real) &&
+                  alignof(VertMixCompute) == alignof(Real),
+              "VertMixCompute must match Real scratch size and alignment");
+} // namespace OMEGA
+#else
+namespace OMEGA {
+using VertMixCompute = Real;
+}
+#endif
+
 namespace OMEGA {
 
 class ConvectiveMix {
@@ -51,8 +68,17 @@ class ConvectiveMix {
              (!KPPEnabled) || (K > KPPBoundaryLayerIndex(ICell) + 1);
 
          if (ApplyConv && BruntVaisalaFreqSq(ICell, K) < ConvTriggerBVF) {
+#ifdef OMEGA_VERTMIX_XPMATH
+            VertDiff(ICell, K) = VertMixXp::toDouble(
+                VertMixXp::addScalar<VertMixCompute>(VertDiff(ICell, K),
+                                                     ConvDiff));
+            VertVisc(ICell, K) = VertMixXp::toDouble(
+                VertMixXp::addScalar<VertMixCompute>(VertVisc(ICell, K),
+                                                     ConvDiff));
+#else
             VertDiff(ICell, K) += ConvDiff;
             VertVisc(ICell, K) += ConvDiff;
+#endif
          }
       }
    }
@@ -86,6 +112,20 @@ class ShearMix {
       for (int KVec = 0; KVec < KLen; ++KVec) {
          const I4 K = KStart + KVec;
 
+#ifdef OMEGA_VERTMIX_XPMATH
+         const Real Ri = GradRichNumSmoothed(ICell, K);
+         if (Ri < ShearRiCrit) {
+            const VertMixCompute Inc =
+                VertMixXp::shearMixIncrement<VertMixCompute>(
+                    Ri, ShearRiCrit, ShearExponent, BaseShearValue);
+            VertDiff(ICell, K) = VertMixXp::toDouble(
+                VertMixXp::fromDouble<VertMixCompute>(VertDiff(ICell, K)) +
+                Inc);
+            VertVisc(ICell, K) = VertMixXp::toDouble(
+                VertMixXp::fromDouble<VertMixCompute>(VertVisc(ICell, K)) +
+                Inc);
+         }
+#else
          if (GradRichNumSmoothed(ICell, K) <= 0.0_Real) {
             VertDiff(ICell, K) += BaseShearValue;
             VertVisc(ICell, K) += BaseShearValue;
@@ -106,6 +146,7 @@ class ShearMix {
                     ShearExponent) *
                 BaseShearValue;
          }
+#endif
       }
    }
 
@@ -134,6 +175,61 @@ class GradRichardsonNum {
       const I4 KStart = chunkStart(KChunk, MinLayerCell(ICell) + 1);
       const I4 KLen   = chunkLength(KChunk, KStart, MaxLayerCell(ICell));
 
+#ifdef OMEGA_VERTMIX_XPMATH
+      VertMixCompute GradRichNumNorm[VecLength];
+      VertMixCompute GradRichNumTmp[VecLength];
+      VertMixCompute ZMidICellK1[VecLength];
+      VertMixCompute ZMidICellK2[VecLength];
+      VertMixCompute BvfICellK2[VecLength];
+
+      const VertMixCompute InitNorm = VertMixXp::eps1e12<VertMixCompute>();
+      const VertMixCompute InitTmp =
+          VertMixXp::fromDouble<VertMixCompute>(RiInitValue);
+      for (int KVec = 0; KVec < KLen; ++KVec) {
+         const I4 K            = KStart + KVec;
+         GradRichNumNorm[KVec] = InitNorm;
+         GradRichNumTmp[KVec]  = InitTmp;
+         ZMidICellK1[KVec] =
+             VertMixXp::fromDouble<VertMixCompute>(GeomZMid(ICell, K - 1));
+         ZMidICellK2[KVec] =
+             VertMixXp::fromDouble<VertMixCompute>(GeomZMid(ICell, K));
+         BvfICellK2[KVec] = VertMixXp::fromDouble<VertMixCompute>(
+             BruntVaisalaFreqSq(ICell, K));
+      }
+
+      for (int J = 0; J < NEdgesOnCell(ICell); ++J) {
+         I4 JEdge          = EdgesOnCell(ICell, J);
+         I4 JCell          = CellsOnCell(ICell, J);
+         const I4 MaxKEdge = MaxLayerEdgeTop(JEdge);
+         const VertMixCompute WeightJ =
+             VertMixXp::gradRichNumEdgeWeight<VertMixCompute>(DcEdge(JEdge),
+                                                              DvEdge(JEdge));
+
+         for (int KVec = 0; KVec < KLen; ++KVec) {
+            const I4 K = KStart + KVec;
+            I4 K1      = K - 1;
+            I4 K2      = K;
+
+            if (K > MaxKEdge)
+               continue;
+
+            VertMixXp::gradRichNumAccumEdgePre<VertMixCompute>(
+                NormalVelocity(JEdge, K1), NormalVelocity(JEdge, K2),
+                TangentialVelocity(JEdge, K1), TangentialVelocity(JEdge, K2),
+                ZMidICellK1[KVec], GeomZMid(JCell, K1), ZMidICellK2[KVec],
+                GeomZMid(JCell, K2), BvfICellK2[KVec],
+                BruntVaisalaFreqSq(JCell, K2), WeightJ, GradRichNumNorm[KVec],
+                GradRichNumTmp[KVec]);
+         }
+      }
+
+      for (int KVec = 0; KVec < KLen; ++KVec) {
+         const I4 K            = KStart + KVec;
+         GradRichNum(ICell, K) = VertMixXp::toDouble(
+             VertMixXp::gradRichNumFinalize<VertMixCompute>(
+                 GradRichNumTmp[KVec], GradRichNumNorm[KVec]));
+      }
+#else
       Real GradRichNumNorm[VecLength];
       Real GradRichNumTmp[VecLength];
 
@@ -181,6 +277,7 @@ class GradRichardsonNum {
          const I4 K            = KStart + KVec;
          GradRichNum(ICell, K) = GradRichNumTmp[KVec] / GradRichNumNorm[KVec];
       }
+#endif
    }
 
  private:
@@ -216,6 +313,46 @@ class OneTwoOneFilter {
       const I4 MinLyrCell = MinLayerCell(ICell);
       const I4 MaxLyrCell = MaxLayerCell(ICell);
 
+#ifdef OMEGA_VERTMIX_XPMATH
+      ScratchArray2D<VertMixCompute> VarTmp(teamScratch(Team), 2,
+                                            NVertLayersP1);
+
+      int Cur  = 0;
+      int Next = 1;
+
+      parallelForInner(
+          Team, Range{MinLyrCell, MaxLyrCell + 1}, INNER_LAMBDA(int K) {
+             VarTmp(Cur, K) =
+                 VertMixXp::fromDouble<VertMixCompute>(VarIn(ICell, K));
+          });
+
+      teamBarrier(Team);
+
+      for (int SmoothLoop = 0; SmoothLoop < RiSmoothLoops; ++SmoothLoop) {
+         parallelForInner(
+             Team, Range{MinLyrCell + 1, MaxLyrCell}, INNER_LAMBDA(int K) {
+                // apply 1-2-1 filter
+                VarTmp(Next, K) = VertMixXp::oneTwoOneStep<VertMixCompute>(
+                    VarTmp(Cur, K - 1), VarTmp(Cur, K), VarTmp(Cur, K + 1));
+             });
+
+         Kokkos::single(
+             PerTeam(Team), INNER_LAMBDA() {
+                VarTmp(Next, MinLyrCell)     = VarTmp(Cur, MinLyrCell);
+                VarTmp(Next, MaxLyrCell + 1) = VarTmp(Cur, MaxLyrCell + 1);
+             });
+
+         teamBarrier(Team);
+
+         Cur ^= 1;
+         Next ^= 1;
+      }
+
+      parallelForInner(
+          Team, Range{MinLyrCell, MaxLyrCell + 1}, INNER_LAMBDA(int K) {
+             VarOut(ICell, K) = VertMixXp::toDouble(VarTmp(Cur, K));
+          });
+#else
       ScratchArray2DReal VarTmp(teamScratch(Team), 2, NVertLayersP1);
 
       int Cur  = 0;
@@ -252,6 +389,7 @@ class OneTwoOneFilter {
       parallelForInner(
           Team, Range{MinLyrCell, MaxLyrCell + 1},
           INNER_LAMBDA(int K) { VarOut(ICell, K) = VarTmp(Cur, K); });
+#endif
    }
 
  private:
@@ -272,6 +410,40 @@ class VelVertMixSetupOnEdge {
 
    VelVertMixSetupOnEdge(const HorzMesh *Mesh, const VertCoord *VCoord);
 
+#ifdef OMEGA_VERTMIX_XPMATH
+   template <class Scalar>
+   KOKKOS_FUNCTION void
+   setupScalar(I4 IEdge, I4 K, I4 KMin, I4 KMax, Real DT,
+               const Array2DReal &SpecVol, const Array2DReal &KineticEnergyCell,
+               const Array2DReal &PseudoThickCell, const Array2DReal &VertVisc,
+               const Array2DReal &NormalVelEdge, Scalar &G, Scalar &H,
+               Scalar &X) const {
+      const I4 JCell0 = CellsOnEdge(IEdge, 0);
+      const I4 JCell1 = CellsOnEdge(IEdge, 1);
+
+      Scalar PseudoThickEdgeK;
+      const bool ApplyDrag = ImplicitBottomDragEnabled && K == KMax;
+      VertMixXp::velVertMixSetupDiagRhs<Scalar>(
+          ApplyDrag, RayleighDampingEnabled, DT, LocRhoSw, RayleighDampingCoeff,
+          BottomDragCoeff, PseudoThickCell(JCell0, K),
+          PseudoThickCell(JCell1, K),
+          ApplyDrag ? SpecVol(JCell0, K) : 0.0,
+          ApplyDrag ? SpecVol(JCell1, K) : 0.0,
+          ApplyDrag ? KineticEnergyCell(JCell0, K) : 0.0,
+          ApplyDrag ? KineticEnergyCell(JCell1, K) : 0.0,
+          NormalVelEdge(IEdge, K), PseudoThickEdgeK, H, X);
+
+      G = Scalar(0.0f);
+      if (K < KMax) {
+         G = VertMixXp::velVertMixSetupCoupling<Scalar>(
+             DT, LocRhoSw, PseudoThickEdgeK, PseudoThickCell(JCell0, K + 1),
+             PseudoThickCell(JCell1, K + 1), SpecVol(JCell0, K),
+             SpecVol(JCell1, K), SpecVol(JCell0, K + 1), SpecVol(JCell1, K + 1),
+             VertVisc(JCell0, K + 1), VertVisc(JCell1, K + 1));
+      }
+   }
+#endif
+
    KOKKOS_FUNCTION void operator()(I4 IEdge, I4 K, I4 KMin, I4 KMax, Real DT,
                                    const Array2DReal &SpecVol,
                                    const Array2DReal &KineticEnergyCell,
@@ -280,6 +452,15 @@ class VelVertMixSetupOnEdge {
                                    const Array2DReal &NormalVelEdge, Real &G,
                                    Real &H, Real &X) const {
 
+#ifdef OMEGA_VERTMIX_XPMATH
+      VertMixCompute Gs, Hs, Xs;
+      setupScalar<VertMixCompute>(IEdge, K, KMin, KMax, DT, SpecVol,
+                                  KineticEnergyCell, PseudoThickCell, VertVisc,
+                                  NormalVelEdge, Gs, Hs, Xs);
+      G = VertMixXp::toDouble(Gs);
+      H = VertMixXp::toDouble(Hs);
+      X = VertMixXp::toDouble(Xs);
+#else
       // Implicit vertical mixing is solved using the diffusion-form
       // tridiagonal solver, `TriDiagDiffSolver`, provided by `TriDiagSolvers`.
       //
@@ -369,6 +550,7 @@ class VelVertMixSetupOnEdge {
 
          G = DT * ViscAlphaEdgeBot / PseudoThickEdgeBot;
       }
+#endif
    }
 
  private:
@@ -387,6 +569,27 @@ class TracerVertMixSetupOnCell {
 
    TracerVertMixSetupOnCell(const HorzMesh *Mesh, const VertCoord *VCoord);
 
+#ifdef OMEGA_VERTMIX_XPMATH
+   template <class Scalar>
+   KOKKOS_FUNCTION void
+   setupScalar(I4 L, I4 ICell, I4 K, I4 KMin, I4 KMax, Real DT,
+               const Array2DReal &SpecVol, const Array2DReal &PseudoThickCell,
+               const Array2DReal &VertDiff, const Array3DReal &TracersOnCell,
+               Scalar &G, Scalar &H, Scalar &X) const {
+      Scalar PseudoThickCellK;
+      VertMixXp::tracerVertMixSetupDiagRhs<Scalar>(
+          PseudoThickCell(ICell, K), TracersOnCell(L, ICell, K),
+          PseudoThickCellK, H, X);
+
+      G = Scalar(0.0f);
+      if (K < KMax) {
+         G = VertMixXp::tracerVertMixSetupCoupling<Scalar>(
+             DT, LocRhoSw, PseudoThickCellK, PseudoThickCell(ICell, K + 1),
+             SpecVol(ICell, K), SpecVol(ICell, K + 1), VertDiff(ICell, K + 1));
+      }
+   }
+#endif
+
    KOKKOS_FUNCTION void operator()(I4 L, I4 ICell, I4 K, I4 KMin, I4 KMax,
                                    Real DT, const Array2DReal &SpecVol,
                                    const Array2DReal &PseudoThickCell,
@@ -394,6 +597,15 @@ class TracerVertMixSetupOnCell {
                                    const Array3DReal &TracersOnCell, Real &G,
                                    Real &H, Real &X) const {
 
+#ifdef OMEGA_VERTMIX_XPMATH
+      VertMixCompute Gs, Hs, Xs;
+      setupScalar<VertMixCompute>(L, ICell, K, KMin, KMax, DT, SpecVol,
+                                  PseudoThickCell, VertDiff, TracersOnCell, Gs,
+                                  Hs, Xs);
+      G = VertMixXp::toDouble(Gs);
+      H = VertMixXp::toDouble(Hs);
+      X = VertMixXp::toDouble(Xs);
+#else
       // Implicit vertical mixing is solved using the diffusion-form
       // tridiagonal solver, `TriDiagDiffSolver`, provided by `TriDiagSolvers`.
       //
@@ -456,6 +668,7 @@ class TracerVertMixSetupOnCell {
 
          G = DT * DiffAlphaCellBot / PseudoThickCellBot;
       }
+#endif
    }
 
  private:

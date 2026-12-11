@@ -23,6 +23,158 @@
 
 namespace OMEGA {
 
+#ifdef OMEGA_VERTMIX_XPMATH
+namespace {
+
+template <class Scalar>
+using TriDiagScratchArrayXp =
+    Kokkos::View<Scalar *[VecLength], MemLayout, ScratchMemSpace,
+                 Kokkos::MemoryUnmanaged>;
+
+template <class Scalar> struct TriDiagDiffScratchXp {
+   TriDiagScratchArrayXp<Scalar> G;
+   TriDiagScratchArrayXp<Scalar> H;
+   TriDiagScratchArrayXp<Scalar> X;
+#ifndef OMEGA_TARGET_DEVICE
+   TriDiagScratchArrayXp<Scalar> Alpha;
+#endif
+
+   KOKKOS_FUNCTION TriDiagDiffScratchXp(const TeamMember &Team, int NRow)
+       : G(teamScratch(Team), NRow), H(teamScratch(Team), NRow),
+         X(teamScratch(Team), NRow)
+#ifndef OMEGA_TARGET_DEVICE
+         ,
+         Alpha(teamScratch(Team), NRow)
+#endif
+   {
+   }
+};
+
+#ifdef OMEGA_TARGET_DEVICE
+template <class Scalar> struct TriDiagDiffSolverXp {
+   static LaunchConfig<1> makeLaunchConfig(int NBatch, int NRow) {
+      const int NScratch = 3 * NRow * VecLength;
+      return LaunchConfig({NBatch}, NRow, TeamScratch<Scalar>(NScratch));
+   }
+
+   static void KOKKOS_FUNCTION
+   solve(const TeamMember &Team, const TriDiagDiffScratchXp<Scalar> &Scratch) {
+      const int NRow    = Scratch.X.extent_int(0);
+      const int K       = Team.team_rank();
+      const int NLevels = VertMixXp::pcrNumLevels(NRow);
+      const Scalar Zero(0.0f);
+
+      for (int Lev = 1; Lev < NLevels; ++Lev) {
+         const int Stride     = 1 << Lev;
+         const int HalfStride = 1 << (Lev - 1);
+
+         int Kmh           = K - HalfStride;
+         const Scalar Gkmh = Kmh < 0 ? Zero : Scratch.G(Kmh, 0);
+         Kmh               = Kmh < 0 ? 0 : Kmh;
+
+         const int Kms     = K - Stride;
+         const Scalar Gkms = Kms < 0 ? Zero : Scratch.G(Kms, 0);
+
+         int Kph = K + HalfStride;
+         Kph     = Kph >= NRow ? NRow - 1 : Kph;
+
+         Scalar NewG, NewH, NewX;
+         VertMixXp::pcrDiffLevelStep<Scalar>(
+             Gkmh, Gkms, Scratch.G(K, 0), Scratch.G(Kph, 0), Scratch.H(K, 0),
+             Scratch.H(Kmh, 0), Scratch.H(Kph, 0), Scratch.X(K, 0),
+             Scratch.X(Kmh, 0), Scratch.X(Kph, 0), NewG, NewH, NewX);
+
+         teamBarrier(Team);
+
+         Scratch.H(K, 0) = NewH;
+         Scratch.G(K, 0) = NewG;
+         Scratch.X(K, 0) = NewX;
+
+         teamBarrier(Team);
+      }
+
+      const int Stride = 1 << (NLevels - 1);
+      if (K + Stride < NRow || K - Stride >= 0) {
+         if (K < NRow / 2) {
+            const int Kms     = K - Stride;
+            const Scalar Gkms = Kms < 0 ? Zero : Scratch.G(Kms, 0);
+            Scalar OutK, OutKps;
+            VertMixXp::pcrDiffSolve2x2<Scalar>(
+                Gkms, Scratch.G(K, 0), Scratch.G(K + Stride, 0),
+                Scratch.H(K, 0), Scratch.H(K + Stride, 0), Scratch.X(K, 0),
+                Scratch.X(K + Stride, 0), OutK, OutKps);
+            Scratch.X(K, 0)          = OutK;
+            Scratch.X(K + Stride, 0) = OutKps;
+         }
+      } else {
+         const int Kms     = K - Stride;
+         const Scalar Gkms = Kms < 0 ? Zero : Scratch.G(Kms, 0);
+         Scratch.X(K, 0)   = VertMixXp::pcrDiffSolve1x1<Scalar>(
+             Gkms, Scratch.G(K, 0), Scratch.H(K, 0), Scratch.X(K, 0));
+      }
+   }
+};
+#else
+template <class Scalar> struct TriDiagDiffSolverXp {
+   static LaunchConfig<1> makeLaunchConfig(int NBatch, int NRow) {
+      const int NTeams   = (NBatch + VecLength - 1) / VecLength;
+      const int NScratch = 4 * NRow * VecLength;
+      return LaunchConfig({NTeams}, 1, TeamScratch<Scalar>(NScratch));
+   }
+
+   static void KOKKOS_FUNCTION
+   solve(const TeamMember &Team, const TriDiagDiffScratchXp<Scalar> &Scratch) {
+      const int NRow = Scratch.X.extent_int(0);
+      const Scalar Zero(0.0f);
+
+      for (int IVec = 0; IVec < VecLength; ++IVec) {
+         Scratch.Alpha(0, IVec) = Zero;
+      }
+
+      for (int K = 1; K < NRow; ++K) {
+         for (int IVec = 0; IVec < VecLength; ++IVec) {
+            const Scalar SumHA = Scratch.H(K - 1, IVec) +
+                                 Scratch.Alpha(K - 1, IVec);
+            Scratch.Alpha(K, IVec) = Scratch.G(K - 1, IVec) * SumHA /
+                                     (SumHA + Scratch.G(K - 1, IVec));
+         }
+      }
+
+      for (int IVec = 0; IVec < VecLength; ++IVec) {
+         Scratch.H(0, IVec) = Scratch.H(0, IVec) + Scratch.G(0, IVec);
+      }
+
+      for (int K = 1; K < NRow; ++K) {
+         for (int IVec = 0; IVec < VecLength; ++IVec) {
+            const Scalar AddH  = Scratch.Alpha(K, IVec) + Scratch.G(K, IVec);
+            Scratch.H(K, IVec) = Scratch.H(K, IVec) + AddH;
+            Scratch.X(K, IVec) = Scratch.X(K, IVec) +
+                                 Scratch.G(K - 1, IVec) /
+                                     Scratch.H(K - 1, IVec) *
+                                     Scratch.X(K - 1, IVec);
+         }
+      }
+
+      for (int IVec = 0; IVec < VecLength; ++IVec) {
+         Scratch.X(NRow - 1, IVec) =
+             Scratch.X(NRow - 1, IVec) / Scratch.H(NRow - 1, IVec);
+      }
+
+      for (int K = NRow - 2; K >= 0; --K) {
+         for (int IVec = 0; IVec < VecLength; ++IVec) {
+            Scratch.X(K, IVec) =
+                (Scratch.X(K, IVec) +
+                 Scratch.G(K, IVec) * Scratch.X(K + 1, IVec)) /
+                Scratch.H(K, IVec);
+         }
+      }
+   }
+};
+#endif
+
+} // namespace
+#endif
+
 ShearMix::ShearMix(const VertCoord *VCoord)
     : MinLayerCell(VCoord->MinLayerCell), MaxLayerCell(VCoord->MaxLayerCell) {}
 
@@ -383,8 +535,17 @@ void VertMix::computeVertMix(const Array2DReal &NormalVelocity,
                    LocVertDiff(ICell, K) = LocKPPVertDiff(ICell, K);
                    LocVertVisc(ICell, K) = LocKPPVertVisc(ICell, K);
                 } else {
+#ifdef OMEGA_VERTMIX_XPMATH
+                   LocVertDiff(ICell, K) =
+                       VertMixXp::toDouble(VertMixXp::addScalar<VertMixCompute>(
+                           LocVertDiff(ICell, K), LocKPPVertDiff(ICell, K)));
+                   LocVertVisc(ICell, K) =
+                       VertMixXp::toDouble(VertMixXp::addScalar<VertMixCompute>(
+                           LocVertVisc(ICell, K), LocKPPVertVisc(ICell, K)));
+#else
                    LocVertDiff(ICell, K) += LocKPPVertDiff(ICell, K);
                    LocVertVisc(ICell, K) += LocKPPVertVisc(ICell, K);
+#endif
                 }
              }
           });
@@ -547,6 +708,72 @@ void VertMix::applyVelVertMixImplicit(
 
       const int NVertLayers  = VCoord->NVertLayers;
       const int LocVecLength = VecLength;
+#ifdef OMEGA_VERTMIX_XPMATH
+      auto LConfig = TriDiagDiffSolverXp<VertMixCompute>::makeLaunchConfig(
+          Mesh->NEdgesOwned, NVertLayers);
+
+      parallelForOuter(
+          LConfig, KOKKOS_LAMBDA(int, const TeamMember &Team) {
+             const int IStart = Team.league_rank() * LocVecLength;
+             const int ILen   = Kokkos::max(
+                 0, Kokkos::min(LocVecLength, LocNEdgesOwned - IStart));
+
+             TriDiagDiffScratchXp<VertMixCompute> Scratch(Team, NVertLayers);
+
+             // Construct a tri-diag diffusion matrix and RHS
+             parallelForInner(Team, NVertLayers, [=](int K) {
+                const VertMixCompute Zero(0.0f);
+                const VertMixCompute One(1.0f);
+                for (int IVec = 0; IVec < LocVecLength; ++IVec) {
+                   const int IEdge = IStart + IVec;
+
+                   if (IEdge >= LocNEdgesOwned) {
+                      Scratch.G(K, IVec) = Zero;
+                      Scratch.H(K, IVec) = One;
+                      Scratch.X(K, IVec) = Zero;
+                      continue;
+                   }
+
+                   const int KMin = MinLayerEdgeBot(IEdge);
+                   const int KMax = MaxLayerEdgeTop(IEdge);
+
+                   if (K < KMin || K > KMax) {
+                      Scratch.G(K, IVec) = Zero;
+                      Scratch.H(K, IVec) = One;
+                      Scratch.X(K, IVec) = Zero;
+                      continue;
+                   }
+
+                   VertMixCompute G, H, X;
+                   LocVelVertMixSetup.setupScalar<VertMixCompute>(
+                       IEdge, K, KMin, KMax, DT, SpecVol, KineticEnergyCell,
+                       PseudoThickCell, VertVisc, NormalVelEdge, G, H, X);
+
+                   Scratch.G(K, IVec) = G;
+                   Scratch.H(K, IVec) = H;
+                   Scratch.X(K, IVec) = X;
+                }
+             });
+
+             // Solve the tri-diag diffusion system
+             Team.team_barrier();
+             TriDiagDiffSolverXp<VertMixCompute>::solve(Team, Scratch);
+             Team.team_barrier();
+
+             // Store the solution vector X
+             parallelForInner(Team, NVertLayers, [=](int K) {
+                for (int IVec = 0; IVec < ILen; ++IVec) {
+                   const int IEdge = IStart + IVec;
+
+                   if (K >= MinLayerEdgeBot(IEdge) &&
+                       K <= MaxLayerEdgeTop(IEdge)) {
+                      NormalVelEdge(IEdge, K) =
+                          VertMixXp::toDouble(Scratch.X(K, IVec));
+                   }
+                }
+             });
+          });
+#else
       auto LConfig =
           TriDiagSolver::makeLaunchConfig(Mesh->NEdgesOwned, NVertLayers);
 
@@ -610,6 +837,7 @@ void VertMix::applyVelVertMixImplicit(
                 }
              });
           });
+#endif
 
       Pacer::stop("Tend:velocityVertMix", 1);
    }
@@ -652,9 +880,77 @@ void VertMix::applyTracerVertMixImplicit(
       const auto &VertDiff = VertMixInstance->VertDiff;
 
       const int NVertLayers = VCoord->NVertLayers;
+      const int LocVecLength = VecLength;
+#ifdef OMEGA_VERTMIX_XPMATH
+      auto LConfig = TriDiagDiffSolverXp<VertMixCompute>::makeLaunchConfig(
+          Mesh->NCellsOwned, NVertLayers);
+
+      for (int L = 0; L < NTracers; ++L) {
+         parallelForOuter(
+             LConfig, KOKKOS_LAMBDA(int, const TeamMember &Team) {
+                const int IStart = Team.league_rank() * LocVecLength;
+                const int ILen   = Kokkos::max(
+                    0, Kokkos::min(LocVecLength, LocNCellsOwned - IStart));
+
+                TriDiagDiffScratchXp<VertMixCompute> Scratch(Team, NVertLayers);
+
+                // Construct a tri-diag diffusion matrix and RHS
+                parallelForInner(Team, NVertLayers, [=](int K) {
+                   const VertMixCompute Zero(0.0f);
+                   const VertMixCompute One(1.0f);
+                   for (int IVec = 0; IVec < LocVecLength; ++IVec) {
+                      const int ICell = IStart + IVec;
+
+                      if (ICell >= LocNCellsOwned) {
+                         Scratch.G(K, IVec) = Zero;
+                         Scratch.H(K, IVec) = One;
+                         Scratch.X(K, IVec) = Zero;
+                         continue;
+                      }
+
+                      const int KMin = MinLayerCell(ICell);
+                      const int KMax = MaxLayerCell(ICell);
+
+                      if (K < KMin || K > KMax) {
+                         Scratch.G(K, IVec) = Zero;
+                         Scratch.H(K, IVec) = One;
+                         Scratch.X(K, IVec) = Zero;
+                         continue;
+                      }
+
+                      VertMixCompute G, H, X;
+                      LocTracerVertMixSetup.setupScalar<VertMixCompute>(
+                          L, ICell, K, KMin, KMax, DT, SpecVol, PseudoThickCell,
+                          VertDiff, TracerArray, G, H, X);
+                      Scratch.G(K, IVec) = G;
+                      Scratch.H(K, IVec) = H;
+                      Scratch.X(K, IVec) = X;
+                   }
+                });
+
+                // Solve the tri-diag diffusion system
+                Team.team_barrier();
+                TriDiagDiffSolverXp<VertMixCompute>::solve(Team, Scratch);
+                Team.team_barrier();
+
+                // Store the solution vector X
+                parallelForInner(Team, NVertLayers, [=](int K) {
+                   for (int IVec = 0; IVec < ILen; ++IVec) {
+                      const int ICell = IStart + IVec;
+
+                      if (K >= MinLayerCell(ICell) &&
+                          K <= MaxLayerCell(ICell)) {
+                         TracerArray(L, ICell, K) =
+                             VertMixXp::toDouble(Scratch.X(K, IVec));
+                      }
+                   }
+                });
+             });
+
+      } // for L
+#else
       auto LConfig =
           TriDiagSolver::makeLaunchConfig(Mesh->NCellsOwned, NVertLayers);
-      const int LocVecLength = VecLength;
 
       for (int L = 0; L < NTracers; ++L) {
          parallelForOuter(
@@ -718,6 +1014,7 @@ void VertMix::applyTracerVertMixImplicit(
              });
 
       } // for L
+#endif
 
       Pacer::stop("Tend:tracerVertMix", 1);
    }
@@ -752,6 +1049,87 @@ void VertMix::VertMixImplicit(OceanState *State, AuxiliaryState *AuxState,
    OMEGA_SCOPE(MaxLayerEdgeTop, VCoord->MaxLayerEdgeTop);
    OMEGA_SCOPE(LocTangentialVelocity, TangentialVelocity);
 
+#ifdef OMEGA_VERTMIX_XPMATH
+   OMEGA_SCOPE(LocNEdgesOnEdge, Mesh->NEdgesOnEdge);
+   OMEGA_SCOPE(LocEdgesOnEdge, Mesh->EdgesOnEdge);
+   OMEGA_SCOPE(LocWeightsOnEdge, Mesh->WeightsOnEdge);
+
+   parallelForOuter(
+       {Mesh->NEdgesAll}, KOKKOS_LAMBDA(int IEdge, const TeamMember &Team) {
+          const int KMin   = MinLayerEdgeBot(IEdge);
+          const int KMax   = MaxLayerEdgeTop(IEdge);
+          const int KRange = vertRangeChunked(KMin, KMax);
+          const int NEdges = LocNEdgesOnEdge(IEdge);
+          parallelForInner(
+              Team, KRange, INNER_LAMBDA(int KChunk) {
+                 const int KStart = KChunk * VecLength;
+                 VertMixCompute ReconEdgeTmp[VecLength];
+                 for (int KVec = 0; KVec < VecLength; ++KVec) {
+                    ReconEdgeTmp[KVec] = VertMixCompute(0.0f);
+                 }
+                 for (int J = 0; J < NEdges; ++J) {
+                    const int JEdge = LocEdgesOnEdge(IEdge, J);
+                    const double W  = LocWeightsOnEdge(IEdge, J);
+                    for (int KVec = 0; KVec < VecLength; ++KVec) {
+                       const int K = KStart + KVec;
+                       VertMixXp::tanReconAccum<VertMixCompute>(
+                           ReconEdgeTmp[KVec], W, NormalVelEdge(JEdge, K));
+                    }
+                 }
+                 for (int KVec = 0; KVec < VecLength; ++KVec) {
+                    const int K = KStart + KVec;
+                    LocTangentialVelocity(IEdge, K) =
+                        VertMixXp::toDouble(ReconEdgeTmp[KVec]);
+                 }
+              });
+       });
+
+   // Refresh kinetic energy for the implicit bottom drag
+   // from the pre-vmix velocity
+   if (VelVertMixSetup.ImplicitBottomDragEnabled) {
+      OMEGA_SCOPE(LocNEdgesOnCell, Mesh->NEdgesOnCell);
+      OMEGA_SCOPE(LocEdgesOnCell, Mesh->EdgesOnCell);
+      OMEGA_SCOPE(LocEdgeSignOnCell, Mesh->EdgeSignOnCell);
+      OMEGA_SCOPE(LocDcEdge, Mesh->DcEdge);
+      OMEGA_SCOPE(LocDvEdge, Mesh->DvEdge);
+      OMEGA_SCOPE(LocAreaCell, Mesh->AreaCell);
+      OMEGA_SCOPE(MinLayerCell, VCoord->MinLayerCell);
+      OMEGA_SCOPE(MaxLayerCell, VCoord->MaxLayerCell);
+      OMEGA_SCOPE(LocKECell, AuxState->KineticAux.KineticEnergyCell);
+      OMEGA_SCOPE(LocVelDivCell, AuxState->KineticAux.VelocityDivCell);
+
+      Pacer::start("VertMix:computeKineticAuxForBottomDrag", 2);
+      parallelForOuter(
+          "computeKineticAuxForBottomDrag", {Mesh->NCellsAll},
+          KOKKOS_LAMBDA(int ICell, const TeamMember &Team) {
+             const int KMin   = MinLayerCell(ICell);
+             const int KMax   = MaxLayerCell(ICell);
+             const int NEdges = LocNEdgesOnCell(ICell);
+             const VertMixCompute InvAreaCell =
+                 VertMixXp::kineticAuxInvArea<VertMixCompute>(
+                     LocAreaCell(ICell));
+             parallelForInner(
+                 Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
+                    VertMixCompute KeTmp(0.0f);
+                    VertMixCompute DivTmp(0.0f);
+                    for (int J = 0; J < NEdges; ++J) {
+                       const int JEdge = LocEdgesOnCell(ICell, J);
+                       VertMixCompute KeFactor, DivFactor;
+                       VertMixXp::kineticAuxEdgeFactors<VertMixCompute>(
+                           LocDvEdge(JEdge), LocDcEdge(JEdge),
+                           LocEdgeSignOnCell(ICell, J), InvAreaCell, KeFactor,
+                           DivFactor);
+                       VertMixXp::kineticAuxAccum<VertMixCompute>(
+                           KeTmp, DivTmp, KeFactor, DivFactor,
+                           NormalVelEdge(JEdge, K));
+                    }
+                    LocKECell(ICell, K)     = VertMixXp::toDouble(KeTmp);
+                    LocVelDivCell(ICell, K) = VertMixXp::toDouble(DivTmp);
+                 });
+          });
+      Pacer::stop("VertMix:computeKineticAuxForBottomDrag", 2);
+   }
+#else
    TangentialReconOnEdge TanReconEdge(Mesh);
 
    parallelForOuter(
@@ -783,6 +1161,7 @@ void VertMix::VertMixImplicit(OceanState *State, AuxiliaryState *AuxState,
           });
       Pacer::stop("VertMix:computeKineticAuxForBottomDrag", 2);
    }
+#endif
 
    // Update Pressure, SpecVol
    AuxState->computeMomVertAux(State, TracerArray, TimeLevel);
