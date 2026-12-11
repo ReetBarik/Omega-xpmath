@@ -1,0 +1,12 @@
+CTest status for the Tendencies xpmath conversion (graceblackwell00, GB300)
+
+Tier      Result   Failing tests
+off       62/62    none
+ff        59/62    TEND_PLANE_TEST, TEND_SPHERE_TEST, TENDENCIES_TEST
+ff_fast   59/62    TEND_PLANE_TEST, TEND_SPHERE_TEST, TENDENCIES_TEST
+
+Cause of the three expected failures (no NaNs, Infs, or logic errors):
+- TEND_PLANE_TEST and TEND_SPHERE_TEST compare against exact zero (ExpectedSurfTrRestErrors = {0, 0}, ExpectedFCTErrors = {0.00, 0.00}). The xpmath tiers leave residuals of about 1e-14 (SurfaceTracerRestoring), 1e-20 (FCTRescaleHighOrderFlux), and 3e-4 (FCTFluxOut, where a ~1e-14 difference is divided by Eps = 1e-10).
+- TENDENCIES_TEST checks the KPP non-local flux gate with an absolute tolerance of 1e-12. The xpmath tiers differ from FP64 by 4.4e-12 (48-bit float-float cancellation).
+
+Decision: the tests are kept unchanged and these three failures are expected on the ff and ff_fast tiers. The off tier must stay at 62/62.
