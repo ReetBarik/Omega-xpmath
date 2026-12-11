@@ -1,0 +1,436 @@
+{
+  "state_file": "/vast/projects/pepper_hep/rbarik_omega_run/runs/vertmix_digits_base5/final_state.nc",
+  "mesh_file": "/vast/projects/pepper_hep/rbarik_omega_run/meshes/OmegaMesh.nc",
+  "cap": 16.0,
+  "n_cells": 7153,
+  "n_edges": 22403,
+  "n_vertices": 15211,
+  "n_layers": 60,
+  "n_active_cells": 7153,
+  "n_active_cell_layers": 362012,
+  "n_active_edge_layers": 1021331,
+  "n_active_edge_layers_full": 1150409,
+  "n_active_vertex_layers": 786205,
+  "quantities": {
+    "MeanPseudoThickEdge": {
+      "kernel": "PseudoThicknessAuxVars::computeVarsOnEdge",
+      "loc": "edge_layer",
+      "n": 1021331,
+      "tiers": {
+        "double": {
+          "median": 16.0,
+          "p05": 16.0,
+          "p01": 15.963317314357164,
+          "min": 15.954590376904884,
+          "non_finite": 0
+        },
+        "ff": {
+          "median": 15.218723574164436,
+          "p05": 14.525850140778036,
+          "p01": 14.351900223861119,
+          "min": 14.058927482402575,
+          "non_finite": 0
+        },
+        "ff_fast": {
+          "median": 15.218723574164436,
+          "p05": 14.525850140778036,
+          "p01": 14.351900223861119,
+          "min": 14.058927482402575,
+          "non_finite": 0
+        }
+      }
+    },
+    "ProvPseudoThickness": {
+      "kernel": "PseudoThicknessAuxVars::computeVarsOnCells",
+      "loc": "cell_layer",
+      "n": 362012,
+      "tiers": {
+        "double": {
+          "median": 16.0,
+          "p05": 16.0,
+          "p01": 16.0,
+          "min": 15.956502569454068,
+          "non_finite": 0
+        },
+        "ff": {
+          "median": 15.188431455919456,
+          "p05": 14.508850236173462,
+          "p01": 14.30775955657753,
+          "min": 14.074960501163169,
+          "non_finite": 0
+        },
+        "ff_fast": {
+          "median": 15.188438274577322,
+          "p05": 14.5088544133062,
+          "p01": 14.307781183579532,
+          "min": 14.074960501163169,
+          "non_finite": 0
+        }
+      }
+    },
+    "KineticEnergyCell": {
+      "kernel": "KineticAuxVars::computeVarsOnCell",
+      "loc": "cell_layer",
+      "n": 362012,
+      "tiers": {
+        "double": {
+          "median": 16.0,
+          "p05": 15.694548904776072,
+          "p01": 15.574140213656667,
+          "min": 15.215333732439591,
+          "non_finite": 0
+        },
+        "ff": {
+          "median": 14.655924462024197,
+          "p05": 14.159376185568389,
+          "p01": 14.018250449197721,
+          "min": 13.642644441753935,
+          "non_finite": 0
+        },
+        "ff_fast": {
+          "median": 14.663985639387132,
+          "p05": 14.162159562121936,
+          "p01": 14.019981505218022,
+          "min": 13.717414890251073,
+          "non_finite": 0
+        }
+      }
+    },
+    "VelocityDivCell": {
+      "kernel": "KineticAuxVars::computeVarsOnCell",
+      "loc": "cell_layer",
+      "n": 362012,
+      "tiers": {
+        "double": {
+          "median": 16.0,
+          "p05": 15.184569983999216,
+          "p01": 14.48352793181333,
+          "min": 9.925271697290464,
+          "non_finite": 0
+        },
+        "ff": {
+          "median": 14.540588500458222,
+          "p05": 13.597960120988633,
+          "p01": 12.895331619094518,
+          "min": 8.499083464000877,
+          "non_finite": 0
+        },
+        "ff_fast": {
+          "median": 14.552115811909605,
+          "p05": 13.608299374324918,
+          "p01": 12.907099457346874,
+          "min": 8.07360419725806,
+          "non_finite": 0
+        }
+      }
+    },
+    "RelVortVertex": {
+      "kernel": "VorticityAuxVars::computeVarsOnVertex",
+      "loc": "vertex_layer",
+      "n": 786205,
+      "tiers": {
+        "double": {
+          "median": 14.458751914169497,
+          "p05": 13.006844047119644,
+          "p01": 12.27984482296064,
+          "min": 8.534177394509255,
+          "non_finite": 0
+        },
+        "ff": {
+          "median": 12.892258403871873,
+          "p05": 11.427775868143252,
+          "p01": 10.699096964123639,
+          "min": 6.578181959301873,
+          "non_finite": 0
+        },
+        "ff_fast": {
+          "median": 12.918381553469018,
+          "p05": 11.452112537230862,
+          "p01": 10.715876445848718,
+          "min": 6.079645770041494,
+          "non_finite": 0
+        }
+      }
+    },
+    "NormRelVortVertex": {
+      "kernel": "VorticityAuxVars::computeVarsOnVertex",
+      "loc": "vertex_layer",
+      "n": 786205,
+      "tiers": {
+        "double": {
+          "median": 14.458664597160315,
+          "p05": 13.00685824285815,
+          "p01": 12.279853535452292,
+          "min": 8.534177375834776,
+          "non_finite": 0
+        },
+        "ff": {
+          "median": 12.892262360753387,
+          "p05": 11.427671126761156,
+          "p01": 10.699100423762994,
+          "min": 6.578181963991079,
+          "non_finite": 0
+        },
+        "ff_fast": {
+          "median": 12.918626526654341,
+          "p05": 11.452159152272985,
+          "p01": 10.715810706453532,
+          "min": 6.079645771373107,
+          "non_finite": 0
+        }
+      }
+    },
+    "NormPlanetVortVertex": {
+      "kernel": "VorticityAuxVars::computeVarsOnVertex",
+      "loc": "vertex_layer",
+      "n": 786205,
+      "tiers": {
+        "double": {
+          "median": 16.0,
+          "p05": 15.69587066037137,
+          "p01": 15.585638664745792,
+          "min": 15.35335867309945,
+          "non_finite": 0
+        },
+        "ff": {
+          "median": 14.651417376568332,
+          "p05": 14.146388397747403,
+          "p01": 14.005839227311117,
+          "min": 13.612895727833092,
+          "non_finite": 0
+        },
+        "ff_fast": {
+          "median": 14.662508146470255,
+          "p05": 14.148878857247459,
+          "p01": 14.005291469843904,
+          "min": 13.593066631088272,
+          "non_finite": 0
+        }
+      }
+    },
+    "NormRelVortEdge": {
+      "kernel": "VorticityAuxVars::computeVarsOnEdge",
+      "loc": "edge_layer_full",
+      "n": 1150409,
+      "tiers": {
+        "double": {
+          "median": 16.0,
+          "p05": 16.0,
+          "p01": 15.971854918295513,
+          "min": 15.954590029253753,
+          "non_finite": 0
+        },
+        "ff": {
+          "median": 15.17078216762222,
+          "p05": 14.395525438582446,
+          "p01": 13.745907035202567,
+          "min": 5.088206481751047,
+          "non_finite": 0
+        },
+        "ff_fast": {
+          "median": 15.17078216762222,
+          "p05": 14.395525438582446,
+          "p01": 13.745907035202567,
+          "min": 5.088206481751047,
+          "non_finite": 0
+        }
+      }
+    },
+    "NormPlanetVortEdge": {
+      "kernel": "VorticityAuxVars::computeVarsOnEdge",
+      "loc": "edge_layer_full",
+      "n": 1150409,
+      "tiers": {
+        "double": {
+          "median": 16.0,
+          "p05": 15.99327344006187,
+          "p01": 15.964219244251327,
+          "min": 15.9545899526086,
+          "non_finite": 0
+        },
+        "ff": {
+          "median": 15.217340726639039,
+          "p05": 14.525538475054459,
+          "p01": 14.345500976033897,
+          "min": 12.974576240753432,
+          "non_finite": 0
+        },
+        "ff_fast": {
+          "median": 15.217340726639039,
+          "p05": 14.525538475054459,
+          "p01": 14.345500976033897,
+          "min": 12.974576240753432,
+          "non_finite": 0
+        }
+      }
+    },
+    "Del2Edge": {
+      "kernel": "VelocityDel2AuxVars::computeVarsOnEdge",
+      "loc": "edge_layer",
+      "n": 1021331,
+      "tiers": {
+        "double": {
+          "median": 16.0,
+          "p05": 15.691023235009066,
+          "p01": 15.520886851311046,
+          "min": 11.87205036969351,
+          "non_finite": 0
+        },
+        "ff": {
+          "median": 14.6799747197155,
+          "p05": 14.040332252517262,
+          "p01": 13.458241770036157,
+          "min": 9.63084983151839,
+          "non_finite": 0
+        },
+        "ff_fast": {
+          "median": 14.689498753731376,
+          "p05": 14.03988312166326,
+          "p01": 13.461358120920785,
+          "min": 9.63275958025048,
+          "non_finite": 0
+        }
+      }
+    },
+    "Del2DivCell": {
+      "kernel": "VelocityDel2AuxVars::computeVarsOnCell",
+      "loc": "cell_layer",
+      "n": 362012,
+      "tiers": {
+        "double": {
+          "median": 16.0,
+          "p05": 15.506965909803919,
+          "p01": 14.860951995712934,
+          "min": 11.479951674692517,
+          "non_finite": 0
+        },
+        "ff": {
+          "median": 14.631332556908502,
+          "p05": 13.898389009977388,
+          "p01": 13.23347568346951,
+          "min": 9.552940741961885,
+          "non_finite": 0
+        },
+        "ff_fast": {
+          "median": 14.641737804744546,
+          "p05": 13.919995533720167,
+          "p01": 13.25666259867318,
+          "min": 9.441274595557442,
+          "non_finite": 0
+        }
+      }
+    },
+    "Del2RelVortVertex": {
+      "kernel": "VelocityDel2AuxVars::computeVarsOnVertex",
+      "loc": "vertex_layer",
+      "n": 786205,
+      "tiers": {
+        "double": {
+          "median": 14.932583606388741,
+          "p05": 13.313548748194469,
+          "p01": 12.578466028779365,
+          "min": 8.81172522659868,
+          "non_finite": 0
+        },
+        "ff": {
+          "median": 13.371276434361583,
+          "p05": 11.733639707163116,
+          "p01": 11.000237451281963,
+          "min": 7.1060065217408885,
+          "non_finite": 0
+        },
+        "ff_fast": {
+          "median": 13.39530931386198,
+          "p05": 11.754989939272676,
+          "p01": 11.022869866347861,
+          "min": 7.1060065217408885,
+          "non_finite": 0
+        }
+      }
+    },
+    "Del2Tracer_Temp": {
+      "kernel": "TracerAuxVars::computeVarsOnCells",
+      "loc": "cell_layer",
+      "n": 362012,
+      "tiers": {
+        "double": {
+          "median": 15.672700611558707,
+          "p05": 14.531338180408381,
+          "p01": 13.81835874422144,
+          "min": 10.503418776684468,
+          "non_finite": 0
+        },
+        "ff": {
+          "median": 12.862159051940317,
+          "p05": 11.563129686293738,
+          "p01": 10.854284678264428,
+          "min": 7.203110022985057,
+          "non_finite": 0
+        },
+        "ff_fast": {
+          "median": 12.862632794457642,
+          "p05": 11.564019894770922,
+          "p01": 10.854408657147971,
+          "min": 7.198262366291529,
+          "non_finite": 0
+        }
+      }
+    },
+    "Del2Tracer_Salt": {
+      "kernel": "TracerAuxVars::computeVarsOnCells",
+      "loc": "cell_layer",
+      "n": 362012,
+      "tiers": {
+        "double": {
+          "median": 15.952704763682569,
+          "p05": 15.00494481226933,
+          "p01": 14.2986257595604,
+          "min": 9.901311382197115,
+          "non_finite": 0
+        },
+        "ff": {
+          "median": 11.990993337244069,
+          "p05": 10.72199031186444,
+          "p01": 9.92926527675329,
+          "min": 5.839997764251453,
+          "non_finite": 0
+        },
+        "ff_fast": {
+          "median": 11.990977497522863,
+          "p05": 10.722036193275548,
+          "p01": 9.92954080199936,
+          "min": 5.839452312267149,
+          "non_finite": 0
+        }
+      }
+    },
+    "DenMixLayerDepth": {
+      "kernel": "MixedLayerAuxVars::computeVarsOnCell",
+      "loc": "cell",
+      "n": 7153,
+      "tiers": {
+        "double": {
+          "median": 12.43633373903058,
+          "p05": 11.704227900792045,
+          "p01": 11.366256691625633,
+          "min": 10.419941284863771,
+          "non_finite": 0
+        },
+        "ff": {
+          "median": 11.025947144316843,
+          "p05": 10.163458319202078,
+          "p01": 9.793878282467208,
+          "min": 8.66408785604865,
+          "non_finite": 0
+        },
+        "ff_fast": {
+          "median": 11.025908780647978,
+          "p05": 10.163458319202078,
+          "p01": 9.793878282467208,
+          "min": 8.664078928078503,
+          "non_finite": 0
+        }
+      }
+    }
+  }
+}

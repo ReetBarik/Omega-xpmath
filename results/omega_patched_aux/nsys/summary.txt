@@ -1,0 +1,63 @@
+Node: graceblackwell00 (NVIDIA GB300)
+Enabled xpmath families in ff / ff_fast builds: EOS + VertMix + Tendencies + AuxiliaryState (all OFF in baseline)
+Rounds per variant: {'baseline': 3, 'ff': 3, 'ff_fast': 3} (medians; [min..max] over rounds)
+Profiled steps per round: 50 (60-step QU240 run, first 9 steps skipped as warm-up)
+
+=== AuxiliaryState functions: per-step time [us/step] ===
+function                                           lnch/st |               baseline |                     ff |                ff_fast
+OMEGA::AuxiliaryState::computeMomVertAux               4.0 |   222.4 [222.2..222.4] |   111.5 [111.5..111.5] |   109.3 [109.3..109.5]
+OMEGA::AuxiliaryState::computeMomAux                   6.0 |   220.5 [220.5..220.6] |   193.3 [193.2..193.3] |   181.9 [181.7..182.1]
+OMEGA::AuxiliaryState::computeTracerAux                3.0 |   179.6 [179.5..179.9] |   150.9 [150.7..150.9] |   145.4 [145.4..145.6]
+OMEGA::AuxiliaryState::computeAll                      2.0 |   164.7 [164.6..165.0] |   124.4 [124.1..124.5] |   118.8 [118.7..118.9]
+OMEGA::AuxiliaryState::computeTransportVelocity        3.0 |      40.3 [40.3..40.3] |      39.0 [38.9..39.0] |      39.0 [39.0..39.0]
+OMEGA::AuxiliaryState::computePseudoThicknessAux       1.0 |      14.2 [14.2..14.2] |      26.5 [26.5..26.6] |      26.5 [26.5..26.6]
+
+=== AuxiliaryState functions: speedup vs baseline FP64 ===
+  OMEGA::AuxiliaryState::computeMomVertAux            ff  1.99x [1.99..1.99x]   ff_fast  2.03x [2.03..2.03x]
+  OMEGA::AuxiliaryState::computeMomAux                ff  1.14x [1.14..1.14x]   ff_fast  1.21x [1.21..1.21x]
+  OMEGA::AuxiliaryState::computeTracerAux             ff  1.19x [1.19..1.19x]   ff_fast  1.24x [1.23..1.24x]
+  OMEGA::AuxiliaryState::computeAll                   ff  1.32x [1.32..1.33x]   ff_fast  1.39x [1.39..1.39x]
+  OMEGA::AuxiliaryState::computeTransportVelocity     ff  1.03x [1.03..1.04x]   ff_fast  1.03x [1.03..1.03x]
+  OMEGA::AuxiliaryState::computePseudoThicknessAux    ff  0.54x [0.53..0.54x]   ff_fast  0.54x [0.53..0.54x]
+
+=== Per-kernel breakdown inside AuxiliaryState (all 19 launches/step) [us/step] ===
+kernel                             |           baseline |                 ff |            ff_fast |   ff spd |  fff spd
+MomVertAux:MixedLayer#0            | 55.48 [55.47..55.51] | 27.92 [27.90..27.93] | 27.35 [27.34..27.40] |    1.99x |    2.03x
+MomVertAux:MixedLayer#1            | 55.63 [55.59..55.67] | 27.87 [27.85..27.87] | 27.35 [27.31..27.37] |    2.00x |    2.03x
+MomVertAux:MixedLayer#2            | 55.63 [55.59..55.63] | 27.93 [27.93..27.96] | 27.36 [27.36..27.42] |    1.99x |    2.03x
+MomVertAux:MixedLayer#3            | 55.61 [55.56..55.63] | 27.81 [27.79..27.83] | 27.27 [27.27..27.35] |    2.00x |    2.04x
+MomAux:VorticityOnVertex           | 49.40 [49.28..49.42] | 50.27 [50.27..50.33] | 46.47 [46.39..46.53] |    0.98x |    1.06x  <-- SLOWER
+MomAux:KineticOnCell               | 53.12 [53.03..53.12] | 35.54 [35.51..35.56] | 31.89 [31.84..31.95] |    1.49x |    1.67x
+MomAux:Thick+VelDel2OnEdge         | 53.01 [53.01..53.06] | 35.25 [35.22..35.33] | 34.16 [34.15..34.18] |    1.50x |    1.55x
+MomAux:VorticityOnEdge             | 15.02 [14.99..15.03] | 19.40 [19.40..19.42] | 19.41 [19.39..19.44] |    0.77x |    0.77x  <-- SLOWER
+MomAux:VelDel2OnVertex             | 27.44 [27.43..27.46] | 27.73 [27.72..27.75] | 26.14 [26.12..26.15] |    0.99x |    1.05x  <-- SLOWER
+MomAux:VelDel2OnCell               | 22.56 [22.55..22.67] | 25.04 [25.01..25.05] | 23.84 [23.79..23.92] |    0.90x |    0.95x  <-- SLOWER
+TracerAux:PseudoThickOnEdge        | 14.22 [14.21..14.23] | 26.49 [26.45..26.49] | 26.48 [26.44..26.49] |    0.54x |    0.54x  <-- SLOWER
+TracerAux:Del2TracersOnCells       | 133.25 [133.20..133.54] | 90.02 [89.98..90.07] | 85.54 [85.54..85.66] |    1.48x |    1.56x
+TracerAux:ProvThickOnCells         | 32.14 [32.04..32.16] | 34.37 [34.28..34.41] | 33.46 [33.40..33.46] |    0.94x |    0.96x  <-- SLOWER
+All:Del2TracersOnCells             | 133.16 [133.07..133.31] | 90.20 [89.99..90.33] | 85.65 [85.57..85.75] |    1.48x |    1.55x
+All:ProvThickOnCells               | 31.59 [31.57..31.64] | 34.14 [34.09..34.20] | 33.15 [33.14..33.16] |    0.93x |    0.95x  <-- SLOWER
+TransportVel#0                     | 13.26 [13.26..13.27] | 12.99 [12.98..13.00] | 13.00 [12.97..13.01] |    1.02x |    1.02x
+TransportVel#1                     | 13.46 [13.45..13.46] | 13.06 [13.06..13.07] | 13.06 [13.06..13.08] |    1.03x |    1.03x
+TransportVel#2                     | 13.56 [13.56..13.57] | 12.93 [12.91..12.94] | 12.94 [12.92..12.95] |    1.05x |    1.05x
+PseudoThickAux:OnEdge              | 14.22 [14.22..14.23] | 26.54 [26.54..26.60] | 26.52 [26.49..26.55] |    0.54x |    0.54x  <-- SLOWER
+
+=== Family & whole-step summary (EOS + VertMix + Tendencies + AuxiliaryState cumulative) ===
+  Step wall (total)                      [us/step]: base 9094.3 [9077.9..9096.8] | ff 6666.8 [6662.0..6689.7] | ff_fast 6228.7 [6216.2..6229.7]
+                                         speedup : ff 1.364x [1.357..1.365x] | ff_fast 1.460x [1.457..1.463x]
+  GPU busy (all kernels)                 [us/step]: base 7998.9 [7995.5..7999.9] | ff 5589.4 [5587.5..5589.5] | ff_fast 5168.1 [5164.3..5170.7]
+                                         speedup : ff 1.431x [1.431..1.431x] | ff_fast 1.548x [1.547..1.549x]
+  EOS family (18 launches/step)          [us/step]: base 2330.4 [2329.5..2330.5] | ff 1122.1 [1122.0..1122.4] | ff_fast   789.2 [788.8..790.4]
+                                         speedup : ff 2.077x [2.075..2.077x] | ff_fast 2.953x [2.949..2.954x]
+  VertMix family (11 launches/step)      [us/step]: base 1670.3 [1669.8..1670.9] | ff   584.1 [584.0..584.3] | ff_fast   546.7 [546.3..546.9]
+                                         speedup : ff 2.860x [2.858..2.861x] | ff_fast 3.055x [3.054..3.057x]
+  Tendencies family (23 launches/step)   [us/step]: base 1349.8 [1349.7..1350.4] | ff 1431.4 [1431.3..1432.2] | ff_fast 1405.2 [1405.1..1406.2]
+                                         speedup : ff 0.943x [0.943..0.943x] | ff_fast 0.961x [0.960..0.961x]
+  AuxiliaryState family (19 lnch/st)     [us/step]: base   842.0 [841.3..842.2] | ff   645.7 [645.1..645.7] | ff_fast   620.9 [620.7..621.7]
+                                         speedup : ff 1.304x [1.304..1.304x] | ff_fast 1.356x [1.355..1.357x]
+  EOS+VertMix+Tend+Aux (71 lnch/st)      [us/step]: base 6193.1 [6190.3..6193.4] | ff 3783.2 [3783.0..3784.1] | ff_fast 3362.0 [3360.9..3365.2]
+                                         speedup : ff 1.637x [1.636..1.637x] | ff_fast 1.842x [1.840..1.843x]
+  Other GPU kernels                      [us/step]: base 1805.5 [1805.2..1806.8] | ff 1805.3 [1804.3..1806.5] | ff_fast 1805.5 [1803.4..1806.1]
+  Host/launch idle gap                   [us/step]: base 1094.4 [1079.0..1101.3] | ff 1079.3 [1072.6..1100.2] | ff_fast 1059.0 [1051.9..1060.6]
+
+Converted share of baseline FP64: 77.4% of GPU busy, 68.1% of step wall
