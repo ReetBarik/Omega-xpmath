@@ -31,8 +31,11 @@ using Scratch1DD = Kokkos::View<double *, Kokkos::LayoutRight,
                                 Kokkos::DefaultExecutionSpace::scratch_memory_space,
                                 Kokkos::MemoryUnmanaged>;
 
-static constexpr int NVERT          = 60;
-static constexpr int OMEGA_TEAMSIZE = 64; // OmegaKokkosHiPar.h GPU default
+static constexpr int NVERT                 = 60;
+static constexpr int OMEGA_TEAMSIZE        = 64; // OmegaKokkosHiPar.h GPU default
+static constexpr int REG_NEOC              = 6;  // hexagonal mesh: 6 edges per cell
+static constexpr int REG_NEOE              = 10; // hexagonal mesh: 2 cells x 5 other edges
+static constexpr double QU240_EDGE_RATIO   = 22403.0 / 7153.0; // real QU240 NEdges/NCells (~3.132)
 
 struct BaseMesh {
     int nCells, nEdges, maxEdges, maxEdges2;
@@ -221,6 +224,92 @@ static MeshState build_state(const BaseMesh &bm, int nCells) {
                     cellsOnEdge(e, j) = -1;
                 }
             }
+            for (int k = 0; k < NVERT; ++k) {
+                const double z = static_cast<double>(k) / static_cast<double>(NVERT - 1);
+                normalVel(e, k) =
+                    0.85 * ::sin(phi + 0.17 * k) * (1.0 - 0.5 * z) +
+                    0.30 * ::cos(0.007 * e - 0.09 * k + 0.54321);
+            }
+        });
+    Kokkos::fence();
+    return s;
+}
+
+// Build regular-stencil connectivity with configurable NEdges/NCells ratio
+// (Arm C ablation: same regular stencil structure as Arm A, default ratio
+// 22403/7153 ~= 3.132 matching QU240).
+static MeshState build_state_regular(int nCells, double edgeRatio) {
+    MeshState s;
+    s.nCells    = nCells;
+    s.nEdges    = static_cast<int>(
+        std::llround(static_cast<double>(nCells) * edgeRatio));
+    s.maxEdges  = REG_NEOC;
+    s.maxEdges2 = REG_NEOE;
+
+    s.nEdgesOnCell   = View1DI("nEdgesOnCell", s.nCells);
+    s.edgesOnCell    = View2DI("edgesOnCell", s.nCells, s.maxEdges);
+    s.nEdgesOnEdge   = View1DI("nEdgesOnEdge", s.nEdges);
+    s.edgesOnEdge    = View2DI("edgesOnEdge", s.nEdges, s.maxEdges2);
+    s.cellsOnEdge    = View2DI("cellsOnEdge", s.nEdges, 2);
+    s.weightsOnEdge  = View2DD("weightsOnEdge", s.nEdges, s.maxEdges2);
+    s.edgeSignOnCell = View2DD("edgeSignOnCell", s.nCells, s.maxEdges);
+    s.areaCell       = View1DD("areaCell", s.nCells);
+    s.dcEdge         = View1DD("dcEdge", s.nEdges);
+    s.dvEdge         = View1DD("dvEdge", s.nEdges);
+    s.normalVel      = View2DD("normalVel", s.nEdges, NVERT);
+    s.tanVel         = View2DD("tanVel", s.nEdges, NVERT);
+    s.keCell         = View2DD("keCell", s.nCells, NVERT);
+    s.velDivCell     = View2DD("velDivCell", s.nCells, NVERT);
+
+    const int nC = s.nCells;
+    const int nE = s.nEdges;
+
+    auto nEdgesOnCell   = s.nEdgesOnCell;
+    auto edgesOnCell    = s.edgesOnCell;
+    auto nEdgesOnEdge   = s.nEdgesOnEdge;
+    auto edgesOnEdge    = s.edgesOnEdge;
+    auto cellsOnEdge    = s.cellsOnEdge;
+    auto weightsOnEdge  = s.weightsOnEdge;
+    auto edgeSignOnCell = s.edgeSignOnCell;
+    auto areaCell       = s.areaCell;
+    auto dcEdge         = s.dcEdge;
+    auto dvEdge         = s.dvEdge;
+    auto normalVel      = s.normalVel;
+
+    Kokkos::parallel_for(
+        "init_cells_regular", Kokkos::RangePolicy<>(0, nC), KOKKOS_LAMBDA(const int c) {
+            nEdgesOnCell(c)  = REG_NEOC;
+            const int base_e = static_cast<int>((static_cast<long>(c) * nE) / nC);
+            const int off6[REG_NEOC] = {-3, -2, -1, 0, 1, 2};
+            for (int j = 0; j < REG_NEOC; ++j) {
+                int je = (base_e + off6[j]) % nE;
+                if (je < 0) je += nE;
+                edgesOnCell(c, j)    = je;
+                edgeSignOnCell(c, j) = (j < REG_NEOC / 2) ? 1.0 : -1.0;
+            }
+            const double phi = 0.013 * static_cast<double>(c) + 0.12345;
+            areaCell(c)      = 4.9883e10 * (1.0 + 0.06 * ::sin(phi * 0.77));
+        });
+
+    Kokkos::parallel_for(
+        "init_edges_regular", Kokkos::RangePolicy<>(0, nE), KOKKOS_LAMBDA(const int e) {
+            nEdgesOnEdge(e)  = REG_NEOE;
+            const double phi = 0.013 * static_cast<double>(e) + 0.12345;
+            dcEdge(e)        = 2.4e5 * (1.0 + 0.08 * ::sin(phi));
+            dvEdge(e)        = 1.38564e5 * (1.0 + 0.08 * ::cos(phi * 1.13));
+
+            const int off10[REG_NEOE] = {-5, -4, -3, -2, -1, 1, 2, 3, 4, 5};
+            for (int j = 0; j < REG_NEOE; ++j) {
+                int je = (e + off10[j]) % nE;
+                if (je < 0) je += nE;
+                edgesOnEdge(e, j)   = je;
+                const double sgn    = (j % 2 == 0) ? 1.0 : -1.0;
+                weightsOnEdge(e, j) = sgn * (0.12 + 0.05 * ::sin(phi + 0.41 * j));
+            }
+            const int c0      = static_cast<int>((static_cast<long>(e) * nC) / nE);
+            cellsOnEdge(e, 0) = c0;
+            cellsOnEdge(e, 1) = (c0 + 1) % nC;
+
             for (int k = 0; k < NVERT; ++k) {
                 const double z = static_cast<double>(k) / static_cast<double>(NVERT - 1);
                 normalVel(e, k) =
@@ -467,23 +556,50 @@ static void run_variant(const char *name, const MeshState &s, int reps,
 int main(int argc, char **argv) {
     Kokkos::initialize(argc, argv);
     {
-        const long targetN   = argc > 1 ? std::atol(argv[1]) : 1000000L;
-        const int reps       = argc > 2 ? std::atoi(argv[2]) : 20;
-        const int do_acc     = argc > 3 ? std::atoi(argv[3]) : 1;
-        const char *meshPath = argc > 4
-            ? argv[4]
-            : "/vast/projects/pepper_hep/rbarik_omega_run/vertmix_micro_mesh.bin";
+        bool useRegular      = false;
+        double edgeRatio     = QU240_EDGE_RATIO;
+        const char *meshPath = "/vast/projects/pepper_hep/rbarik_omega_run/vertmix_micro_mesh.bin";
+        std::vector<const char *> pos;
+        for (int i = 1; i < argc; ++i) {
+            if (std::strcmp(argv[i], "--regular") == 0) {
+                useRegular = true;
+            } else if (std::strcmp(argv[i], "--edge-ratio") == 0 && i + 1 < argc) {
+                useRegular = true;
+                edgeRatio  = std::atof(argv[++i]);
+            } else {
+                pos.push_back(argv[i]);
+            }
+        }
+
+        const long targetN = pos.size() > 0 ? std::atol(pos[0]) : 1000000L;
+        const int reps     = pos.size() > 1 ? std::atoi(pos[1]) : 20;
+        const int do_acc   = pos.size() > 2 ? std::atoi(pos[2]) : 1;
+        if (pos.size() > 3) {
+            if (useRegular) {
+                edgeRatio = std::atof(pos[3]);
+            } else if (std::strcmp(pos[3], "regular") == 0) {
+                useRegular = true;
+            } else {
+                meshPath = pos[3];
+            }
+        }
 
         const int nCells =
             static_cast<int>(std::llround(static_cast<double>(targetN) / NVERT));
         const long N = static_cast<long>(nCells) * NVERT;
 
-        BaseMesh bm = load_base_mesh(meshPath);
-        MeshState s = build_state(bm, nCells);
+        MeshState s;
+        if (useRegular) {
+            s = build_state_regular(nCells, edgeRatio);
+        } else {
+            BaseMesh bm = load_base_mesh(meshPath);
+            s           = build_state(bm, nCells);
+        }
 
-        printf("execution space: %s  device: %s  nCells=%d  nEdges=%d  layers=%d  N=%ld\n",
+        printf("execution space: %s  device: %s  mode=%s  nCells=%d  nEdges=%d  layers=%d  N=%ld\n",
                Kokkos::DefaultExecutionSpace::name(),
                Kokkos::DefaultExecutionSpace().cuda_device_prop().name,
+               useRegular ? "regular" : "qu240",
                s.nCells, s.nEdges, NVERT, N);
 
         View2DD refTan, refKE, refDiv;
