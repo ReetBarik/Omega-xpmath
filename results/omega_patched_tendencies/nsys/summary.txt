@@ -1,0 +1,59 @@
+Node: graceblackwell00 (NVIDIA GB300)
+Enabled xpmath families in ff / ff_fast builds: EOS + VertMix + Tendencies (all OFF in baseline)
+Rounds per variant: {'baseline': 3, 'ff': 3, 'ff_fast': 3} (medians; [min..max] over rounds)
+Profiled steps per round: 50 (60-step QU240 run, first 9 steps skipped as warm-up)
+
+=== Tendencies functions: per-step time [us/step] ===
+function                                           lnch/st |               baseline |                     ff |                ff_fast
+OMEGA::Tendencies::computePseudoThicknessTendenc       2.0 |      33.5 [33.4..33.5] |      34.9 [34.8..34.9] |      33.4 [33.4..33.5]
+OMEGA::Tendencies::computeVelocityTendenciesOnly       4.0 |   285.6 [285.6..285.9] |   288.8 [288.8..288.9] |   286.8 [286.8..286.8]
+OMEGA::Tendencies::computeTracerTendenciesOnly        17.0 | 1030.7 [1030.3..1030.7] | 1107.4 [1106.7..1107.8] | 1084.4 [1084.4..1084.5]
+
+=== Tendencies functions: speedup vs baseline FP64 ===
+  OMEGA::Tendencies::computePseudoThicknessTendenc    ff  0.96x [0.96..0.96x]   ff_fast  1.00x [1.00..1.00x]
+  OMEGA::Tendencies::computeVelocityTendenciesOnly    ff  0.99x [0.99..0.99x]   ff_fast  1.00x [1.00..1.00x]
+  OMEGA::Tendencies::computeTracerTendenciesOnly      ff  0.93x [0.93..0.93x]   ff_fast  0.95x [0.95..0.95x]
+
+=== Per-kernel breakdown inside Tendencies (all 23 launches/step) [us/step] ===
+kernel                             |           baseline |                 ff |            ff_fast |   ff spd |  fff spd
+PseudoThick:zeroInit               |  5.06 [5.05..5.08] |  5.04 [5.03..5.05] |  5.02 [5.02..5.03] |    1.00x |    1.01x
+PseudoThick:FluxDivOnCell          | 28.42 [28.40..28.45] | 29.84 [29.78..29.86] | 28.42 [28.38..28.42] |    0.95x |    1.00x  <-- SLOWER
+Vel:PotentialVortHAdvOnEdge        | 178.70 [178.70..179.00] | 182.37 [182.30..182.44] | 180.94 [180.89..181.06] |    0.98x |    0.99x  <-- SLOWER
+Vel:KEGradOnEdge                   | 20.67 [20.66..20.68] | 19.25 [19.22..19.28] | 18.68 [18.66..18.72] |    1.07x |    1.11x
+Vel:VelocityDiffusionOnEdge        | 41.85 [41.82..41.87] | 37.76 [37.69..37.77] | 37.71 [37.62..37.72] |    1.11x |    1.11x
+Vel:VelocityHyperDiffOnEdge        | 44.38 [44.36..44.40] | 49.44 [49.38..49.55] | 49.43 [49.42..49.49] |    0.90x |    0.90x  <-- SLOWER
+Tracer:zeroInit                    |  8.94 [8.93..8.95] |  8.83 [8.82..8.84] |  8.91 [8.90..8.92] |    1.01x |    1.00x
+Tracer:FCTProvLayerThick           | 39.84 [39.80..39.90] | 37.58 [37.54..37.58] | 36.18 [36.18..36.21] |    1.06x |    1.10x
+Tracer:FCTTracerCurFill[T]         |  5.52 [5.51..5.52] |  5.44 [5.44..5.45] |  5.52 [5.52..5.55] |    1.01x |    1.00x  <-- SLOWER
+Tracer:FCTTracerMinMax[T]          | 14.98 [14.97..15.03] | 14.88 [14.86..14.92] | 14.88 [14.87..14.96] |    1.01x |    1.01x
+Tracer:FCTHighLowOrderFlux[T]      | 204.82 [204.82..205.02] | 269.64 [269.54..270.17] | 267.46 [267.18..267.60] |    0.76x |    0.77x  <-- SLOWER
+Tracer:FCTFluxInOut[T]             | 77.39 [77.37..77.49] | 77.45 [77.45..77.49] | 74.08 [73.98..74.26] |    1.00x |    1.04x  <-- SLOWER
+Tracer:FCTRescaleHighOrderFlux[T]  | 17.22 [17.21..17.22] | 18.06 [18.04..18.07] | 17.62 [17.60..17.62] |    0.95x |    0.98x  <-- SLOWER
+Tracer:FCTAccumHighOrderFlux[T]    | 22.33 [22.24..22.36] | 36.42 [36.40..36.45] | 34.67 [34.63..34.72] |    0.61x |    0.64x  <-- SLOWER
+Tracer:FCTTracerCurFill[S]         |  5.50 [5.49..5.50] |  5.57 [5.57..5.58] |  5.56 [5.56..5.57] |    0.99x |    0.99x  <-- SLOWER
+Tracer:FCTTracerMinMax[S]          | 14.48 [14.48..14.54] | 14.55 [14.53..14.56] | 14.48 [14.47..14.56] |    1.00x |    1.00x  <-- SLOWER
+Tracer:FCTHighLowOrderFlux[S]      | 204.41 [204.37..204.62] | 269.18 [269.14..269.44] | 267.04 [267.00..267.22] |    0.76x |    0.77x  <-- SLOWER
+Tracer:FCTFluxInOut[S]             | 77.83 [77.79..77.88] | 78.08 [77.97..78.09] | 74.40 [74.39..74.47] |    1.00x |    1.05x  <-- SLOWER
+Tracer:FCTRescaleHighOrderFlux[S]  | 17.03 [17.02..17.06] | 18.15 [18.13..18.15] | 17.65 [17.64..17.70] |    0.94x |    0.97x  <-- SLOWER
+Tracer:FCTAccumHighOrderFlux[S]    | 22.07 [22.06..22.12] | 36.44 [36.36..36.45] | 34.65 [34.62..34.71] |    0.61x |    0.64x  <-- SLOWER
+Tracer:ProvTracers                 | 18.24 [18.21..18.25] | 18.20 [18.18..18.20] | 18.11 [18.06..18.13] |    1.00x |    1.01x
+Tracer:TracerDiffOnCell            | 145.05 [144.76..145.09] | 105.72 [105.69..105.77] | 102.32 [102.31..102.42] |    1.37x |    1.42x
+Tracer:TracerHyperDiffOnCell       | 134.78 [134.74..134.92] | 92.93 [92.92..92.95] | 90.76 [90.72..90.78] |    1.45x |    1.49x
+
+=== Family & whole-step summary (EOS + VertMix + Tendencies cumulative) ===
+  Step wall (total)                      [us/step]: base 9073.5 [9062.7..9088.1] | ff 6838.9 [6820.8..6871.9] | ff_fast 6460.5 [6453.0..6473.8]
+                                         speedup : ff 1.327x [1.320..1.332x] | ff_fast 1.404x [1.400..1.407x]
+  GPU busy (all kernels)                 [us/step]: base 7995.4 [7995.2..8000.1] | ff 5782.1 [5781.4..5784.4] | ff_fast 5385.8 [5385.0..5386.1]
+                                         speedup : ff 1.383x [1.382..1.384x] | ff_fast 1.485x [1.484..1.486x]
+  EOS family (18 launches/step)          [us/step]: base 2329.5 [2329.0..2329.6] | ff 1122.2 [1121.9..1122.4] | ff_fast   789.0 [788.8..789.2]
+                                         speedup : ff 2.076x [2.075..2.076x] | ff_fast 2.952x [2.951..2.953x]
+  VertMix family (11 launches/step)      [us/step]: base 1669.7 [1669.5..1670.8] | ff   583.8 [583.8..584.3] | ff_fast   546.7 [546.5..546.8]
+                                         speedup : ff 2.860x [2.857..2.862x] | ff_fast 3.054x [3.053..3.056x]
+  Tendencies family (23 launches/step)   [us/step]: base 1349.8 [1349.3..1350.1] | ff 1431.1 [1430.6..1431.3] | ff_fast 1404.6 [1404.6..1404.7]
+                                         speedup : ff 0.943x [0.943..0.944x] | ff_fast 0.961x [0.961..0.961x]
+  EOS+VertMix+Tendencies (52 lnch/st)    [us/step]: base 5348.9 [5348.0..5350.4] | ff 3137.0 [3136.8..3137.6] | ff_fast 2740.3 [2740.1..2740.5]
+                                         speedup : ff 1.705x [1.705..1.706x] | ff_fast 1.952x [1.952..1.953x]
+  Other GPU kernels                      [us/step]: base 2647.2 [2646.5..2649.7] | ff 2645.1 [2644.6..2646.8] | ff_fast 2645.5 [2644.9..2645.6]
+  Host/launch idle gap                   [us/step]: base 1078.3 [1067.3..1088.0] | ff 1054.5 [1039.4..1089.8] | ff_fast 1075.5 [1067.2..1087.7]
+
+Converted share of baseline FP64: 66.9% of GPU busy, 59.0% of step wall
