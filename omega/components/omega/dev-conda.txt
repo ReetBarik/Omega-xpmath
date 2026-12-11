@@ -1,0 +1,43 @@
+# This file may be used to create an environment for linting Omega with
+# pre-commit using:
+# $ conda create -n omega_dev --file <this file>
+# $ conda activate omega_dev
+# $ pre-commit install
+#
+# The preferred development environment is the pixi environment defined in
+# pixi.toml, which CI also uses. This file is a fallback for developers who
+# use conda. Keep the two in sync: CI runs ci/check_dev_envs.py to make sure
+# they list the same packages and version constraints.
+
+# linting
+pre-commit
+
+# c++ linting (keep clang-format in sync with .pre-commit-config.yaml)
+clang-format >=23.1.5,<23.2.0
+clang-tools >=23.1.5,<23.2.0
+# clang provides the builtin headers that clang-tidy needs
+clang >=23.1.5,<23.2.0
+cppcheck >=2.22.0,<2.23.0
+
+# fortran linting
+fprettify
+
+# python linting
+ruff
+flynt
+mypy
+
+# omega_buildnml testing
+pytest
+pyyaml
+
+# documentation
+sphinx
+sphinx_rtd_theme
+myst-parser
+rst-to-myst
+sphinxcontrib-bibtex
+
+# CF-compliance
+cfchecker
+udunits2

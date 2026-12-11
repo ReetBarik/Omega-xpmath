@@ -1,0 +1,21 @@
+[submodule "omega/cime"]
+	path = omega/cime
+	url = https://github.com/ESMCI/cime.git
+[submodule "omega/externals/ekat"]
+	path = omega/externals/ekat
+	url = https://github.com/E3SM-Project/EKAT.git
+[submodule "omega/externals/scorpio"]
+	path = omega/externals/scorpio
+	url = https://github.com/E3SM-Project/scorpio.git
+[submodule "omega/components/omega/external/yaml-cpp"]
+	path = omega/components/omega/external/yaml-cpp
+	url = https://github.com/jbeder/yaml-cpp.git
+[submodule "omega/components/omega/external/GSW-C"]
+	path = omega/components/omega/external/GSW-C
+	url = https://github.com/E3SM-Project/GSW-C.git
+[submodule "omega/components/omega/external/cpptrace"]
+	path = omega/components/omega/external/cpptrace
+	url = https://github.com/jeremy-rifkin/cpptrace.git
+[submodule "omega/components/omega/external/spdlog"]
+	path = omega/components/omega/external/spdlog
+	url = https://github.com/gabime/spdlog.git
