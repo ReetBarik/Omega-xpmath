@@ -2,19 +2,21 @@
 # -*- coding: utf-8 -*-
 """Box plots of precise decimal digits for ALL quantities written by the converted Omega kernels.
 
-43 quantities = 6 from the three TEOS-10 EOS kernels (studies/eos_digits) + 10 from the four VertMix
+53 quantities = 6 from the three TEOS-10 EOS kernels (studies/eos_digits) + 10 from the four VertMix
 kernels (studies/vertmix_digits) + 12 from the three Tendencies kernels (studies/tendencies_digits)
-+ 15 from the AuxiliaryState functions (studies/aux_digits).
++ 15 from the AuxiliaryState functions (studies/aux_digits) + 10 from the five VertAdv functions
+(studies/vertadv_digits).
 One figure, three panels (FP64 baseline, xp::ff, xp::ff_fast), x = output quantity, y = precise
 decimal digits (shared, 0 to 17). Uniform digit cap 16.0.
 
 Digits are recomputed from the stored binary128-reference errors with the same digits_vec() rule as
-each study (see the docstrings there). Reads only the four npz files written by the studies.
+each study (see the docstrings there). Reads only the five npz files written by the studies.
 
     python3 analysis/plot_digits_boxplot.py \
         --eos-npz $WORK/eos_digits/eos_digits.npz --vertmix-npz $WORK/vertmix_digits/vertmix_digits.npz \
         --tendencies-npz $WORK/tendencies_digits/tendencies_digits.npz \
         --aux-npz $WORK/aux_digits/aux_digits.npz \
+        --vertadv-npz $WORK/vertadv_digits/vertadv_digits.npz \
         --out figures/digits_boxplot
 """
 import argparse
@@ -32,10 +34,12 @@ sys.path.insert(0, os.path.join(ROOT, 'studies', 'eos_digits'))
 sys.path.insert(0, os.path.join(ROOT, 'studies', 'vertmix_digits'))
 sys.path.insert(0, os.path.join(ROOT, 'studies', 'tendencies_digits'))
 sys.path.insert(0, os.path.join(ROOT, 'studies', 'aux_digits'))
+sys.path.insert(0, os.path.join(ROOT, 'studies', 'vertadv_digits'))
 import eos_digits_common as E  # noqa: E402
 import vertmix_digits_common as V  # noqa: E402
 import tendencies_digits_common as T  # noqa: E402
 import aux_digits_common as A  # noqa: E402
+import vertadv_digits_common as D  # noqa: E402
 
 UNIFORM_CAP = 16.0
 Y_MAX = 17.0
@@ -46,6 +50,23 @@ EOS_Q = [(q, q) for q in E.QUANTITIES]
 VM_Q = [(q, q) for q in V.QUANTITIES]
 TEND_Q = [(q, q) for q in T.QUANTITIES]
 AUX_Q = [(q, q) for q in A.QUANTITIES]
+VA_Q = [(q, q) for q in D.QUANTITIES]
+
+
+def load_series_precomputed(npz_path, meta_path, quantities, cap):
+    """VertAdv npz stores finished digit arrays under '<Quantity>_<tier>_digits'."""
+    z = np.load(npz_path)
+    meta = json.load(open(meta_path))
+    series = {t: [] for t in TYPES}
+    npts = {}
+    nonfin = 0
+    for t in TYPES:
+        for q, _ in quantities:
+            d = np.minimum(z['%s_%s_digits' % (q, t)], cap)
+            series[t].append(d)
+            npts[(t, q)] = int(d.size)
+            nonfin += int(meta['quantities'][q]['types'][t]['nonfinite'])
+    return series, npts, nonfin
 
 
 def load_series(npz_path, quantities, digits_fn, extra_kw):
@@ -81,6 +102,7 @@ def main():
     ap.add_argument('--vertmix-npz', required=True)
     ap.add_argument('--tendencies-npz', required=True)
     ap.add_argument('--aux-npz', required=True)
+    ap.add_argument('--vertadv-npz', required=True)
     ap.add_argument('--out', required=True,
                     help='output path without extension; .png (300 dpi), .pdf and .txt are written')
     ap.add_argument('--cap', type=float, default=UNIFORM_CAP)
@@ -91,10 +113,13 @@ def main():
     s_vm, n_vm, nf_vm = load_series(a.vertmix_npz, VM_Q, V.digits_vec, {'cap': cap})
     s_tend, n_tend, nf_tend = load_series(a.tendencies_npz, TEND_Q, T.digits_vec, {'cap': cap})
     s_aux, n_aux, nf_aux = load_series(a.aux_npz, AUX_Q, A.digits_vec, {'cap': cap})
+    s_va, n_va, nf_va = load_series_precomputed(
+        a.vertadv_npz, os.path.join(ROOT, 'results', 'vertadv_digits', 'vertadv_digits_meta.json'),
+        VA_Q, cap)
     quantities = ([q for q, _ in EOS_Q] + [q for q, _ in VM_Q] + [q for q, _ in TEND_Q]
-                  + [q for q, _ in AUX_Q])
-    labels = quantities  # names are unique across the four families
-    series = {t: s_eos[t] + s_vm[t] + s_tend[t] + s_aux[t] for t in TYPES}
+                  + [q for q, _ in AUX_Q] + [q for q, _ in VA_Q])
+    labels = quantities  # names are unique across the five families
+    series = {t: s_eos[t] + s_vm[t] + s_tend[t] + s_aux[t] + s_va[t] for t in TYPES}
     nq = len(quantities)
     n_eos_q = len(EOS_Q)
     n_vm_q = len(VM_Q)
@@ -109,9 +134,10 @@ def main():
         ('VertMix (4 kernels)', [q for q, _ in VM_Q], s_vm),
         ('Tendencies (3 kernels)', [q for q, _ in TEND_Q], s_tend),
         ('AuxiliaryState (6 functions)', [q for q, _ in AUX_Q], s_aux),
+        ('VertAdv (5 functions)', [q for q, _ in VA_Q], s_va),
     ]
 
-    fig, axes = plt.subplots(len(fam_rows), 3, figsize=(20, 15.5), sharey=True)
+    fig, axes = plt.subplots(len(fam_rows), 3, figsize=(20, 19.0), sharey=True)
     for row_idx, (fam_title, row_labels, row_series) in enumerate(fam_rows):
         nr = len(row_labels)
         for col_idx, t in enumerate(TYPES):
@@ -168,14 +194,17 @@ def main():
     n_aux_cell = n_aux[('double', 'KineticEnergyCell')]
     n_aux_edge = n_aux[('double', 'MeanPseudoThickEdge')]
     n_aux_vert = n_aux[('double', 'RelVortVertex')]
+    n_va_iface = n_va[('double', 'VerticalPseudoVelocity')]
+    n_va_edge = n_va[('double', 'VelocityVAdvTend')]
     caption = (
-        'Precise decimal digits of all %d quantities written by the sixteen converted Omega '
+        'Precise decimal digits of all %d quantities written by the 21 converted Omega '
         'functions. TEOS-10 EOS (%d quantities on the EOS QU240 state: %d active cell-layer points '
         'each, %d interior interfaces for BruntVaisalaFreqSq); VertMix (%d quantities on the 5-step '
         'QU240 state: %d cell-layer, %d edge-layer and %d interface points, by quantity); '
         'Tendencies (%d quantities on the 5-step QU240 state: %d cell-layer and %d edge-layer points, '
         'by quantity); AuxiliaryState (%d quantities on the 5-step QU240 state: %d edge-layer, %d '
-        'cell-layer and %d vertex-layer points, by quantity). '
+        'cell-layer and %d vertex-layer points, by quantity); VertAdv (%d quantities on the 5-step '
+        'QU240 state: %d interface and %d edge-layer points, by quantity). '
         'The FP64 baseline, xp::ff, and xp::ff_fast values are compared with a binary128 evaluation '
         'of the same algorithm on the same stored double inputs (arithmetic error, not model error). '
         'Digits are defined as -log10(|x - ref| / |ref|), uniformly capped at %g in all panels; '
@@ -183,7 +212,8 @@ def main():
         'non-finite outputs in total.'
         % (nq, n_eos_q, n_points_eos, n_bvf, len(VM_Q), n_vm_cell, n_vm_edge, n_vm_iface,
            len(TEND_Q), n_tend_cell, n_tend_edge, n_aux_q, n_aux_edge, n_aux_cell, n_aux_vert,
-           cap, nf_eos + nf_vm + nf_tend + nf_aux)
+           len(VA_Q), n_va_iface, n_va_edge,
+           cap, nf_eos + nf_vm + nf_tend + nf_aux + nf_va)
     )
     with open(a.out + '.txt', 'w') as f:
         f.write(caption + '\n')
