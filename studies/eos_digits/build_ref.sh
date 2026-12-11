@@ -9,7 +9,7 @@ set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 root=$(cd "$here/../.." && pwd)
 source "$root/env/common.sh"
-wt=${1:-/vast/projects/pepper_hep/Omega-wt-xpmath}
+wt=${1:-$OMEGA_SRC}
 arch=$(uname -m)
 out=${2:-$WORK/eos_digits/$arch}
 mkdir -p "$out"

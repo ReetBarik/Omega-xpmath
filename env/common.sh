@@ -17,7 +17,7 @@ else
   return 1 2>/dev/null || exit 1
 fi
 
-[ -z "$_omega_src_env" ] || export OMEGA_SRC=$_omega_src_env
+export OMEGA_SRC="${_omega_src_env:-${OMEGA_SRC:-$REPO_ROOT/omega}}"
 
 # Derived locations (all under $WORK except the source checkout and installs)
 export DEPS="$WORK/deps/install"           # MPICH, PnetCDF, HDF5, NetCDF-C, ParMETIS (aarch64)

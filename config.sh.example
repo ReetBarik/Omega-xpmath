@@ -4,8 +4,8 @@
 # Big scratch area: dependency builds, Omega build, runs, meshes. Not in git.
 export WORK=${WORK:-/vast/projects/pepper_hep/$USER/omega_xpmath_work}
 
-# Omega checkout (created by scripts/00_fetch_omega.sh if absent).
-export OMEGA_SRC=${OMEGA_SRC:-$WORK/Omega}
+# Omega source tree (vendored in-repo under omega/; run scripts/00_init_submodules.sh first).
+export OMEGA_SRC=${OMEGA_SRC:-$REPO_ROOT/omega}
 
 # Installed xpmath-kokkos (headers + CMake config) and the Kokkos used by the
 # standalone studies. scripts/build_xpmath.sh and scripts/build_kokkos.sh can

@@ -5,8 +5,12 @@ Scripts, standalone studies and raw results for a case study of
 ...) applied to kernels of [Omega](https://github.com/E3SM-Project/Omega), the Kokkos-based ocean
 component of E3SM, on JLSE (NVIDIA GB300, aarch64).
 
-This repository contains **no Omega source**. `scripts/00_fetch_omega.sh` clones upstream Omega at
-the commit pinned in `pins.env`; patches live in `patches/` (`0001-xpmath-kernels.patch`).
+This repository is **self-contained**: a minimal standalone subset of upstream Omega (pinned at
+`d70bcaa` in `pins.env`) is vendored directly under `omega/`, with the optional float-float
+TEOS-10 EOS and VertMix xpmath kernel commits applied directly to `omega/components/omega/`
+(controlled by `-DOMEGA_ENABLE_XPMATH=ON|OFF` and `-DOMEGA_XPMATH_TIER=ff|ff_fast`).
+Run `scripts/00_init_submodules.sh` after cloning to initialize and verify the pinned submodules
+under `omega/`.
 
 ## Status: what has and has not been shown
 
@@ -18,10 +22,10 @@ the commit pinned in `pins.env`; patches live in `patches/` (`0001-xpmath-kernel
 | Float pressure-gradient error is dominated by rounding of stored heights/pressures, not by the anchor arithmetic; a wider-type anchor alone does not help | `studies/pgf_study`, `results/pgf_cpu` | measured, two-column model |
 | Whole-chain float-float pressure gradient reaches ~1e-15..1e-13 m/s^2 and is 1.5-1.9x faster than double on GB300 | `studies/pgf_gpu`, `results/pgf_gpu` | measured, isolated kernel; inputs are exact values rounded once, not Omega's accumulations |
 | Omega QU240 step on GB300: EOS ~26% of the step, pressure gradient ~5% | `results/omega_qu240`, `analysis/analyze_prof.py` | measured (nsys, 1 rank, 50 steady-state steps) |
-| Patched `omega.exe`, TEOS-10 EOS kernels in float-float (storage stays double): EOS kernels 2.0-2.2x (`ff`) and 2.9-3.1x (`ff_fast`) faster per launch; step 9.10 -> 7.87 ms (1.157x) and 7.55 ms (1.206x) | `results/omega_patched_eos/nsys`, `patches/0001-xpmath-kernels.patch` | **measured**: QU240, 1 rank, 1 GB300, nsys, 50 steady-state steps x 3 interleaved rounds |
-| Same patch: 62/62 CTests pass for OFF, `ff` and `ff_fast`; OFF build reproduces the baseline final state bitwise (5 and 60 steps) | `results/omega_patched_eos` | measured |
-| Same patch: ON vs OFF final states differ by ~1e-2 K in a few columns after ONE step (a convective-mixing / boundary-layer switch triggered by noise in Richardson-number inputs), not by ~1e-14; a double-precision run with 1e-13 relative noise on the initial T,S does the same | `results/omega_patched_eos/diagnosis`, `control_noise_vs_baseline.txt` | measured; what it means for real science runs is **not evaluated** |
-| End-to-end effect of a float-float *pressure gradient* inside Omega | Amdahl from the `studies/pgf_gpu` row | **projection, not measured** (the patch changes only the three EOS kernels) |
+| In-repo `omega/` build, TEOS-10 EOS kernels in float-float (storage stays double): EOS kernels 2.0-2.2x (`ff`) and 2.9-3.1x (`ff_fast`) faster per launch; step 9.10 -> 7.87 ms (1.157x) and 7.55 ms (1.206x) | `results/omega_patched_eos/nsys`, `omega/components/omega/src/ocn/EosXpmath.h` | **measured**: QU240, 1 rank, 1 GB300, nsys, 50 steady-state steps x 3 interleaved rounds |
+| In-repo `omega/` build with both EOS and VertMix float-float kernels: 62/62 CTests pass for OFF, `ff` and `ff_fast`; OFF build reproduces the baseline final state bitwise (5 and 60 steps) | `results/omega_patched_eos`, `omega/components/omega/src/ocn/VertMixXpmath.h` | measured |
+| Same kernels: ON vs OFF final states differ by ~1e-2 K in a few columns after ONE step (a convective-mixing / boundary-layer switch triggered by noise in Richardson-number inputs), not by ~1e-14; a double-precision run with 1e-13 relative noise on the initial T,S does the same | `results/omega_patched_eos/diagnosis`, `control_noise_vs_baseline.txt` | measured; what it means for real science runs is **not evaluated** |
+| End-to-end effect of a float-float *pressure gradient* inside Omega | Amdahl from the `studies/pgf_gpu` row | **projection, not measured** (in-repo `omega/` converts TEOS-10 EOS and VertMix kernels) |
 | ... on a GPU with full-rate FP64 | - | **not done**; the float-float advantage exists because GB300 FP64 is ~1 TFLOP/s vs ~65 TFLOP/s FP32 |
 
 Not covered: any mesh larger than QU240, more than one rank, a longer integration than 60 steps, a GPU other than GB300 (7153 cells), reductions in double-double, real-ocean
@@ -31,17 +35,17 @@ Results marked "ncu" in `results/ncu` came from an agent-driven run and have not
 ## Layout
 
 ```
-pins.env              pinned versions: Omega SHA, submodule SHAs, xpmath commit, dependency checksums
-config.sh.example     copy to config.sh (git-ignored): WORK, OMEGA_SRC, XPMATH_ROOT, KOKKOS_ROOT
+omega/                vendored minimal standalone Omega tree (base d70bcaa + EOS and VertMix xpmath commits) and pinned submodules
+pins.env              pinned versions: Omega base SHA, submodule SHAs, xpmath commit, dependency checksums
+config.sh.example     copy to config.sh (git-ignored): WORK, OMEGA_SRC (defaults to $REPO_ROOT/omega), XPMATH_ROOT, KOKKOS_ROOT
 env/                  common.sh (paths), gb300.sh (modules), login_x86.sh
-scripts/              numbered pipeline for Omega on the GB300 (00..10) + study build/run scripts
-cime/, shim/          CIME machine definition and shims for the GB300, templated by scripts/03
+scripts/              numbered pipeline for Omega on the GB300 (00..16) + study build/run scripts
+machines/, shim/      CIME machine definition and shims for the GB300, templated by scripts/03
 configs/              omega.yml used for the QU240 profiling run
 studies/              standalone re-implementations of Omega kernels:
                         smoke, eos_study (CPU), gpu_bench (GPU EOS), pgf_study (CPU), pgf_gpu (GPU)
 analysis/             analyze_prof.py (nsys sqlite -> step breakdown by kernel family)
 results/              raw outputs from the runs reported above (see docs/FIGURES.md)
-patches/              0001-xpmath-kernels.patch (optional float-float TEOS-10 EOS and VertMix kernels)
 docs/                 ENVIRONMENT.md (what broke and why), FIGURES.md (planned figures and data)
 ```
 
@@ -60,14 +64,16 @@ scripts/build_kokkos.sh; scripts/build_xpmath.sh   # or point KOKKOS_ROOT/XPMATH
 scripts/build_studies_gpu.sh                    # smoke, gpu_bench, pgf_gpu
 scripts/run_studies_gpu.sh all                  # raw output -> $RESULTS_OUT
 
-# Real Omega on the GB300 (profiling, no xpmath inside)
-scripts/00_fetch_omega.sh
+# Real Omega on the GB300 (vendored under omega/; EOS + VertMix xpmath optional via CMake)
+scripts/00_init_submodules.sh
 scripts/01_fetch_dep_sources.sh                 # ParMETIS tarball must be supplied by hand
 scripts/02_build_deps.sh
 scripts/03_setup_machine.sh
 scripts/04_configure_omega.sh && scripts/05_build_omega.sh
 scripts/07_get_meshes.sh && scripts/06_run_ctest.sh
 scripts/08_run_qu240.sh && scripts/09_profile_nsys.sh
+# Or build OFF / ff / ff_fast variants directly:
+scripts/12_build_patched.sh off && scripts/12_build_patched.sh ff && scripts/12_build_patched.sh ff_fast
 ```
 
 Fresh measurements are written to `$RESULTS_OUT` (default `$WORK/results_out`), never over `results/`.
@@ -78,7 +84,7 @@ Fresh measurements are written to `$RESULTS_OUT` (default `$WORK/results_out`), 
 |---|---|
 | Pinned Omega SHA, 7 submodule SHAs, EKAT's Kokkos SHA | checked against the existing checkout: all match |
 | Dependency tarball checksums | recomputed from the tarballs used for the build: all match |
-| `cime/config_machines.xml.in`, macro, shims | templating reproduces the files used for the reported build byte for byte |
+| `machines/config_machines.xml.in`, macro, shims | templating reproduces the files used for the reported build byte for byte |
 | `scripts/build_studies_cpu.sh` | **ran** on the login node; rebuilt `eos_study` and `pgf_study`; `pgf_study` output identical to `results/pgf_cpu/out_built.txt`; `eos_study` table rows identical to `results/eos_cpu/results.md` |
 | `scripts/00`, `01` | syntax-checked; `01` verified the five tarballs; `00` not run (checkout already existed) |
 | `scripts/02..08` | syntax-checked only. They are mirrors of the commands that were run for the reported build, with paths parameterised. **Not re-run end to end.** |
@@ -103,7 +109,7 @@ steps, 3 interleaved rounds.
 
 Not decided yet. Before publishing:
 - add a license for the scripts and studies in this repository;
-- the patch (when it exists) will contain Omega/E3SM code and must carry E3SM's license notice;
+- `omega/` contains vendored Omega/E3SM code and must carry E3SM's license notice;
 - xpmath itself has two licenses, per its SPDX headers: the Kokkos wrappers
   (`include/Kokkos_xpmath/`) are Apache-2.0 WITH LLVM-exception, and the `xp/` numerics are ports of
   DDFUN under the DHB-License (modified BSD-3-Clause with a grant-back clause, section 3). This

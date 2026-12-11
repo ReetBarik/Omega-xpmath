@@ -30,8 +30,9 @@
 - `scripts/03_setup_machine.sh` links `~/.cime` to `$WORK/cime_user` if `~/.cime` does not exist.
   That affects any other CIME work you do from the same account.
 - Nothing in these scripts submits batch jobs or ssh-es; run them on a node you hold.
-- Omega's own repo is never modified by these scripts except for applying `patches/*.patch` when you
-  ask for it.
+- The vendored `omega/` source tree is never modified by the build/run scripts; all builds go out-of-source under `$WORK`.
+- Machine definitions live in `machines/` (`config_machines.xml.in`, `gb300_gnugpu.cmake`) and are templated into `$WORK/cime_user` by `scripts/03_setup_machine.sh`.
+- Submodules under `omega/` are initialized and SHA-verified over HTTPS by `scripts/00_init_submodules.sh`.
 
 ## Meshes
 Only three Omega-format meshes were available from the server `ci/get-meshes.sh` uses:

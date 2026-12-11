@@ -5,13 +5,13 @@
 # ff      : OMEGA_ENABLE_XPMATH=ON, tier ff          -> $WORK/build-patched-ff
 # ff_fast : OMEGA_ENABLE_XPMATH=ON, tier ff_fast     -> $WORK/build-patched-ff_fast
 # Uses 04_configure_omega.sh / 05_build_omega.sh with OMEGA_SRC / OMEGA_BUILD overridden from the
-# environment. PATCHED_SRC defaults to the worktree /vast/projects/pepper_hep/Omega-wt-xpmath.
+# environment. PATCHED_SRC defaults to $OMEGA_SRC ($REPO_ROOT/omega).
 # The log goes to $WORK/build-patched-<variant>.log. Run on the GPU node.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 v=${1:?off|ff|ff_fast}
 source "$here/../env/common.sh"
-export OMEGA_SRC=${PATCHED_SRC:-/vast/projects/pepper_hep/Omega-wt-xpmath}
+export OMEGA_SRC=${PATCHED_SRC:-$OMEGA_SRC}
 export OMEGA_BUILD=$WORK/build-patched-$v
 export BUILD_JOBS=${BUILD_JOBS:-32}
 case $v in

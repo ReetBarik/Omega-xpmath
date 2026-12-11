@@ -5,7 +5,7 @@
 set -euo pipefail
 source "$(dirname "$0")/../../env/login_x86.sh"
 here=$(cd "$(dirname "$0")" && pwd)
-wt=${1:-/vast/projects/pepper_hep/Omega-wt-xpmath}
+wt=${1:-$OMEGA_SRC}
 out=${2:-$WORK/eos_xp_test}
 ocn=$wt/components/omega/src/ocn
 mkdir -p "$out"

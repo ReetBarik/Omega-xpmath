@@ -23,8 +23,8 @@ cp "$REPO_ROOT/shim/cmake_nold" "$PYSHIM/cmake_nold"
 chmod +x "$PYSHIM/mpiexec_nodash" "$PYSHIM/cmake_nold"
 
 sed -e "s#@WORK@#$WORK#g" -e "s#@DEPS@#$DEPS#g" -e "s#@PYSHIM@#$PYSHIM#g" -e "s#@USER@#${USER}#g" \
-    "$REPO_ROOT/cime/config_machines.xml.in" > "$CIME_USER/config_machines.xml"
-cp "$REPO_ROOT/cime/gb300_gnugpu.cmake" "$CIME_USER/gb300_gnugpu.cmake"
+    "$REPO_ROOT/machines/config_machines.xml.in" > "$CIME_USER/config_machines.xml"
+cp "$REPO_ROOT/machines/gb300_gnugpu.cmake" "$CIME_USER/gb300_gnugpu.cmake"
 
 if [ -L "$HOME/.cime" ] && [ "$(readlink "$HOME/.cime")" = "$CIME_USER" ]; then
   echo "~/.cime already points to $CIME_USER"
