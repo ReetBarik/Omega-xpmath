@@ -756,7 +756,24 @@ class SfcTracerForcingOnCell {
 
       if (TempIndex >= 0) {
          const Real CtTop = TracerCell(TempIndex, ICell, KTop);
-
+         const Real CtLim =
+             (EosChoice == EosType::Teos10Eos) ? Ct0Fw : 0.0_Real;
+         const Real ShortWaveFlux =
+             IncludeShortWaveHeatFlux ? ShortWaveHeatFlux(ICell) : 0.0_Real;
+#ifdef OMEGA_TENDENCIES_XPMATH
+         double TendOut = 0.0, SfcFluxOut = 0.0, ExtraOut = 0.0;
+         TendenciesXp::sfcTracerForcingTemp<TendenciesCompute>(
+             Tend(TempIndex, ICell, KTop), CtTop, CtLim, Cp0Sw, LatIce,
+             HFluxFac, LongWaveHeatFluxUp(ICell), LongWaveHeatFluxDown(ICell),
+             ShortWaveFlux, SensibleHeatFlux(ICell), SeaIceHeatFlux(ICell),
+             RainFlux(ICell), RiverRunoffFlux(ICell),
+             LatentHeatFluxEvap(ICell), EvaporationFlux(ICell),
+             SnowFlux(ICell), IceRunoffFlux(ICell), TendOut, SfcFluxOut,
+             ExtraOut);
+         Tend(TempIndex, ICell, KTop)        = TendOut;
+         SurfaceTracerFlux(TempIndex, ICell) = SfcFluxOut;
+         ExtraEnergy(ICell)                  = ExtraOut;
+#else
          // CT tendencies are due to direct heat fluxes + pot enthalpy fluxes
          // Each mass flux has an associated potential enthalpy flux.
          // Levels of simplification can be done here. For now:
@@ -773,12 +790,8 @@ class SfcTracerForcingOnCell {
          // i.e. CT(Sa=0, max(0, T)).
          //- We assume evaporation removes the same specific enthalpy as the
          // top ocean layer; not capped, to keep the mass flux CT-neutral.
-         const Real CtLim =
-             (EosChoice == EosType::Teos10Eos) ? Ct0Fw : 0.0_Real;
          const Real PotEnthalpyFwIn  = Cp0Sw * Kokkos::max(CtLim, CtTop);
          const Real PotEnthalpyFwOut = Cp0Sw * CtTop;
-         const Real ShortWaveFlux =
-             IncludeShortWaveHeatFlux ? ShortWaveHeatFlux(ICell) : 0.0_Real;
          const Real HeatFlux =
              LongWaveHeatFluxUp(ICell) + LongWaveHeatFluxDown(ICell) +
              ShortWaveFlux + SensibleHeatFlux(ICell) +
@@ -802,12 +815,22 @@ class SfcTracerForcingOnCell {
              EvaporationFlux(ICell) * PotEnthalpyFwOut +
              (SnowFlux(ICell) + IceRunoffFlux(ICell)) *
                  (PotEnthalpyIce + LatIce);
+#endif
       }
 
       if (SaltIndex >= 0) {
+#ifdef OMEGA_TENDENCIES_XPMATH
+         double TendOut = 0.0, SfcFluxOut = 0.0;
+         TendenciesXp::sfcTracerForcingSalt<TendenciesCompute>(
+             Tend(SaltIndex, ICell, KTop), SeaIceSaltFlux(ICell), SFluxFac,
+             TendOut, SfcFluxOut);
+         Tend(SaltIndex, ICell, KTop)        = TendOut;
+         SurfaceTracerFlux(SaltIndex, ICell) = SfcFluxOut;
+#else
          const Real SaltFlux = SeaIceSaltFlux(ICell) * SFluxFac;
          Tend(SaltIndex, ICell, KTop) += SaltFlux;
          SurfaceTracerFlux(SaltIndex, ICell) = SaltFlux;
+#endif
       }
    }
 
@@ -839,13 +862,53 @@ class TracerHorzAdvOnCell {
                                    const Array2DReal &FluxPseudoThickEdge,
                                    const Array2DReal &NormVelEdge) const {
 
-      ScratchArray1DReal FlxTmp(teamScratch(Team), NVertLayers);
-
       const auto LTracerCell =
           subviewUnmanaged(TracerCell, L, Kokkos::ALL, Kokkos::ALL);
 
       const int KMin = MinLayerEdgeBot(IEdge);
       const int KMax = MaxLayerEdgeTop(IEdge);
+
+      const auto LHighOrderFlxHorz =
+          subviewUnmanaged(HighOrderFlxHorz, L, Kokkos::ALL, Kokkos::ALL);
+
+#ifdef OMEGA_TENDENCIES_XPMATH
+      ScratchArray1DTendCompute FlxTmp(teamScratch(Team), NVertLayers);
+
+      parallelForInner(
+          Team, NVertLayers,
+          INNER_LAMBDA(int K) { FlxTmp(K) = TendenciesCompute(0.0f); });
+
+      parallelForInner(
+          Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
+             const I4 JCell0 = CellsOnEdge(IEdge, 0);
+             const I4 JCell1 = CellsOnEdge(IEdge, 1);
+             TendenciesXp::tracerHorzAdvLowOrderAccum<TendenciesCompute>(
+                 FlxTmp(K), FluxPseudoThickEdge(IEdge, K), NormVelEdge(IEdge, K),
+                 DvEdge(IEdge), AdvMaskHighOrder(IEdge, K),
+                 LTracerCell(JCell0, K), LTracerCell(JCell1, K));
+          });
+
+      for (int I = 0; I < NAdvCellsForEdge(IEdge); ++I) {
+         const I4 ICell  = AdvCellsForEdge(IEdge, I);
+         const int KMinI = Kokkos::max(KMin, MinLayerCell(ICell));
+         const int KMaxI = Kokkos::min(KMax, MaxLayerCell(ICell));
+         parallelForInner(
+             Team, Range{KMinI, KMaxI}, INNER_LAMBDA(int K) {
+                TendenciesXp::tracerHorzAdvHighOrderAccum<TendenciesCompute>(
+                    FlxTmp(K), FluxPseudoThickEdge(IEdge, K),
+                    NormVelEdge(IEdge, K), AdvCoefs(I, IEdge),
+                    AdvCoefs3rd(I, IEdge), Coef3rdOrder,
+                    AdvMaskHighOrder(IEdge, K), LTracerCell(ICell, K));
+             });
+      }
+
+      parallelForInner(
+          Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
+             LHighOrderFlxHorz(IEdge, K) =
+                 TendenciesXp::toDouble<TendenciesCompute>(FlxTmp(K));
+          });
+#else
+      ScratchArray1DReal FlxTmp(teamScratch(Team), NVertLayers);
 
       parallelForInner(
           Team, NVertLayers, INNER_LAMBDA(int K) { FlxTmp(K) = 0; });
@@ -883,12 +946,10 @@ class TracerHorzAdvOnCell {
              });
       }
 
-      const auto LHighOrderFlxHorz =
-          subviewUnmanaged(HighOrderFlxHorz, L, Kokkos::ALL, Kokkos::ALL);
-
       parallelForInner(
           Team, Range{KMin, KMax},
           INNER_LAMBDA(int K) { LHighOrderFlxHorz(IEdge, K) = FlxTmp(K); });
+#endif
    }
 
    KOKKOS_FUNCTION void operator()(const TeamMember &Team,
@@ -899,6 +960,39 @@ class TracerHorzAdvOnCell {
       const auto LHighOrderFlxHorz =
           subviewUnmanaged(HighOrderFlxHorz, L, Kokkos::ALL, Kokkos::ALL);
 
+#ifdef OMEGA_TENDENCIES_XPMATH
+      const TendenciesCompute InvAreaCell =
+          TendenciesXp::invScalar<TendenciesCompute>(AreaCell(ICell));
+
+      ScratchArray1DTendCompute TendTmp(teamScratch(Team), NVertLayers);
+      parallelForInner(
+          Team, NVertLayers,
+          INNER_LAMBDA(int K) { TendTmp(K) = TendenciesCompute(0.0f); });
+
+      for (int I = 0; I < NEdgesOnCell(ICell); ++I) {
+         const I4 IEdge = EdgesOnCell(ICell, I);
+
+         const int MinLyrEdgeBot = MinLayerEdgeBot(IEdge);
+         const int MaxLyrEdgeTop = MaxLayerEdgeTop(IEdge);
+
+         parallelForInner(
+             Team, Range{MinLyrEdgeBot, MaxLyrEdgeTop}, INNER_LAMBDA(int K) {
+                TendenciesXp::tracerHorzAdvDivAccum<TendenciesCompute>(
+                    TendTmp(K), EdgeSignOnCell(ICell, I),
+                    LHighOrderFlxHorz(IEdge, K), InvAreaCell);
+             });
+      }
+
+      const int MinLyrCell = MinLayerCell(ICell);
+      const int MaxLyrCell = MaxLayerCell(ICell);
+
+      parallelForInner(
+          Team, Range{MinLyrCell, MaxLyrCell}, INNER_LAMBDA(int K) {
+             LTend(ICell, K) = TendenciesXp::toDouble<TendenciesCompute>(
+                 TendenciesXp::fromDouble<TendenciesCompute>(LTend(ICell, K)) +
+                 TendTmp(K));
+          });
+#else
       const Real InvAreaCell = 1._Real / AreaCell(ICell);
 
       ScratchArray1DReal TendTmp(teamScratch(Team), NVertLayers);
@@ -924,6 +1018,7 @@ class TracerHorzAdvOnCell {
       parallelForInner(
           Team, Range{MinLyrCell, MaxLyrCell},
           INNER_LAMBDA(int K) { LTend(ICell, K) += TendTmp(K); });
+#endif
    }
 
    KOKKOS_FUNCTION void
@@ -947,6 +1042,29 @@ class TracerHorzAdvOnCell {
                                  const Array2DReal &LayerThickness,
                                  const Array2DReal &NormVelEdge) const {
 
+#ifdef OMEGA_TENDENCIES_XPMATH
+      const TendenciesCompute InvAreaCell =
+          TendenciesXp::fromDouble<TendenciesCompute>(Dt) /
+          TendenciesXp::fromDouble<TendenciesCompute>(AreaCell(ICell));
+      TendenciesCompute HProvVal =
+          TendenciesXp::fromDouble<TendenciesCompute>(LayerThickness(ICell, K));
+      for (I4 I = 0; I < NEdgesOnCell(ICell); ++I) {
+         const I4 IEdge = EdgesOnCell(ICell, I);
+         if (K >= MinLayerEdgeBot(IEdge) && K <= MaxLayerEdgeTop(IEdge)) {
+            TendenciesXp::fctProvThickEdgeAccum<TendenciesCompute>(
+                HProvVal, InvAreaCell, DvEdge(IEdge), EdgeSignOnCell(ICell, I),
+                FluxPseudoThickEdge(IEdge, K), NormVelEdge(IEdge, K));
+         }
+      }
+      double HProvOut = 0.0, HProvInvOut = 0.0, HNewInvOut = 0.0;
+      TendenciesXp::fctProvThickFinalize<TendenciesCompute>(
+          HProvVal, Dt, TotalVerticalTransportPseudoVelocity(ICell, K),
+          TotalVerticalTransportPseudoVelocity(ICell, K + 1), HProvOut,
+          HProvInvOut, HNewInvOut);
+      HProv(ICell, K)    = HProvOut;
+      HProvInv(ICell, K) = HProvInvOut;
+      HNewInv(ICell, K)  = HNewInvOut;
+#else
       const Real InvAreaCell = Dt / AreaCell(ICell);
       HProv(ICell, K)        = LayerThickness(ICell, K);
       for (I4 I = 0; I < NEdgesOnCell(ICell); ++I) {
@@ -966,6 +1084,7 @@ class TracerHorzAdvOnCell {
           1.0_Real / (HProv(ICell, K) -
                       Dt * TotalVerticalTransportPseudoVelocity(ICell, K) +
                       Dt * TotalVerticalTransportPseudoVelocity(ICell, K + 1));
+#endif
    }
 
    KOKKOS_FUNCTION void FCTTracerCurFill(const TeamMember &Team, const I4 L,
@@ -1020,7 +1139,24 @@ class TracerHorzAdvOnCell {
           });
       // Compute 3rd or 4th fluxes where requested.
       for (int I = 0; I < NAdvCellsForEdge(IEdge); ++I) {
-         const I4 ICell   = AdvCellsForEdge(IEdge, I);
+         const I4 ICell = AdvCellsForEdge(IEdge, I);
+#ifdef OMEGA_TENDENCIES_XPMATH
+         const TendenciesCompute Coef1 =
+             TendenciesXp::fromDouble<TendenciesCompute>(AdvCoefs(I, IEdge));
+         const TendenciesCompute Coef3 =
+             TendenciesXp::fromDouble<TendenciesCompute>(AdvCoefs3rd(I, IEdge)) *
+             TendenciesXp::fromDouble<TendenciesCompute>(Coef3rdOrder);
+         const I4 KMinI = Kokkos::max(KMin, MinLayerCell(ICell));
+         const I4 KMaxI = Kokkos::min(KMax, MaxLayerCell(ICell));
+         parallelForInner(
+             Team, Range(KMinI, KMaxI), INNER_LAMBDA(int K) {
+                HighOrderFlx(IEdge, K) =
+                    TendenciesXp::fctHighOrderStencilAccum<TendenciesCompute>(
+                        HighOrderFlx(IEdge, K), FluxPseudoThickEdge(IEdge, K),
+                        NormVelEdge(IEdge, K), Coef1, Coef3,
+                        TracerCur(ICell, K), AdvMaskHighOrder(IEdge, K));
+             });
+#else
          const Real Coef1 = AdvCoefs(I, IEdge);
          const Real Coef3 = AdvCoefs3rd(I, IEdge) * Coef3rdOrder;
          const I4 KMin    = MinLayerCell(ICell);
@@ -1036,6 +1172,7 @@ class TracerHorzAdvOnCell {
                 HighOrderFlx(IEdge, K) += TracerWgt * TracerCur(ICell, K) *
                                           AdvMaskHighOrder(IEdge, K);
              });
+#endif
       }
       // Compute 2nd order fluxes where needed.
       // Also compute low order upwind horizontal flux (monotonic)
@@ -1043,6 +1180,16 @@ class TracerHorzAdvOnCell {
       // Store left over high order flux in highOrderFlx array
       parallelForInner(
           Team, Range(KMin, KMax), INNER_LAMBDA(int K) {
+#ifdef OMEGA_TENDENCIES_XPMATH
+             double LowOut = 0.0, HighOut = 0.0;
+             TendenciesXp::fctHighAndLowOrderFinalize<TendenciesCompute>(
+                 HighOrderFlx(IEdge, K), FluxPseudoThickEdge(IEdge, K),
+                 NormVelEdge(IEdge, K), DvEdge(IEdge),
+                 AdvMaskHighOrder(IEdge, K), TracerCur(ICell1, K),
+                 TracerCur(ICell2, K), LowOut, HighOut);
+             LowOrderFlx(IEdge, K)  = LowOut;
+             HighOrderFlx(IEdge, K) = HighOut;
+#else
              const Real NormalThicknessFlux =
                  FluxPseudoThickEdge(IEdge, K) * NormVelEdge(IEdge, K);
              const Real TracerWeight = (1.0_Real - AdvMaskHighOrder(IEdge, K)) *
@@ -1056,15 +1203,21 @@ class TracerHorzAdvOnCell {
              HighOrderFlx(IEdge, K) +=
                  TracerWeight * (TracerCur(ICell1, K) + TracerCur(ICell2, K));
              HighOrderFlx(IEdge, K) -= LowOrderFlx(IEdge, K);
+#endif
           });
    }
 
    KOKKOS_FUNCTION void FCTFluxInOut(const TeamMember &Team, const I4 ICell,
                                      const Real Dt,
                                      const Array2DReal &LayerThickness) const {
-      const I4 KMin          = MinLayerCell(ICell);
-      const I4 KMax          = MaxLayerCell(ICell);
+      const I4 KMin = MinLayerCell(ICell);
+      const I4 KMax = MaxLayerCell(ICell);
+#ifdef OMEGA_TENDENCIES_XPMATH
+      const TendenciesCompute InvAreaCell =
+          TendenciesXp::invScalar<TendenciesCompute>(AreaCell(ICell));
+#else
       const Real InvAreaCell = 1._Real / AreaCell(ICell);
+#endif
       parallelForInner(
           Team, Range(KMin, KMax), INNER_LAMBDA(int K) {
              WorkTend(ICell, K) = 0;
@@ -1074,7 +1227,26 @@ class TracerHorzAdvOnCell {
       // Finish computing the low order horizontal fluxes
       // Upwind fluxes are accumulated in workTend
       for (I4 I = 0; I < NEdgesOnCell(ICell); ++I) {
-         const I4 IEdge          = EdgesOnCell(ICell, I);
+         const I4 IEdge = EdgesOnCell(ICell, I);
+#ifdef OMEGA_TENDENCIES_XPMATH
+         const TendenciesCompute SignedFactor =
+             TendenciesXp::fromDouble<TendenciesCompute>(
+                 EdgeSignOnCell(ICell, I)) *
+             InvAreaCell;
+         const I4 KMinE = Kokkos::max(KMin, MinLayerEdgeBot(IEdge));
+         const I4 KMaxE = Kokkos::min(KMax, MaxLayerEdgeTop(IEdge));
+         parallelForInner(
+             Team, Range(KMinE, KMaxE), INNER_LAMBDA(int K) {
+                double WTOut = 0.0, OutOut = 0.0, InOut = 0.0;
+                TendenciesXp::fctFluxInOutEdgeAccum<TendenciesCompute>(
+                    WorkTend(ICell, K), FlxOut(ICell, K), FlxIn(ICell, K),
+                    SignedFactor, LowOrderFlx(IEdge, K), HighOrderFlx(IEdge, K),
+                    WTOut, OutOut, InOut);
+                WorkTend(ICell, K) = WTOut;
+                FlxOut(ICell, K)   = OutOut;
+                FlxIn(ICell, K)    = InOut;
+             });
+#else
          const Real SignedFactor = EdgeSignOnCell(ICell, I) * InvAreaCell;
          const I4 KMin           = MinLayerEdgeBot(IEdge);
          const I4 KMax           = MaxLayerEdgeTop(IEdge);
@@ -1089,6 +1261,7 @@ class TracerHorzAdvOnCell {
                 FlxIn(ICell, K) += Kokkos::max(
                     0.0_Real, SignedFactor * HighOrderFlx(IEdge, K));
              });
+#endif
       }
       // Build the factors for the FCT
       // Computed using the bounds that were computed previously,
@@ -1096,6 +1269,16 @@ class TracerHorzAdvOnCell {
       // Factors are placed in the flxIn and flxOut arrays
       parallelForInner(
           Team, Range(KMin, KMax), INNER_LAMBDA(int K) {
+#ifdef OMEGA_TENDENCIES_XPMATH
+             double InOut = 0.0, OutOut = 0.0;
+             TendenciesXp::fctFluxInOutLimiters<TendenciesCompute>(
+                 TracerCur(ICell, K), LayerThickness(ICell, K),
+                 WorkTend(ICell, K), HProvInv(ICell, K), FlxOut(ICell, K),
+                 FlxIn(ICell, K), TracerMin(ICell, K), TracerMax(ICell, K), Dt,
+                 Eps, InOut, OutOut);
+             FlxIn(ICell, K)  = InOut;
+             FlxOut(ICell, K) = OutOut;
+#else
              // Here workTend is the upwind tendency
              const Real TracerUpwindNew =
                  (TracerCur(ICell, K) * LayerThickness(ICell, K) +
@@ -1115,6 +1298,7 @@ class TracerHorzAdvOnCell {
                  (TracerUpwindNew - TracerMinNew + Eps);
              FlxOut(ICell, K) =
                  Kokkos::min(1.0_Real, Kokkos::max(0.0_Real, ScaleFactorOut));
+#endif
           });
    }
 
@@ -1130,11 +1314,18 @@ class TracerHorzAdvOnCell {
                                                 const I4 K) const {
       const I4 ICell1 = CellsOnEdge(IEdge, 0);
       const I4 ICell2 = CellsOnEdge(IEdge, 1);
+#ifdef OMEGA_TENDENCIES_XPMATH
+      HighOrderFlx(IEdge, K) =
+          TendenciesXp::fctRescaleHighOrderFlux<TendenciesCompute>(
+              HighOrderFlx(IEdge, K), FlxOut(ICell1, K), FlxIn(ICell2, K),
+              FlxIn(ICell1, K), FlxOut(ICell2, K));
+#else
       HighOrderFlx(IEdge, K) =
           Kokkos::max(0.0_Real, HighOrderFlx(IEdge, K)) *
               Kokkos::min(FlxOut(ICell1, K), FlxIn(ICell2, K)) +
           Kokkos::min(0.0_Real, HighOrderFlx(IEdge, K)) *
               Kokkos::min(FlxIn(ICell1, K), FlxOut(ICell2, K));
+#endif
    }
 
    KOKKOS_FUNCTION void
@@ -1142,8 +1333,40 @@ class TracerHorzAdvOnCell {
                               const Real Dt, const Array2DReal &TracerArray,
                               const Array2DReal &LayerThickness) const {
 
+      const int KMin = MinLayerCell(ICell);
+      const int KMax = MaxLayerCell(ICell);
       // Accumulate the scaled high order vertical tendencies
       // and the upwind tendencies
+#ifdef OMEGA_TENDENCIES_XPMATH
+      const TendenciesCompute InvAreaCell1 =
+          TendenciesXp::invScalar<TendenciesCompute>(AreaCell(ICell));
+      for (I4 I = 0; I < NEdgesOnCell(ICell); ++I) {
+         const I4 IEdge = EdgesOnCell(ICell, I);
+         const TendenciesCompute SignedFactor =
+             InvAreaCell1 *
+             TendenciesXp::fromDouble<TendenciesCompute>(
+                 EdgeSignOnCell(ICell, I));
+         const I4 KMinE = Kokkos::max(KMin, MinLayerEdgeBot(IEdge));
+         const I4 KMaxE = Kokkos::min(KMax, MaxLayerEdgeTop(IEdge));
+         parallelForInner(
+             Team, Range(KMinE, KMaxE), INNER_LAMBDA(int K) {
+                WorkTend(ICell, K) =
+                    TendenciesXp::fctAccumHighOrderEdge<TendenciesCompute>(
+                        WorkTend(ICell, K), SignedFactor,
+                        HighOrderFlx(IEdge, K));
+             });
+      }
+      parallelForInner(
+          Team, Range(KMin, KMax), INNER_LAMBDA(int K) {
+             double CurOut = 0.0, TendOut = 0.0;
+             TendenciesXp::fctAccumHighOrderFinalize<TendenciesCompute>(
+                 TracerCur(ICell, K), LayerThickness(ICell, K), Dt,
+                 WorkTend(ICell, K), HProvInv(ICell, K), TracerArray(ICell, K),
+                 CurOut, TendOut);
+             TracerCur(ICell, K)   = CurOut;
+             TracerArray(ICell, K) = TendOut;
+          });
+#else
       const Real InvAreaCell1 = 1.0_Real / AreaCell(ICell);
       // Accumulate the scaled high order horizontal tendencies
       for (I4 I = 0; I < NEdgesOnCell(ICell); ++I) {
@@ -1158,8 +1381,6 @@ class TracerHorzAdvOnCell {
                 WorkTend(ICell, K) += SignedFactor * HighOrderFlx(IEdge, K);
              });
       }
-      const int KMin = MinLayerCell(ICell);
-      const int KMax = MaxLayerCell(ICell);
       parallelForInner(
           Team, Range(KMin, KMax), INNER_LAMBDA(int K) {
              // workTend  on RHS is total horiz advection tendency
@@ -1171,6 +1392,7 @@ class TracerHorzAdvOnCell {
                  HProvInv(ICell, K);
              TracerArray(ICell, K) += WorkTend(ICell, K);
           });
+#endif
    }
 
    KOKKOS_FUNCTION void
@@ -1188,8 +1410,14 @@ class TracerHorzAdvOnCell {
                                                           const I4 K) const {
       // Save u*h*T flux on edge for analysis. This variable will be
       // divided by h at the end of the time step.
+#ifdef OMEGA_TENDENCIES_XPMATH
+      ActiveTracerHorizontalAdvectionEdgeFlux(L, IEdge, K) =
+          TendenciesXp::fctBudgetEdgeFlux<TendenciesCompute>(
+              LowOrderFlx(IEdge, K), HighOrderFlx(IEdge, K), DvEdge(IEdge));
+#else
       ActiveTracerHorizontalAdvectionEdgeFlux(L, IEdge, K) =
           (LowOrderFlx(IEdge, K) + HighOrderFlx(IEdge, K)) / DvEdge(IEdge);
+#endif
    }
 
    KOKKOS_FUNCTION void
@@ -1294,6 +1522,45 @@ class TracerDiffOnCell {
       const auto LTracerCell =
           subviewUnmanaged(TracerCell, L, Kokkos::ALL, Kokkos::ALL);
 
+#ifdef OMEGA_TENDENCIES_XPMATH
+      const TendenciesCompute InvAreaCell =
+          TendenciesXp::invScalar<TendenciesCompute>(AreaCell(ICell));
+
+      ScratchArray1DTendCompute DiffTmp(teamScratch(Team), NVertLayers);
+      parallelForInner(
+          Team, NVertLayers,
+          INNER_LAMBDA(int K) { DiffTmp(K) = TendenciesCompute(0.0f); });
+
+      for (int J = 0; J < NEdgesOnCell(ICell); ++J) {
+         const I4 JEdge = EdgesOnCell(ICell, J);
+
+         const I4 JCell0 = CellsOnEdge(JEdge, 0);
+         const I4 JCell1 = CellsOnEdge(JEdge, 1);
+
+         const TendenciesCompute RTemp =
+             TendenciesXp::tracerDiffEdgeFactor<TendenciesCompute>(
+                 MeshScalingDel2(JEdge), DvEdge(JEdge), DcEdge(JEdge));
+
+         const int MinLyrEdgeBot = MinLayerEdgeBot(JEdge);
+         const int MaxLyrEdgeTop = MaxLayerEdgeTop(JEdge);
+
+         parallelForInner(
+             Team, Range{MinLyrEdgeBot, MaxLyrEdgeTop}, INNER_LAMBDA(int K) {
+                TendenciesXp::tracerDiffAccum<TendenciesCompute>(
+                    DiffTmp(K), EdgeMask(JEdge, K), EdgeSignOnCell(ICell, J),
+                    RTemp, MeanPseudoThickEdge(JEdge, K),
+                    LTracerCell(JCell0, K), LTracerCell(JCell1, K));
+             });
+      }
+      const int MinLyrCell = MinLayerCell(ICell);
+      const int MaxLyrCell = MaxLayerCell(ICell);
+
+      parallelForInner(
+          Team, Range{MinLyrCell, MaxLyrCell}, INNER_LAMBDA(int K) {
+             LTend(ICell, K) = TendenciesXp::tracerDiffStore<TendenciesCompute>(
+                 LTend(ICell, K), EddyDiff2, DiffTmp(K), InvAreaCell);
+          });
+#else
       const Real InvAreaCell = 1._Real / AreaCell(ICell);
 
       ScratchArray1DReal DiffTmp(teamScratch(Team), NVertLayers);
@@ -1329,6 +1596,7 @@ class TracerDiffOnCell {
           Team, Range{MinLyrCell, MaxLyrCell}, INNER_LAMBDA(int K) {
              LTend(ICell, K) += EddyDiff2 * DiffTmp(K) * InvAreaCell;
           });
+#endif
    }
 
  private:
@@ -1364,9 +1632,17 @@ class KPPNonLocalTracerFluxOnCell {
 
       parallelForInner(
           Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
+#ifdef OMEGA_TENDENCIES_XPMATH
+             Tend(L, ICell, K) =
+                 TendenciesXp::kppNonLocalTracerUpdate<TendenciesCompute>(
+                     Tend(L, ICell, K), SurfaceTracerFlux(L, ICell),
+                     VertNonLocalFlux(ICell, K),
+                     VertNonLocalFlux(ICell, K + 1));
+#else
              Tend(L, ICell, K) +=
                  SurfaceTracerFlux(L, ICell) *
                  (VertNonLocalFlux(ICell, K) - VertNonLocalFlux(ICell, K + 1));
+#endif
           });
    }
 
@@ -1392,6 +1668,45 @@ class TracerHyperDiffOnCell {
       const auto LTrDel2Cell =
           subviewUnmanaged(TrDel2Cell, L, Kokkos::ALL, Kokkos::ALL);
 
+#ifdef OMEGA_TENDENCIES_XPMATH
+      const TendenciesCompute InvAreaCell =
+          TendenciesXp::invScalar<TendenciesCompute>(AreaCell(ICell));
+
+      ScratchArray1DTendCompute HypTmp(teamScratch(Team), NVertLayers);
+      parallelForInner(
+          Team, NVertLayers,
+          INNER_LAMBDA(int K) { HypTmp(K) = TendenciesCompute(0.0f); });
+
+      for (int J = 0; J < NEdgesOnCell(ICell); ++J) {
+         const I4 JEdge = EdgesOnCell(ICell, J);
+
+         const I4 JCell0 = CellsOnEdge(JEdge, 0);
+         const I4 JCell1 = CellsOnEdge(JEdge, 1);
+
+         const TendenciesCompute RTemp =
+             TendenciesXp::tracerDiffEdgeFactor<TendenciesCompute>(
+                 MeshScalingDel4(JEdge), DvEdge(JEdge), DcEdge(JEdge));
+
+         const int MinLyrEdgeBot = MinLayerEdgeBot(JEdge);
+         const int MaxLyrEdgeTop = MaxLayerEdgeTop(JEdge);
+
+         parallelForInner(
+             Team, Range{MinLyrEdgeBot, MaxLyrEdgeTop}, INNER_LAMBDA(int K) {
+                TendenciesXp::tracerHyperDiffAccum<TendenciesCompute>(
+                    HypTmp(K), EdgeMask(JEdge, K), EdgeSignOnCell(ICell, J),
+                    RTemp, LTrDel2Cell(JCell0, K), LTrDel2Cell(JCell1, K));
+             });
+      }
+      const int MinLyrCell = MinLayerCell(ICell);
+      const int MaxLyrCell = MaxLayerCell(ICell);
+
+      parallelForInner(
+          Team, Range{MinLyrCell, MaxLyrCell}, INNER_LAMBDA(int K) {
+             LTend(ICell, K) =
+                 TendenciesXp::tracerHyperDiffStore<TendenciesCompute>(
+                     LTend(ICell, K), EddyDiff4, HypTmp(K), InvAreaCell);
+          });
+#else
       const Real InvAreaCell = 1._Real / AreaCell(ICell);
 
       ScratchArray1DReal HypTmp(teamScratch(Team), NVertLayers);
@@ -1426,6 +1741,7 @@ class TracerHyperDiffOnCell {
           Team, Range{MinLyrCell, MaxLyrCell}, INNER_LAMBDA(int K) {
              LTend(ICell, K) -= EddyDiff4 * HypTmp(K) * InvAreaCell;
           });
+#endif
    }
 
  private:
@@ -1477,6 +1793,37 @@ class PenetratingShortwaveOnCell {
       // First compute the shortwave flux crossing each layer interface and
       // store in scratch. The top interface receives the full surface flux and
       // the bottom interface is set to zero.
+#ifdef OMEGA_TENDENCIES_XPMATH
+      ScratchArray1DTendCompute FluxAtInterface(teamScratch(Team),
+                                                NVertLayers + 1);
+      parallelForInner(
+          Team, Range{KTop, KBot + 1}, INNER_LAMBDA(int K) {
+             if (K == KTop) {
+                FluxAtInterface(K) =
+                    TendenciesXp::fromDouble<TendenciesCompute>(SurfaceFlux);
+             } else if (K == KBot + 1) {
+                FluxAtInterface(K) = TendenciesCompute(0.0f);
+             } else {
+                FluxAtInterface(K) =
+                    TendenciesXp::penetratingShortwaveInterfaceFlux<
+                        TendenciesCompute>(SurfaceFlux,
+                                           GeomZInterface(ICell, K), ZSurface,
+                                           NearIrFraction, NearIrCoeff,
+                                           RedFraction, Kr, BlueFraction, Kb);
+             }
+          });
+
+      teamBarrier(Team);
+
+      // Deposit the flux divergence across each layer as the heating tendency.
+      parallelForInner(
+          Team, Range{KTop, KBot}, INNER_LAMBDA(int K) {
+             Tend(TempIndex, ICell, K) =
+                 TendenciesXp::penetratingShortwaveDeposit<TendenciesCompute>(
+                     Tend(TempIndex, ICell, K), FluxAtInterface(K),
+                     FluxAtInterface(K + 1), HFluxFac);
+          });
+#else
       ScratchArray1DReal FluxAtInterface(teamScratch(Team), NVertLayers + 1);
       parallelForInner(
           Team, Range{KTop, KBot + 1}, INNER_LAMBDA(int K) {
@@ -1503,6 +1850,7 @@ class PenetratingShortwaveOnCell {
              Tend(TempIndex, ICell, K) +=
                  (FluxAtInterface(K) - FluxAtInterface(K + 1)) * HFluxFac;
           });
+#endif
    }
 
  private:
@@ -1531,9 +1879,17 @@ class SurfaceTracerRestoringOnCell {
               const Array2DReal &TracersMonthlySurfClimoCell,
               const Array3DReal &TracerCell) const {
 
+#ifdef OMEGA_TENDENCIES_XPMATH
+      Tend(L, ICell, KMin) =
+          TendenciesXp::surfaceTracerRestoringUpdate<TendenciesCompute>(
+              Tend(L, ICell, KMin), PistonVelocity,
+              TracersMonthlySurfClimoCell(L, ICell),
+              TracerCell(L, ICell, KMin));
+#else
       Tend(L, ICell, KMin) +=
           PistonVelocity *
           (TracersMonthlySurfClimoCell(L, ICell) - TracerCell(L, ICell, KMin));
+#endif
    }
 };
 

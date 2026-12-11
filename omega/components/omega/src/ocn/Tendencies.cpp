@@ -1269,11 +1269,20 @@ void Tendencies::computeTracerTendenciesOnly(
              const int KMax = LocMaxLayerCell(ICell);
              parallelForInner(
                  Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
+#ifdef OMEGA_TENDENCIES_XPMATH
+                    LocProvTracers(L, ICell, K) =
+                        TendenciesXp::provTracerUpdate<TendenciesCompute>(
+                            LocTracerArray(L, ICell, K),
+                            LocPseudoThickCell(ICell, K), Dt,
+                            LocTracerTend(L, ICell, K),
+                            LocProvPseudoThick(ICell, K));
+#else
                     LocProvTracers(L, ICell, K) =
                         (LocTracerArray(L, ICell, K) *
                              LocPseudoThickCell(ICell, K) +
                          Dt * LocTracerTend(L, ICell, K)) /
                         LocProvPseudoThick(ICell, K);
+#endif
                  });
           });
    }
@@ -1421,10 +1430,20 @@ void Tendencies::computeTracerTendenciesOnly(
                    const int KMax = LocMaxLayerCell(ICell);
                    parallelForInner(
                        Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
+#ifdef OMEGA_TENDENCIES_XPMATH
+                          LocKPPNonLocalTracerTempTendDiag(ICell, K) =
+                              TendenciesXp::kppNonLocalTracerUpdate<
+                                  TendenciesCompute>(
+                                  LocKPPNonLocalTracerTempTendDiag(ICell, K),
+                                  SurfaceTracerFlux(LocTempTracerIndex, ICell),
+                                  VertNonLocalFlux(ICell, K),
+                                  VertNonLocalFlux(ICell, K + 1));
+#else
                           LocKPPNonLocalTracerTempTendDiag(ICell, K) +=
                               SurfaceTracerFlux(LocTempTracerIndex, ICell) *
                               (VertNonLocalFlux(ICell, K) -
                                VertNonLocalFlux(ICell, K + 1));
+#endif
                        });
                 });
 
@@ -1437,11 +1456,20 @@ void Tendencies::computeTracerTendenciesOnly(
                    parallelReduceInner(
                        Team, Range{KMin, KMax},
                        [&](int K, Real &LocalSum) {
+#ifdef OMEGA_TENDENCIES_XPMATH
+                          LocalSum = TendenciesXp::kppNonLocalTracerUpdate<
+                              TendenciesCompute>(
+                              LocalSum,
+                              SurfaceTracerFlux(LocTempTracerIndex, ICell),
+                              VertNonLocalFlux(ICell, K),
+                              VertNonLocalFlux(ICell, K + 1));
+#else
                           const Real NonLocalTend =
                               SurfaceTracerFlux(LocTempTracerIndex, ICell) *
                               (VertNonLocalFlux(ICell, K) -
                                VertNonLocalFlux(ICell, K + 1));
                           LocalSum += NonLocalTend;
+#endif
                        },
                        Sum);
                    Kokkos::single(Kokkos::PerTeam(Team), [&]() {

@@ -514,6 +514,384 @@ bottomDragUpdate(double TendIn, double EdgeMask, double Coeff, double KE0,
    return toDouble<Scalar>(fromDouble<Scalar>(TendIn) - Term);
 }
 
+//--- 3. computeTracerTendenciesOnly helpers ---------------------------------
+
+/// Non-FCT TracerHorzAdvOnCell low-order boundary flux accumulation
+template <class Scalar>
+XPMATH_INLINE_FUNCTION void
+tracerHorzAdvLowOrderAccum(Scalar &FlxTmp, double FluxThick, double NormVel,
+                           double DvEdge, int MaskHighOrder, double T0,
+                           double T1) {
+   const Scalar NormalThicknessFlux =
+       fromDouble<Scalar>(FluxThick) * fromDouble<Scalar>(NormVel);
+   const Scalar TracerWgt =
+       scalePow2(fromDouble<Scalar>(DvEdge), 0.5f) * NormalThicknessFlux;
+   const Scalar MaskLow =
+       Scalar(1.0f) - Scalar(static_cast<float>(MaskHighOrder));
+   FlxTmp = FlxTmp + TracerWgt * MaskLow *
+                         (fromDouble<Scalar>(T1) + fromDouble<Scalar>(T0));
+}
+
+/// Non-FCT TracerHorzAdvOnCell high-order stencil flux accumulation
+template <class Scalar>
+XPMATH_INLINE_FUNCTION void
+tracerHorzAdvHighOrderAccum(Scalar &FlxTmp, double FluxThick, double NormVel,
+                            double AdvCoef, double AdvCoef3rd,
+                            double Coef3rdOrder, int MaskHighOrder,
+                            double TCell) {
+   const Scalar NormalThicknessFlux =
+       fromDouble<Scalar>(FluxThick) * fromDouble<Scalar>(NormVel);
+   const Scalar TracerWgt =
+       (fromDouble<Scalar>(AdvCoef) +
+        fromDouble<Scalar>(Coef3rdOrder) * xpSignOf<Scalar>(NormalThicknessFlux) *
+            fromDouble<Scalar>(AdvCoef3rd)) *
+       NormalThicknessFlux;
+   FlxTmp = FlxTmp + TracerWgt * fromDouble<Scalar>(TCell) *
+                         Scalar(static_cast<float>(MaskHighOrder));
+}
+
+/// Non-FCT TracerHorzAdvOnCell cell divergence accumulation
+template <class Scalar>
+XPMATH_INLINE_FUNCTION void
+tracerHorzAdvDivAccum(Scalar &TendTmp, double EdgeSign, double HighOrderFlx,
+                      Scalar InvAreaCell) {
+   TendTmp = TendTmp + fromDouble<Scalar>(EdgeSign) *
+                           fromDouble<Scalar>(HighOrderFlx) * InvAreaCell;
+}
+
+/// FCTProvisionaLayerThicknesses: accumulate one edge into HProv
+template <class Scalar>
+XPMATH_INLINE_FUNCTION void
+fctProvThickEdgeAccum(Scalar &HProvVal, Scalar InvAreaCellDt, double DvEdge,
+                      double EdgeSign, double FluxThick, double NormVel) {
+   const Scalar SignedFactor = InvAreaCellDt * fromDouble<Scalar>(DvEdge) *
+                               fromDouble<Scalar>(EdgeSign);
+   const Scalar NormalThicknessFlux =
+       fromDouble<Scalar>(FluxThick) * fromDouble<Scalar>(NormVel);
+   HProvVal = HProvVal + SignedFactor * NormalThicknessFlux;
+}
+
+/// FCTProvisionaLayerThicknesses: finalize HProvInv and HNewInv
+template <class Scalar>
+XPMATH_INLINE_FUNCTION void
+fctProvThickFinalize(Scalar HProvVal, double Dt, double WTop, double WBot,
+                     double &HProvOut, double &HProvInvOut,
+                     double &HNewInvOut) {
+   const Scalar DtS = fromDouble<Scalar>(Dt);
+   HProvOut         = toDouble<Scalar>(HProvVal);
+   HProvInvOut      = toDouble<Scalar>(Scalar(1.0f) / HProvVal);
+   const Scalar HNew =
+       HProvVal - DtS * fromDouble<Scalar>(WTop) + DtS * fromDouble<Scalar>(WBot);
+   HNewInvOut = toDouble<Scalar>(Scalar(1.0f) / HNew);
+}
+
+/// FCTHighAndLowOrderFlux: high-order stencil accumulation
+template <class Scalar>
+XPMATH_INLINE_FUNCTION double
+fctHighOrderStencilAccum(double HighOrderFlxIn, double FluxThick,
+                         double NormVel, Scalar Coef1, Scalar Coef3,
+                         double TracerCurVal, int MaskHighOrder) {
+   const Scalar NormalThicknessFlux =
+       fromDouble<Scalar>(FluxThick) * fromDouble<Scalar>(NormVel);
+   const Scalar TracerWgt =
+       NormalThicknessFlux *
+       (Coef1 + Coef3 * xpSignOf<Scalar>(NormalThicknessFlux));
+   const Scalar Out = fromDouble<Scalar>(HighOrderFlxIn) +
+                      TracerWgt * fromDouble<Scalar>(TracerCurVal) *
+                          Scalar(static_cast<float>(MaskHighOrder));
+   return toDouble<Scalar>(Out);
+}
+
+/// FCTHighAndLowOrderFlux: 2nd-order blend, upwind low-order flux, remainder
+template <class Scalar>
+XPMATH_INLINE_FUNCTION void
+fctHighAndLowOrderFinalize(double HighOrderFlxIn, double FluxThick,
+                           double NormVel, double DvEdge, int MaskHighOrder,
+                           double T1, double T2, double &LowOrderFlxOut,
+                           double &HighOrderFlxOut) {
+   const Scalar Zero(0.0f);
+   const Scalar NormalThicknessFlux =
+       fromDouble<Scalar>(FluxThick) * fromDouble<Scalar>(NormVel);
+   const Scalar Dv  = fromDouble<Scalar>(DvEdge);
+   const Scalar T1S = fromDouble<Scalar>(T1);
+   const Scalar T2S = fromDouble<Scalar>(T2);
+   const Scalar MaskLow =
+       Scalar(1.0f) - Scalar(static_cast<float>(MaskHighOrder));
+   const Scalar TracerWeight =
+       MaskLow * scalePow2(Dv, 0.5f) * NormalThicknessFlux;
+   const Scalar Low = Dv * (xpMax<Scalar>(Zero, NormalThicknessFlux) * T1S +
+                            xpMin<Scalar>(Zero, NormalThicknessFlux) * T2S);
+   const Scalar High =
+       fromDouble<Scalar>(HighOrderFlxIn) + TracerWeight * (T1S + T2S) - Low;
+   LowOrderFlxOut  = toDouble<Scalar>(Low);
+   HighOrderFlxOut = toDouble<Scalar>(High);
+}
+
+/// FCTFluxInOut: edge accumulation into WorkTend, FlxOut, FlxIn
+template <class Scalar>
+XPMATH_INLINE_FUNCTION void
+fctFluxInOutEdgeAccum(double WorkTendIn, double FlxOutIn, double FlxInIn,
+                      Scalar SignedFactor, double LowFlx, double HighFlx,
+                      double &WorkTendOut, double &FlxOutOut,
+                      double &FlxInOut) {
+   const Scalar Zero(0.0f);
+   const Scalar SFHigh = SignedFactor * fromDouble<Scalar>(HighFlx);
+   WorkTendOut = toDouble<Scalar>(fromDouble<Scalar>(WorkTendIn) +
+                                  SignedFactor * fromDouble<Scalar>(LowFlx));
+   FlxOutOut = toDouble<Scalar>(fromDouble<Scalar>(FlxOutIn) +
+                                xpMin<Scalar>(Zero, SFHigh));
+   FlxInOut  = toDouble<Scalar>(fromDouble<Scalar>(FlxInIn) +
+                               xpMax<Scalar>(Zero, SFHigh));
+}
+
+/// FCTFluxInOut: compute clamped FCT limiter factors FlxIn and FlxOut
+template <class Scalar>
+XPMATH_INLINE_FUNCTION void
+fctFluxInOutLimiters(double TracerCurVal, double LayerThick, double WorkTendVal,
+                     double HProvInvVal, double FlxOutVal, double FlxInVal,
+                     double TracerMinVal, double TracerMaxVal, double Dt,
+                     double EpsVal, double &FlxInOut, double &FlxOutOut) {
+   const Scalar Zero(0.0f);
+   const Scalar One(1.0f);
+   const Scalar DtS      = fromDouble<Scalar>(Dt);
+   const Scalar HProvInv = fromDouble<Scalar>(HProvInvVal);
+   const Scalar EpsS     = fromDouble<Scalar>(EpsVal);
+
+   const Scalar TracerUpwindNew =
+       (fromDouble<Scalar>(TracerCurVal) * fromDouble<Scalar>(LayerThick) +
+        DtS * fromDouble<Scalar>(WorkTendVal)) *
+       HProvInv;
+   const Scalar TracerMinNew =
+       TracerUpwindNew + DtS * fromDouble<Scalar>(FlxOutVal) * HProvInv;
+   const Scalar TracerMaxNew =
+       TracerUpwindNew + DtS * fromDouble<Scalar>(FlxInVal) * HProvInv;
+
+   const Scalar ScaleFactorIn =
+       (fromDouble<Scalar>(TracerMaxVal) - TracerUpwindNew) /
+       (TracerMaxNew - TracerUpwindNew + EpsS);
+   FlxInOut = toDouble<Scalar>(
+       xpMin<Scalar>(One, xpMax<Scalar>(Zero, ScaleFactorIn)));
+
+   const Scalar ScaleFactorOut =
+       (TracerUpwindNew - fromDouble<Scalar>(TracerMinVal)) /
+       (TracerUpwindNew - TracerMinNew + EpsS);
+   FlxOutOut = toDouble<Scalar>(
+       xpMin<Scalar>(One, xpMax<Scalar>(Zero, ScaleFactorOut)));
+}
+
+/// FCTRescaleHighOrderFlux: rescale edge high-order flux by cell limiters
+template <class Scalar>
+XPMATH_INLINE_FUNCTION double
+fctRescaleHighOrderFlux(double HighOrderFlxIn, double FlxOut1, double FlxIn2,
+                        double FlxIn1, double FlxOut2) {
+   const Scalar Zero(0.0f);
+   const Scalar H = fromDouble<Scalar>(HighOrderFlxIn);
+   const Scalar Res =
+       xpMax<Scalar>(Zero, H) *
+           xpMin<Scalar>(fromDouble<Scalar>(FlxOut1),
+                         fromDouble<Scalar>(FlxIn2)) +
+       xpMin<Scalar>(Zero, H) *
+           xpMin<Scalar>(fromDouble<Scalar>(FlxIn1),
+                         fromDouble<Scalar>(FlxOut2));
+   return toDouble<Scalar>(Res);
+}
+
+/// FCTAccumulateHighOrderFlux: accumulate scaled high-order flux into WorkTend
+template <class Scalar>
+XPMATH_INLINE_FUNCTION double
+fctAccumHighOrderEdge(double WorkTendIn, Scalar SignedFactor, double HighFlx) {
+   return toDouble<Scalar>(fromDouble<Scalar>(WorkTendIn) +
+                           SignedFactor * fromDouble<Scalar>(HighFlx));
+}
+
+/// FCTAccumulateHighOrderFlux: update provisional TracerCur and TracerTend
+template <class Scalar>
+XPMATH_INLINE_FUNCTION void
+fctAccumHighOrderFinalize(double TracerCurIn, double LayerThick, double Dt,
+                          double WorkTendVal, double HProvInvVal,
+                          double TracerTendIn, double &TracerCurOut,
+                          double &TracerTendOut) {
+   const Scalar WT = fromDouble<Scalar>(WorkTendVal);
+   TracerCurOut = toDouble<Scalar>(
+       (fromDouble<Scalar>(TracerCurIn) * fromDouble<Scalar>(LayerThick) +
+        fromDouble<Scalar>(Dt) * WT) *
+       fromDouble<Scalar>(HProvInvVal));
+   TracerTendOut = toDouble<Scalar>(fromDouble<Scalar>(TracerTendIn) + WT);
+}
+
+/// FCTComputeBudgetAdvectionEdgeFlux
+template <class Scalar>
+XPMATH_INLINE_FUNCTION double
+fctBudgetEdgeFlux(double LowFlx, double HighFlx, double DvEdge) {
+   return toDouble<Scalar>(
+       (fromDouble<Scalar>(LowFlx) + fromDouble<Scalar>(HighFlx)) /
+       fromDouble<Scalar>(DvEdge));
+}
+
+/// Tend:ProvTracers update: (Tracer * H + Dt * Tend) / ProvH
+template <class Scalar>
+XPMATH_INLINE_FUNCTION double
+provTracerUpdate(double TracerVal, double PseudoThick, double Dt,
+                 double TracerTendVal, double ProvPseudoThick) {
+   const Scalar Num =
+       fromDouble<Scalar>(TracerVal) * fromDouble<Scalar>(PseudoThick) +
+       fromDouble<Scalar>(Dt) * fromDouble<Scalar>(TracerTendVal);
+   return toDouble<Scalar>(Num / fromDouble<Scalar>(ProvPseudoThick));
+}
+
+/// TracerDiffOnCell: edge geometric factor MeshScalingDel2 * DvEdge / DcEdge
+template <class Scalar>
+XPMATH_INLINE_FUNCTION Scalar tracerDiffEdgeFactor(double MeshScale,
+                                                   double DvEdge,
+                                                   double DcEdge) {
+   return fromDouble<Scalar>(MeshScale) * fromDouble<Scalar>(DvEdge) /
+          fromDouble<Scalar>(DcEdge);
+}
+
+/// TracerDiffOnCell: accumulate one edge contribution
+template <class Scalar>
+XPMATH_INLINE_FUNCTION void
+tracerDiffAccum(Scalar &DiffTmp, double EdgeMask, double EdgeSign, Scalar RTemp,
+                double MeanThickEdge, double T0, double T1) {
+   if (EdgeMask == 0.0)
+      return;
+   const Scalar TracerGrad = fromDouble<Scalar>(T1) - fromDouble<Scalar>(T0);
+   DiffTmp = DiffTmp - fromDouble<Scalar>(EdgeMask) *
+                           fromDouble<Scalar>(EdgeSign) * RTemp *
+                           fromDouble<Scalar>(MeanThickEdge) * TracerGrad;
+}
+
+/// TracerDiffOnCell: finalize Tend += EddyDiff2 * DiffTmp * InvAreaCell
+template <class Scalar>
+XPMATH_INLINE_FUNCTION double tracerDiffStore(double TendIn, double EddyDiff2,
+                                              Scalar DiffTmp,
+                                              Scalar InvAreaCell) {
+   return toDouble<Scalar>(fromDouble<Scalar>(TendIn) +
+                           fromDouble<Scalar>(EddyDiff2) * DiffTmp *
+                               InvAreaCell);
+}
+
+/// TracerHyperDiffOnCell: accumulate one edge contribution
+template <class Scalar>
+XPMATH_INLINE_FUNCTION void
+tracerHyperDiffAccum(Scalar &HypTmp, double EdgeMask, double EdgeSign,
+                     Scalar RTemp, double Del2T0, double Del2T1) {
+   if (EdgeMask == 0.0)
+      return;
+   const Scalar Del2TrGrad =
+       fromDouble<Scalar>(Del2T1) - fromDouble<Scalar>(Del2T0);
+   HypTmp = HypTmp - fromDouble<Scalar>(EdgeMask) *
+                         fromDouble<Scalar>(EdgeSign) * RTemp * Del2TrGrad;
+}
+
+/// TracerHyperDiffOnCell: finalize Tend -= EddyDiff4 * HypTmp * InvAreaCell
+template <class Scalar>
+XPMATH_INLINE_FUNCTION double
+tracerHyperDiffStore(double TendIn, double EddyDiff4, Scalar HypTmp,
+                     Scalar InvAreaCell) {
+   return toDouble<Scalar>(fromDouble<Scalar>(TendIn) -
+                           fromDouble<Scalar>(EddyDiff4) * HypTmp *
+                               InvAreaCell);
+}
+
+/// SurfaceTracerRestoringOnCell update
+template <class Scalar>
+XPMATH_INLINE_FUNCTION double
+surfaceTracerRestoringUpdate(double TendIn, double PistonVel, double Climo,
+                             double TracerVal) {
+   const Scalar Term = fromDouble<Scalar>(PistonVel) *
+                       (fromDouble<Scalar>(Climo) -
+                        fromDouble<Scalar>(TracerVal));
+   return toDouble<Scalar>(fromDouble<Scalar>(TendIn) + Term);
+}
+
+/// KPPNonLocalTracerFluxOnCell update
+template <class Scalar>
+XPMATH_INLINE_FUNCTION double
+kppNonLocalTracerUpdate(double TendIn, double SfcFlux, double VertNlfK,
+                        double VertNlfKp1) {
+   const Scalar Term =
+       fromDouble<Scalar>(SfcFlux) *
+       (fromDouble<Scalar>(VertNlfK) - fromDouble<Scalar>(VertNlfKp1));
+   return toDouble<Scalar>(fromDouble<Scalar>(TendIn) + Term);
+}
+
+/// SfcTracerForcingOnCell temperature pathway
+template <class Scalar>
+XPMATH_INLINE_FUNCTION void sfcTracerForcingTemp(
+    double TendIn, double CtTop, double CtLim, double Cp0SwVal,
+    double LatIceVal, double HFluxFacVal, double LwUp, double LwDown,
+    double SwFlux, double Sensible, double SeaIceHeat, double Rain,
+    double RiverRunoff, double LatentEvap, double Evap, double Snow,
+    double IceRunoff, double &TendOut, double &SfcFluxOut,
+    double &ExtraEnergyOut) {
+   const Scalar PotEnthalpyIce = -fromDouble<Scalar>(LatIceVal);
+   const Scalar Cp0            = fromDouble<Scalar>(Cp0SwVal);
+   const Scalar CtTopS         = fromDouble<Scalar>(CtTop);
+   const Scalar PotEnthalpyFwIn =
+       Cp0 * xpMax<Scalar>(fromDouble<Scalar>(CtLim), CtTopS);
+   const Scalar PotEnthalpyFwOut = Cp0 * CtTopS;
+
+   const Scalar RainRiver =
+       (fromDouble<Scalar>(Rain) + fromDouble<Scalar>(RiverRunoff)) *
+       PotEnthalpyFwIn;
+   const Scalar EvapEnth = fromDouble<Scalar>(Evap) * PotEnthalpyFwOut;
+   const Scalar SnowIce =
+       fromDouble<Scalar>(Snow) + fromDouble<Scalar>(IceRunoff);
+
+   const Scalar HeatFlux =
+       fromDouble<Scalar>(LwUp) + fromDouble<Scalar>(LwDown) +
+       fromDouble<Scalar>(SwFlux) + fromDouble<Scalar>(Sensible) +
+       fromDouble<Scalar>(SeaIceHeat) + RainRiver +
+       fromDouble<Scalar>(LatentEvap) + EvapEnth + SnowIce * PotEnthalpyIce;
+
+   const Scalar TempFlux = HeatFlux * fromDouble<Scalar>(HFluxFacVal);
+   TendOut               = toDouble<Scalar>(fromDouble<Scalar>(TendIn) + TempFlux);
+   SfcFluxOut            = toDouble<Scalar>(TempFlux);
+   ExtraEnergyOut        = toDouble<Scalar>(
+       RainRiver + EvapEnth +
+       SnowIce * (PotEnthalpyIce + fromDouble<Scalar>(LatIceVal)));
+}
+
+/// SfcTracerForcingOnCell salinity pathway
+template <class Scalar>
+XPMATH_INLINE_FUNCTION void
+sfcTracerForcingSalt(double TendIn, double SeaIceSalt, double SFluxFacVal,
+                     double &TendOut, double &SfcFluxOut) {
+   const Scalar SaltFlux =
+       fromDouble<Scalar>(SeaIceSalt) * fromDouble<Scalar>(SFluxFacVal);
+   TendOut    = toDouble<Scalar>(fromDouble<Scalar>(TendIn) + SaltFlux);
+   SfcFluxOut = toDouble<Scalar>(SaltFlux);
+}
+
+/// PenetratingShortwaveOnCell: flux at interior interface K
+template <class Scalar>
+XPMATH_INLINE_FUNCTION Scalar
+penetratingShortwaveInterfaceFlux(double SurfaceFlux, double GeomZK,
+                                  double ZSurface, double NearIrFraction,
+                                  double NearIrCoeff, double RedFraction,
+                                  double Kr, double BlueFraction, double Kb) {
+   const Scalar Depth = xpAbs<Scalar>(fromDouble<Scalar>(GeomZK) -
+                                      fromDouble<Scalar>(ZSurface));
+   const Scalar Atten =
+       fromDouble<Scalar>(NearIrFraction) *
+           xpExp<Scalar>(-fromDouble<Scalar>(NearIrCoeff) * Depth) +
+       fromDouble<Scalar>(RedFraction) *
+           xpExp<Scalar>(-fromDouble<Scalar>(Kr) * Depth) +
+       fromDouble<Scalar>(BlueFraction) *
+           xpExp<Scalar>(-fromDouble<Scalar>(Kb) * Depth);
+   return fromDouble<Scalar>(SurfaceFlux) * Atten;
+}
+
+/// PenetratingShortwaveOnCell: deposit flux divergence into Tend
+template <class Scalar>
+XPMATH_INLINE_FUNCTION double
+penetratingShortwaveDeposit(double TendIn, Scalar FluxK, Scalar FluxKp1,
+                            double HFluxFacVal) {
+   const Scalar Term = (FluxK - FluxKp1) * fromDouble<Scalar>(HFluxFacVal);
+   return toDouble<Scalar>(fromDouble<Scalar>(TendIn) + Term);
+}
+
 } // namespace TendenciesXp
 } // namespace OMEGA
 #endif
