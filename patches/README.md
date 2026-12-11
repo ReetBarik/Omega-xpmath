@@ -3,12 +3,17 @@
 Applied on top of upstream Omega at the commit pinned in `../pins.env`
 (`APPLY_PATCH=1 scripts/00_fetch_omega.sh`, or `git apply` by hand). Plain `git diff` output.
 
-## 0001-xpmath-eos.patch
+## 0001-xpmath-kernels.patch
 
-Optional float-float (xpmath `xp::FloatFloat` / `xp::FloatFloatFast`) arithmetic for the three TEOS-10
-EOS kernels (`Teos10Eos::operator()`, `Teos10Eos::calcSpecVolAndDerivsOnCells`,
-`Teos10BruntVaisalaFreqSq::operator()`). Stored arrays stay double. Linear/Constant EOS, `Eos.cpp` and every
-existing `Real` helper (used by KPPMix, EosTest, ...) are unchanged.
+One cumulative patch against Omega `d70bcaa`. It grows as kernel families are added. Today it covers the
+TEOS-10 EOS kernels and the VertMix kernels. The earlier EOS-only patch is superseded by this one.
+
+Optional float-float (xpmath `xp::FloatFloat` / `xp::FloatFloatFast`) arithmetic for the three TEOS-10 EOS
+kernels (`Teos10Eos::operator()`, `Teos10Eos::calcSpecVolAndDerivsOnCells`,
+`Teos10BruntVaisalaFreqSq::operator()`) and for the VertMix kernels (`src/ocn/VertMixXpmath.h` holds the
+Scalar-templated helpers). Stored arrays stay double. Linear/Constant EOS, `Eos.cpp`, and the existing `Real`
+code paths (used by KPPMix, EosTest, ...) are unchanged; the xpmath paths are compiled only with
+`OMEGA_ENABLE_XPMATH=ON`.
 
 ```
 cmake ... -DOMEGA_ENABLE_XPMATH=ON -DOMEGA_XPMATH_ROOT=<xpmath install> -DOMEGA_XPMATH_TIER=ff|ff_fast

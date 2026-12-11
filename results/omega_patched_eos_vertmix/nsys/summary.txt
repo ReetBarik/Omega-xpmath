@@ -1,0 +1,54 @@
+rounds per variant: {'baseline': 3, 'ff': 3, 'ff_fast': 3} (medians; min..max over rounds in parentheses)
+profiled steps per round: 50 (60-step run, first 9 steps skipped as warm-up)
+
+=== VertMix & EOS kernels: per-launch duration [us] ===
+kernel                                       lnch/st |               baseline |                     ff |                ff_fast
+OMEGA::VertMix::applyVelVertMixImplicit          1.0 |   845.3 (845.1..845.5) |   250.1 (250.0..250.1) |   230.4 (230.4..230.5)
+OMEGA::VertMix::applyTracerVertMixImplicit       2.0 |   259.1 (259.0..259.2) |      63.8 (63.7..63.8) |      57.7 (57.7..57.7)
+OMEGA::VertMix::computeVertMix                   6.0 |      37.7 (37.6..37.8) |      19.9 (19.9..19.9) |      19.4 (19.4..19.4)
+OMEGA::VertMix::VertMixImplicit                  2.0 |      39.5 (39.5..39.5) |      43.5 (43.5..43.5) |      42.1 (42.0..42.1)
+OMEGA::Eos::computeSpecVolAndDerivs              4.0 |   233.5 (233.4..233.6) |   116.3 (116.0..116.4) |      79.0 (78.9..79.0)
+OMEGA::Eos::computeBruntVaisalaFreqSq            5.0 |   167.8 (167.7..167.8) |      76.8 (76.8..76.9) |      57.1 (57.0..57.1)
+OMEGA::Eos::computeSpecVolDisp                   5.0 |   107.8 (107.8..107.8) |      51.5 (51.4..51.5) |      34.5 (34.5..34.5)
+
+=== VertMix & EOS kernels: cumulative 50-step time [ms] ===
+kernel                                       |               baseline |                     ff |                ff_fast
+OMEGA::VertMix::applyVelVertMixImplicit      |   42.27 (42.26..42.27) |   12.51 (12.50..12.51) |   11.52 (11.52..11.53)
+OMEGA::VertMix::applyTracerVertMixImplicit   |   25.91 (25.90..25.91) |      6.38 (6.38..6.38) |      5.77 (5.76..5.78)
+OMEGA::VertMix::computeVertMix               |   11.30 (11.29..11.33) |      5.97 (5.97..5.97) |      5.82 (5.82..5.83)
+OMEGA::VertMix::VertMixImplicit              |      3.95 (3.95..3.95) |      4.36 (4.35..4.36) |      4.21 (4.21..4.21)
+OMEGA::Eos::computeSpecVolAndDerivs          |   46.70 (46.67..46.72) |   23.27 (23.20..23.27) |   15.79 (15.77..15.80)
+OMEGA::Eos::computeBruntVaisalaFreqSq        |   41.94 (41.92..41.95) |   19.21 (19.20..19.22) |   14.27 (14.25..14.28)
+OMEGA::Eos::computeSpecVolDisp               |   26.94 (26.94..26.95) |   12.87 (12.86..12.87) |      8.63 (8.62..8.63)
+
+=== Per-kernel speedup vs baseline FP64 (median; min..max across 3 rounds) ===
+  OMEGA::VertMix::applyVelVertMixImplicit       ff  3.38x (3.38..3.38x)   ff_fast  3.67x (3.67..3.67x)
+  OMEGA::VertMix::applyTracerVertMixImplicit    ff  4.07x (4.06..4.07x)   ff_fast  4.49x (4.49..4.50x)
+  OMEGA::VertMix::computeVertMix                ff  1.89x (1.89..1.90x)   ff_fast  1.94x (1.94..1.95x)
+  OMEGA::VertMix::VertMixImplicit               ff  0.91x (0.91..0.91x)   ff_fast  0.94x (0.94..0.94x)
+  OMEGA::Eos::computeSpecVolAndDerivs           ff  2.01x (2.01..2.01x)   ff_fast  2.96x (2.95..2.96x)
+  OMEGA::Eos::computeBruntVaisalaFreqSq         ff  2.18x (2.18..2.18x)   ff_fast  2.94x (2.94..2.94x)
+  OMEGA::Eos::computeSpecVolDisp                ff  2.09x (2.09..2.10x)   ff_fast  3.12x (3.12..3.12x)
+
+=== Family & whole-step summary (per step [us] and cumulative 50-step [ms]) ===
+  Step wall (total)                      [us/step]: base 9091.1 (9084.7..9109.7) | ff 6801.7 (6787.0..6819.2) | ff_fast 6404.6 (6398.2..6410.3)
+                                         [ms/50st]: base 454.56 (454.24..455.49) | ff 340.08 (339.35..340.96) | ff_fast 320.23 (319.91..320.51)
+                                         speedup : ff 1.337x (1.336..1.339x) | ff_fast 1.419x (1.418..1.424x)
+  GPU busy (all kernels)                 [us/step]: base 7988.9 (7988.4..7989.4) | ff 5700.1 (5698.0..5700.6) | ff_fast 5329.6 (5329.2..5331.0)
+                                         [ms/50st]: base 399.44 (399.42..399.47) | ff 285.00 (284.90..285.03) | ff_fast 266.48 (266.46..266.55)
+                                         speedup : ff 1.402x (1.401..1.402x) | ff_fast 1.499x (1.499..1.499x)
+  EOS family (18 launches/step)          [us/step]: base 2326.9 (2326.0..2327.2) | ff 1122.1 (1120.9..1122.1) | ff_fast   788.6 (788.5..789.2)
+                                         [ms/50st]: base 116.34 (116.30..116.36) | ff   56.10 (56.05..56.10) | ff_fast   39.43 (39.42..39.46)
+                                         speedup : ff 2.074x (2.074..2.075x) | ff_fast 2.951x (2.949..2.951x)
+  VertMix family (11 launches/step)      [us/step]: base 1668.6 (1668.4..1669.1) | ff   584.2 (584.0..584.2) | ff_fast   546.3 (546.3..546.5)
+                                         [ms/50st]: base   83.43 (83.42..83.45) | ff   29.21 (29.20..29.21) | ff_fast   27.31 (27.31..27.32)
+                                         speedup : ff 2.856x (2.856..2.857x) | ff_fast 3.054x (3.053..3.055x)
+  EOS + VertMix (29 launches/step)       [us/step]: base 3995.8 (3994.4..3996.0) | ff 1706.1 (1705.1..1706.3) | ff_fast 1334.9 (1334.8..1335.7)
+                                         [ms/50st]: base 199.79 (199.72..199.80) | ff   85.31 (85.25..85.31) | ff_fast   66.75 (66.74..66.78)
+                                         speedup : ff 2.342x (2.342..2.343x) | ff_fast 2.993x (2.992..2.994x)
+  Other GPU kernels (95 launches/step)   [us/step]: base 3993.1 (3992.4..3995.0) | ff 3994.0 (3992.9..3994.3) | ff_fast 3994.8 (3994.3..3995.3)
+                                         [ms/50st]: base 199.66 (199.62..199.75) | ff 199.70 (199.64..199.72) | ff_fast 199.74 (199.72..199.76)
+  Host/launch idle gap                   [us/step]: base 1101.7 (1095.8..1121.3) | ff 1101.6 (1089.0..1118.6) | ff_fast 1073.6 (1068.6..1081.1)
+                                         [ms/50st]: base   55.09 (54.79..56.07) | ff   55.08 (54.45..55.93) | ff_fast   53.68 (53.43..54.06)
+  Everything else (wall - EOS - VertMix) [us/step]: base 5096.7 (5088.9..5113.7) | ff 5095.6 (5081.9..5112.9) | ff_fast 5068.9 (5063.4..5075.4)
+                                         [ms/50st]: base 254.84 (254.45..255.69) | ff 254.78 (254.09..255.64) | ff_fast 253.45 (253.17..253.77)

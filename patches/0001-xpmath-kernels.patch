@@ -1,0 +1,2105 @@
+diff --git a/components/omega/src/CMakeLists.txt b/components/omega/src/CMakeLists.txt
+index 3f6166c841..3cb9c81c7d 100644
+--- a/components/omega/src/CMakeLists.txt
++++ b/components/omega/src/CMakeLists.txt
+@@ -52,6 +52,31 @@ if(OMEGA_SINGLE_PRECISION)
+   )
+ endif()
+ 
++# Optional: TEOS-10 EOS kernels in xpmath float-float (see ocn/EosXpmath.h).
++# Only the Kokkos-free xp/ headers are used, from an external xpmath install.
++option(OMEGA_ENABLE_XPMATH "Compute the TEOS-10 EOS kernels in xpmath float-float" OFF)
++set(OMEGA_XPMATH_ROOT "" CACHE PATH "xpmath install prefix (contains include/xp)")
++set(OMEGA_XPMATH_TIER "ff" CACHE STRING "xpmath tier: ff or ff_fast")
++set_property(CACHE OMEGA_XPMATH_TIER PROPERTY STRINGS ff ff_fast)
++
++if(OMEGA_ENABLE_XPMATH)
++  if(NOT EXISTS "${OMEGA_XPMATH_ROOT}/include/xp/config.hpp")
++    message(FATAL_ERROR "OMEGA_XPMATH_ROOT must contain include/xp/config.hpp")
++  endif()
++  if(NOT OMEGA_XPMATH_TIER STREQUAL "ff" AND NOT OMEGA_XPMATH_TIER STREQUAL "ff_fast")
++    message(FATAL_ERROR "OMEGA_XPMATH_TIER must be ff or ff_fast")
++  endif()
++  string(TOUPPER "${OMEGA_XPMATH_TIER}" _xp_tier)
++  target_include_directories(OmegaLibFlags SYSTEM INTERFACE ${OMEGA_XPMATH_ROOT}/include)
++  target_compile_definitions(
++      OmegaLibFlags
++      INTERFACE
++      OMEGA_ENABLE_XPMATH=1
++      OMEGA_XPMATH_TIER_${_xp_tier}=1
++      XPMATH_ENABLE_DIAGNOSTICS=0
++  )
++endif()
++
+ # Debug builds compile with -g and no -O level, which icpx applies to SYCL
+ # device code as -O0. Unoptimized kernels need so much private memory that
+ # the GPU runtime's per-kernel private allocations fill a whole PVC tile and
+diff --git a/components/omega/src/ocn/Eos.h b/components/omega/src/ocn/Eos.h
+index 9a67a2d706..30e9a06182 100644
+--- a/components/omega/src/ocn/Eos.h
++++ b/components/omega/src/ocn/Eos.h
+@@ -20,6 +20,21 @@
+ #include "VertCoord.h"
+ #include <string>
+ 
++// TEOS-10 kernels in xpmath float-float (see EosXpmath.h). The single
++// precision library keeps Real. EosCompute is the type the three TEOS-10
++// kernels compute in.
++#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
++#define OMEGA_EOS_XPMATH 1
++#include "EosXpmath.h"
++namespace OMEGA {
++using EosXp::EosCompute;
++}
++#else
++namespace OMEGA {
++using EosCompute = Real;
++}
++#endif
++
+ namespace OMEGA {
+ 
+ enum class EosType {
+@@ -71,6 +86,13 @@ class Teos10Eos {
+ 
+       parallelForInner(
+           Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
++#ifdef OMEGA_EOS_XPMATH
++             // Float-float; the pressure level is clamped as in the code below
++             const I4 KP = Kokkos::max(KMin, Kokkos::min(K + KDisp, KMax));
++             SpecVol(ICell, K) = EosXp::specVol(ConservTemp(ICell, K),
++                                                AbsSalinity(ICell, K),
++                                                Pressure(ICell, KP));
++#else
+              Real SpecVolPCoeffs[6];
+ 
+              /// Calculate the local specific volume polynomial pressure
+@@ -96,6 +118,7 @@ class Teos10Eos {
+                 SpecVol(ICell, K) =
+                     calcRefProfile(Pp) + calcDelta(SpecVolPCoeffs, Pp);
+              }
++#endif
+           });
+    }
+ 
+@@ -544,7 +567,11 @@ class Teos10Eos {
+ 
+       parallelForInner(
+           Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
++#ifdef OMEGA_EOS_XPMATH
++             EosXp::specVolAndDerivs(
++#else
+              calcSpecVolAndDerivsAtPoint(
++#endif
+                  ConservTemp(ICell, K), AbsSalinity(ICell, K),
+                  Pressure(ICell, K), SpecVol(ICell, K), SpecVolDCt(ICell, K),
+                  SpecVolDSa(ICell, K), SpecVolDP(ICell, K));
+@@ -884,15 +911,23 @@ class Teos10BruntVaisalaFreqSq {
+                  0.5_Real * (Pressure(ICell, K) + Pressure(ICell, K - 1));
+              Real SpInt =
+                  0.5_Real * (SpecVol(ICell, K) + SpecVol(ICell, K - 1));
++#ifndef OMEGA_EOS_XPMATH
+              Real AlphaInt = calcAlpha(SaInt, CtInt, PInt, SpInt);
+              Real BetaInt  = calcBeta(SaInt, CtInt, PInt, SpInt);
++#endif
+              Real DSa      = AbsSalinity(ICell, K) - AbsSalinity(ICell, K - 1);
+              Real DCt      = ConservTemp(ICell, K) - ConservTemp(ICell, K - 1);
+              Real DP       = Pressure(ICell, K) - Pressure(ICell, K - 1);
+ 
++#ifdef OMEGA_EOS_XPMATH
++             // Float-float from the double averages and (exact) differences
++             BruntVaisalaFreqSq(ICell, K) = EosXp::bruntVaisalaFreqSq(
++                 CtInt, SaInt, PInt, SpInt, DSa, DCt, DP);
++#else
+              BruntVaisalaFreqSq(ICell, K) = Gravity * Gravity *
+                                             (BetaInt * DSa - AlphaInt * DCt) /
+                                             (SpInt * DP);
++#endif
+           });
+    }
+ 
+diff --git a/components/omega/src/ocn/EosXpmath.h b/components/omega/src/ocn/EosXpmath.h
+new file mode 100644
+index 0000000000..0e91eb0a64
+--- /dev/null
++++ b/components/omega/src/ocn/EosXpmath.h
+@@ -0,0 +1,304 @@
++#ifndef OMEGA_EOS_XPMATH_H
++#define OMEGA_EOS_XPMATH_H
++//===-- ocn/EosXpmath.h - TEOS-10 in xpmath float-float ---*- C++ -*-===//
++//
++/// \file
++/// \brief TEOS-10 EOS arithmetic in xpmath float-float
++///
++/// A second copy of the TEOS-10 polynomial helpers of Eos.h (same operation
++/// order) that computes in xp::FloatFloat or xp::FloatFloatFast. Inputs are
++/// doubles converted once on load, results are rounded back to double once on
++/// store; coefficients are float-float pairs from EosXpmathCoeffs.inc. Only
++/// the three TEOS-10 kernels call this; the Real helpers in Eos.h are
++/// unchanged. Needs only the Kokkos-free xp/ headers and the tier macro
++/// OMEGA_XPMATH_TIER_FF or OMEGA_XPMATH_TIER_FF_FAST.
++//
++//===----------------------------------------------------------------------===//
++
++#include <xp/ff_fast.hpp>
++#include <xp/ff_math.hpp>
++
++namespace OMEGA {
++namespace EosXp {
++
++#if defined(OMEGA_XPMATH_TIER_FF_FAST)
++using EosCompute = xp::FloatFloatFast;
++#else
++using EosCompute = xp::FloatFloat;
++#endif
++
++// Coefficient pairs: V000_h, V000_l, ... (see EosXpmathCoeffs.inc)
++#define X(n, h, l)                                                             \
++   inline constexpr float n##_h = h;                                           \
++   inline constexpr float n##_l = l;
++#include "EosXpmathCoeffs.inc"
++#undef X
++#define XC(n) T(n##_h, n##_l)
++
++/// Convert a double to / from float-float; hi + lo is exact in double
++template <class T> XPMATH_INLINE_FUNCTION double toDouble(T F) {
++   return static_cast<double>(F.hi) + static_cast<double>(F.lo);
++}
++
++template <class T> XPMATH_INLINE_FUNCTION T calcNormPressure(T P) {
++   return P * XC(Pa2Db) * XC(PNorm);
++}
++
++/// Specific volume pressure-polynomial coefficients (Teos10Eos::calcPCoeffs)
++template <class T>
++XPMATH_INLINE_FUNCTION void calcPCoeffs(T (&SpecVolPCoeffs)[6], T Ss, T Tt) {
++   SpecVolPCoeffs[5] = XC(V005);
++   SpecVolPCoeffs[4] = XC(V014) * Tt + XC(V104) * Ss + XC(V004);
++   SpecVolPCoeffs[3] = (XC(V023) * Tt + XC(V113) * Ss + XC(V013)) * Tt +
++                       (XC(V203) * Ss + XC(V103)) * Ss + XC(V003);
++   SpecVolPCoeffs[2] =
++       (((XC(V042) * Tt + XC(V132) * Ss + XC(V032)) * Tt +
++         (XC(V222) * Ss + XC(V122)) * Ss + XC(V022)) *
++            Tt +
++        ((XC(V312) * Ss + XC(V212)) * Ss + XC(V112)) * Ss + XC(V012)) *
++           Tt +
++       (((XC(V402) * Ss + XC(V302)) * Ss + XC(V202)) * Ss + XC(V102)) * Ss +
++       XC(V002);
++   SpecVolPCoeffs[1] =
++       ((((XC(V051) * Tt + XC(V141) * Ss + XC(V041)) * Tt +
++          (XC(V231) * Ss + XC(V131)) * Ss + XC(V031)) *
++             Tt +
++         ((XC(V321) * Ss + XC(V221)) * Ss + XC(V121)) * Ss + XC(V021)) *
++            Tt +
++        (((XC(V411) * Ss + XC(V311)) * Ss + XC(V211)) * Ss + XC(V111)) * Ss +
++        XC(V011)) *
++           Tt +
++       ((((XC(V501) * Ss + XC(V401)) * Ss + XC(V301)) * Ss + XC(V201)) * Ss +
++        XC(V101)) *
++           Ss +
++       XC(V001);
++   SpecVolPCoeffs[0] =
++       (((((XC(V060) * Tt + XC(V150) * Ss + XC(V050)) * Tt +
++           (XC(V240) * Ss + XC(V140)) * Ss + XC(V040)) *
++              Tt +
++          ((XC(V330) * Ss + XC(V230)) * Ss + XC(V130)) * Ss + XC(V030)) *
++             Tt +
++         (((XC(V420) * Ss + XC(V320)) * Ss + XC(V220)) * Ss + XC(V120)) * Ss +
++         XC(V020)) *
++            Tt +
++        ((((XC(V510) * Ss + XC(V410)) * Ss + XC(V310)) * Ss + XC(V210)) * Ss +
++         XC(V110)) *
++            Ss +
++        XC(V010)) *
++           Tt +
++       (((((XC(V600) * Ss + XC(V500)) * Ss + XC(V400)) * Ss + XC(V300)) * Ss +
++         XC(V200)) *
++            Ss +
++        XC(V100)) *
++           Ss +
++       XC(V000);
++}
++
++/// Teos10Eos::calcPCoeffsDTt
++template <class T>
++XPMATH_INLINE_FUNCTION void calcPCoeffsDTt(T (&DTtPCoeffs)[5], T Ss, T Tt) {
++   DTtPCoeffs[4] = XC(A004);
++   DTtPCoeffs[3] = XC(A013) * Tt + XC(A103) * Ss + XC(A003);
++   DTtPCoeffs[2] = ((XC(A032) * Tt + XC(A122) * Ss + XC(A022)) * Tt +
++                    (XC(A212) * Ss + XC(A112)) * Ss + XC(A012)) *
++                       Tt +
++                   ((XC(A302) * Ss + XC(A202)) * Ss + XC(A102)) * Ss + XC(A002);
++   DTtPCoeffs[1] = (((XC(A041) * Tt + XC(A131) * Ss + XC(A031)) * Tt +
++                     (XC(A221) * Ss + XC(A121)) * Ss + XC(A021)) *
++                        Tt +
++                    ((XC(A311) * Ss + XC(A211)) * Ss + XC(A111)) * Ss + XC(A011)) *
++                       Tt +
++                   (((XC(A401) * Ss + XC(A301)) * Ss + XC(A201)) * Ss + XC(A101)) *
++                       Ss +
++                   XC(A001);
++   DTtPCoeffs[0] =
++       ((((XC(A050) * Tt + XC(A140) * Ss + XC(A040)) * Tt +
++          (XC(A230) * Ss + XC(A130)) * Ss + XC(A030)) *
++             Tt +
++         ((XC(A320) * Ss + XC(A220)) * Ss + XC(A120)) * Ss + XC(A020)) *
++            Tt +
++        (((XC(A410) * Ss + XC(A310)) * Ss + XC(A210)) * Ss + XC(A110)) * Ss +
++        XC(A010)) *
++           Tt +
++       ((((XC(A500) * Ss + XC(A400)) * Ss + XC(A300)) * Ss + XC(A200)) * Ss +
++        XC(A100)) *
++           Ss +
++       XC(A000);
++}
++
++/// Teos10Eos::calcPCoeffsDSs
++template <class T>
++XPMATH_INLINE_FUNCTION void calcPCoeffsDSs(T (&DSsPCoeffs)[5], T Ss, T Tt) {
++   DSsPCoeffs[4] = XC(B004);
++   DSsPCoeffs[3] = XC(B013) * Tt + XC(B103) * Ss + XC(B003);
++   DSsPCoeffs[2] = ((XC(B032) * Tt + XC(B122) * Ss + XC(B022)) * Tt +
++                    (XC(B212) * Ss + XC(B112)) * Ss + XC(B012)) *
++                       Tt +
++                   ((XC(B302) * Ss + XC(B202)) * Ss + XC(B102)) * Ss + XC(B002);
++   DSsPCoeffs[1] = (((XC(B041) * Tt + XC(B131) * Ss + XC(B031)) * Tt +
++                     (XC(B221) * Ss + XC(B121)) * Ss + XC(B021)) *
++                        Tt +
++                    ((XC(B311) * Ss + XC(B211)) * Ss + XC(B111)) * Ss + XC(B011)) *
++                       Tt +
++                   (((XC(B401) * Ss + XC(B301)) * Ss + XC(B201)) * Ss + XC(B101)) *
++                       Ss +
++                   XC(B001);
++   DSsPCoeffs[0] =
++       ((((XC(B050) * Tt + XC(B140) * Ss + XC(B040)) * Tt +
++          (XC(B230) * Ss + XC(B130)) * Ss + XC(B030)) *
++             Tt +
++         ((XC(B320) * Ss + XC(B220)) * Ss + XC(B120)) * Ss + XC(B020)) *
++            Tt +
++        (((XC(B410) * Ss + XC(B310)) * Ss + XC(B210)) * Ss + XC(B110)) * Ss +
++        XC(B010)) *
++           Tt +
++       ((((XC(B500) * Ss + XC(B400)) * Ss + XC(B300)) * Ss + XC(B200)) * Ss +
++        XC(B100)) *
++           Ss +
++       XC(B000);
++}
++
++/// Teos10Eos::calcDelta
++template <class T>
++XPMATH_INLINE_FUNCTION T calcDelta(const T (&C6)[6], T Pp) {
++   return ((((C6[5] * Pp + C6[4]) * Pp + C6[3]) * Pp + C6[2]) * Pp + C6[1]) *
++              Pp +
++          C6[0];
++}
++
++/// Teos10Eos::calcRefProfile
++template <class T> XPMATH_INLINE_FUNCTION T calcRefProfile(T Pp) {
++   return (((((XC(V05) * Pp + XC(V04)) * Pp + XC(V03)) * Pp + XC(V02)) * Pp +
++            XC(V01)) *
++               Pp +
++           XC(V00)) *
++          Pp;
++}
++
++/// Teos10Eos::calcDeltaDeriv
++template <class T>
++XPMATH_INLINE_FUNCTION T calcDeltaDeriv(const T (&C5)[5], T Pp) {
++   return (((C5[4] * Pp + C5[3]) * Pp + C5[2]) * Pp + C5[1]) * Pp + C5[0];
++}
++
++/// Teos10Eos::calcDeltaDPp
++template <class T>
++XPMATH_INLINE_FUNCTION T calcDeltaDPp(const T (&C6)[6], T Pp) {
++   return (((T(5.0f) * C6[5] * Pp + T(4.0f) * C6[4]) * Pp + T(3.0f) * C6[3]) *
++               Pp +
++           T(2.0f) * C6[2]) *
++              Pp +
++          C6[1];
++}
++
++/// Teos10Eos::calcRefProfileDPp
++template <class T> XPMATH_INLINE_FUNCTION T calcRefProfileDPp(T Pp) {
++   return (((((T(6.0f) * XC(V05) * Pp + T(5.0f) * XC(V04)) * Pp +
++              T(4.0f) * XC(V03)) *
++                 Pp +
++             T(3.0f) * XC(V02)) *
++                Pp +
++            T(2.0f) * XC(V01)) *
++               Pp +
++           XC(V00));
++}
++
++/// Normalized salinity and temperature of the polynomial
++template <class T> XPMATH_INLINE_FUNCTION T calcSs(T Sa) {
++   return xp::sqrt((Sa + XC(DeltaS)) / XC(SaNorm));
++}
++template <class T> XPMATH_INLINE_FUNCTION T calcTt(T Ct) {
++   return Ct / XC(CtNorm);
++}
++
++/// Specific volume at (Ct, Sa, P), all float-float (Teos10Eos::operator())
++template <class T> XPMATH_INLINE_FUNCTION T calcSpecVol(T Ct, T Sa, T P) {
++   T Coeffs[6];
++   calcPCoeffs(Coeffs, calcSs(Sa), calcTt(Ct));
++   const T Pp = calcNormPressure(P);
++   return calcRefProfile(Pp) + calcDelta(Coeffs, Pp);
++}
++
++/// Specific volume and its three derivatives, all float-float
++/// (Teos10Eos::calcSpecVolAndDerivsAtPoint)
++template <class T>
++XPMATH_INLINE_FUNCTION void
++calcSpecVolAndDerivs(T Ct, T Sa, T P, T &SpecVol, T &SpecVolDCt, T &SpecVolDSa,
++                     T &SpecVolDP) {
++   T SpecVolPCoeffs[6];
++   T DTtPCoeffs[5];
++   T DSsPCoeffs[5];
++
++   const T Ss = calcSs(Sa);
++   const T Tt = calcTt(Ct);
++   const T Pp = calcNormPressure(P);
++
++   calcPCoeffs(SpecVolPCoeffs, Ss, Tt);
++   calcPCoeffsDTt(DTtPCoeffs, Ss, Tt);
++   calcPCoeffsDSs(DSsPCoeffs, Ss, Tt);
++
++   SpecVol = calcRefProfile(Pp) + calcDelta(SpecVolPCoeffs, Pp);
++   SpecVolDCt = calcDeltaDeriv(DTtPCoeffs, Pp) / XC(CtNorm);
++   SpecVolDSa = calcDeltaDeriv(DSsPCoeffs, Pp) * T(0.5f) / (XC(SaNorm) * Ss);
++   SpecVolDP  = (calcRefProfileDPp(Pp) * XC(PNorm) +
++                calcDeltaDPp(SpecVolPCoeffs, Pp) * XC(PNorm)) *
++               XC(Pa2Db);
++}
++
++/// Thermal expansion coefficient (Teos10BruntVaisalaFreqSq::calcAlpha)
++template <class T>
++XPMATH_INLINE_FUNCTION T calcAlpha(T Sa, T Ct, T P, T Sp) {
++   T DTtPCoeffs[5];
++   calcPCoeffsDTt(DTtPCoeffs, calcSs(Sa), calcTt(Ct));
++   return calcDeltaDeriv(DTtPCoeffs, calcNormPressure(P)) / (XC(CtNorm) * Sp);
++}
++
++/// Haline contraction coefficient (Teos10BruntVaisalaFreqSq::calcBeta)
++template <class T>
++XPMATH_INLINE_FUNCTION T calcBeta(T Sa, T Ct, T P, T Sp) {
++   T DSsPCoeffs[5];
++   const T Ss = calcSs(Sa);
++   calcPCoeffsDSs(DSsPCoeffs, Ss, calcTt(Ct));
++   return T(-0.5f) * calcDeltaDeriv(DSsPCoeffs, calcNormPressure(P)) /
++          (XC(SaNorm) * Ss * Sp);
++}
++
++//--- double in / double out entry points used by the kernels in Eos.h -------
++
++/// Specific volume; arguments and result are double
++template <class T = EosCompute>
++XPMATH_INLINE_FUNCTION double specVol(double Ct, double Sa, double P) {
++   return toDouble(calcSpecVol(T(Ct), T(Sa), T(P)));
++}
++
++/// Specific volume and derivatives; arguments and results are double
++template <class T = EosCompute>
++XPMATH_INLINE_FUNCTION void
++specVolAndDerivs(double Ct, double Sa, double P, double &SpecVol,
++                 double &SpecVolDCt, double &SpecVolDSa, double &SpecVolDP) {
++   T Sv, DCt, DSa, DP;
++   calcSpecVolAndDerivs(T(Ct), T(Sa), T(P), Sv, DCt, DSa, DP);
++   SpecVol    = toDouble(Sv);
++   SpecVolDCt = toDouble(DCt);
++   SpecVolDSa = toDouble(DSa);
++   SpecVolDP  = toDouble(DP);
++}
++
++/// Squared Brunt-Vaisala frequency from interface values (averages, and the
++/// differences DSa, DCt, DP between the two layers), all given as double
++template <class T = EosCompute>
++XPMATH_INLINE_FUNCTION double
++bruntVaisalaFreqSq(double CtInt, double SaInt, double PInt, double SpInt,
++                   double DSa, double DCt, double DP) {
++   const T Sp = T(SpInt);
++   const T Alpha = calcAlpha(T(SaInt), T(CtInt), T(PInt), Sp);
++   const T Beta  = calcBeta(T(SaInt), T(CtInt), T(PInt), Sp);
++   return toDouble(XC(GravSq) * (Beta * T(DSa) - Alpha * T(DCt)) /
++                   (Sp * T(DP)));
++}
++
++#undef XC
++
++} // namespace EosXp
++} // namespace OMEGA
++#endif
+diff --git a/components/omega/src/ocn/EosXpmathCoeffs.inc b/components/omega/src/ocn/EosXpmathCoeffs.inc
+new file mode 100644
+index 0000000000..dd4f9bab87
+--- /dev/null
++++ b/components/omega/src/ocn/EosXpmathCoeffs.inc
+@@ -0,0 +1,189 @@
++// Generated by scripts/gen_eos_xp_coeffs.py from Eos.h (artifact repo); do not edit by hand.
++// X(name, hi, lo): float-float pair, hi + lo = the decimal value in Eos.h to <= 2^-48 relative.
++// Derived: SaNorm = 40*35.16504/35, CtNorm = 40, DeltaS = 24, PNorm = Pa2Db = 1e-4, GravSq = 9.80665^2.
++X(V000, 0x1.1a5438p-10f, 0x1.183fccp-43f)
++X(V100, -0x1.4577a2p-12f, 0x1.f51308p-46f)
++X(V200, 0x1.5ee554p-11f, 0x1.7541a4p-36f)
++X(V300, -0x1.bde568p-11f, 0x1.a5bdecp-37f)
++X(V400, 0x1.3089cep-11f, -0x1.5b79c6p-37f)
++X(V500, -0x1.ba56cep-13f, 0x1.6cec94p-38f)
++X(V600, 0x1.0bde6ep-15f, 0x1.c3d28p-44f)
++X(V010, -0x1.068f1ap-16f, 0x1.81a722p-41f)
++X(V110, 0x1.25ae8cp-15f, -0x1.f9c75ap-40f)
++X(V210, -0x1.6dae9p-15f, -0x1.ed6cd8p-41f)
++X(V310, 0x1.21ade6p-15f, -0x1.5e6778p-41f)
++X(V410, -0x1.914a8cp-17f, -0x1.f8cedp-44f)
++X(V510, 0x1.742cc4p-20f, 0x1.75ba18p-45f)
++X(V020, 0x1.d1c556p-16f, 0x1.c80b9ap-41f)
++X(V120, -0x1.3a08dcp-15f, 0x1.82859ep-45f)
++X(V220, 0x1.2d3776p-15f, 0x1.4e33e6p-41f)
++X(V320, -0x1.39b5cep-16f, -0x1.791dbap-41f)
++X(V420, 0x1.03024ap-18f, -0x1.283f96p-44f)
++X(V030, -0x1.152dd6p-16f, -0x1.6b51f4p-41f)
++X(V130, 0x1.9506dep-16f, -0x1.31860ap-41f)
++X(V230, -0x1.e1a0c4p-17f, -0x1.bf98aep-42f)
++X(V330, 0x1.32ddc8p-19f, 0x1.eb15d2p-44f)
++X(V040, 0x1.cfcc5ap-18f, -0x1.a99c0ap-43f)
++X(V140, -0x1.25ec48p-17f, -0x1.b98e04p-44f)
++X(V240, 0x1.254a5ap-18f, -0x1.34d6b6p-51f)
++X(V050, -0x1.b064cep-21f, -0x1.585684p-52f)
++X(V150, -0x1.62e6bcp-22f, 0x1.4ac06p-47f)
++X(V060, 0x1.b928dap-23f, 0x1.ce76dcp-48f)
++X(V001, -0x1.199752p-16f, 0x1.6c970ep-41f)
++X(V101, 0x1.970e82p-16f, 0x1.03027ap-41f)
++X(V201, -0x1.23dc3ep-15f, 0x1.33461ep-41f)
++X(V301, 0x1.3a53e2p-15f, -0x1.4d7d6ap-41f)
++X(V401, -0x1.229e5cp-16f, -0x1.90c778p-41f)
++X(V501, 0x1.9f19d4p-19f, 0x1.6936c2p-44f)
++X(V011, 0x1.3679a8p-16f, 0x1.149004p-42f)
++X(V111, -0x1.4109fep-17f, -0x1.80b9bep-44f)
++X(V211, 0x1.747b72p-17f, -0x1.90d834p-44f)
++X(V311, -0x1.4a556ep-17f, -0x1.43cb34p-44f)
++X(V411, 0x1.5bbf6cp-19f, -0x1.cab89ep-45f)
++X(V021, -0x1.8924e2p-17f, -0x1.e44deap-42f)
++X(V121, -0x1.fc7cep-23f, -0x1.e3a2e2p-49f)
++X(V221, 0x1.8908dp-19f, -0x1.97121ap-46f)
++X(V321, -0x1.062222p-21f, -0x1.f89096p-47f)
++X(V031, 0x1.0a04b4p-17f, 0x1.85f838p-42f)
++X(V131, -0x1.cfd70ap-19f, -0x1.8f8102p-44f)
++X(V231, 0x1.53e572p-22f, -0x1.4b6cf6p-47f)
++X(V041, -0x1.c9b63ap-19f, 0x1.545ac8p-44f)
++X(V141, 0x1.5bcde2p-20f, 0x1.f3e488p-45f)
++X(V051, 0x1.106414p-21f, 0x1.a4b358p-46f)
++X(V002, 0x1.9b06bp-19f, 0x1.84a6f8p-44f)
++X(V102, -0x1.39fc64p-21f, -0x1.07bfaap-46f)
++X(V202, -0x1.42f166p-18f, -0x1.3030fep-46f)
++X(V302, 0x1.4a996p-18f, -0x1.a811c6p-44f)
++X(V402, -0x1.de22f6p-20f, 0x1.5b599cp-45f)
++X(V012, -0x1.3b0bd6p-20f, 0x1.d28c3cp-48f)
++X(V112, -0x1.75ca6cp-18f, 0x1.869cb6p-43f)
++X(V212, 0x1.6e8dbcp-18f, -0x1.3b399ap-43f)
++X(V312, -0x1.6b92fp-20f, 0x1.5370f2p-45f)
++X(V022, 0x1.1df386p-19f, -0x1.128ab6p-44f)
++X(V122, 0x1.a43c08p-22f, -0x1.a9aeaap-49f)
++X(V222, -0x1.60e424p-21f, -0x1.dd3f2ep-48f)
++X(V032, -0x1.ef582ap-22f, 0x1.d66082p-47f)
++X(V132, 0x1.0ab24cp-27f, -0x1.ce063cp-54f)
++X(V042, -0x1.101944p-24f, -0x1.6691bp-49f)
++X(V003, -0x1.98fa14p-22f, 0x1.876a64p-48f)
++X(V103, 0x1.85e0bp-22f, -0x1.557478p-48f)
++X(V203, 0x1.1fb306p-26f, -0x1.12b7d8p-53f)
++X(V013, -0x1.8834acp-22f, 0x1.9fa9f2p-49f)
++X(V113, -0x1.2515d6p-22f, -0x1.502448p-47f)
++X(V023, 0x1.341eb4p-22f, 0x1.73ec96p-50f)
++X(V004, 0x1.7b418ap-24f, 0x1.40b2a2p-53f)
++X(V104, -0x1.dec3fp-24f, -0x1.606872p-49f)
++X(V014, 0x1.51bc6p-22f, -0x1.d02a92p-47f)
++X(V005, 0x1.232858p-28f, 0x1.faaa62p-54f)
++X(V00, -0x1.713982p-15f, -0x1.27d832p-42f)
++X(V01, 0x1.d09c4p-18f, -0x1.6e0f36p-43f)
++X(V02, -0x1.92ada4p-21f, -0x1.1dc3aep-47f)
++X(V03, 0x1.2436dap-26f, 0x1.202bfp-51f)
++X(V04, -0x1.221154p-26f, -0x1.b5ad6cp-52f)
++X(V05, 0x1.0d90e2p-29f, -0x1.9d7598p-56f)
++X(A000, -0x1.068f1ap-16f, 0x1.81a722p-41f)
++X(A001, 0x1.3679a8p-16f, 0x1.149004p-42f)
++X(A002, -0x1.3b0bd6p-20f, 0x1.d28c3cp-48f)
++X(A003, -0x1.8834acp-22f, 0x1.9fa9f2p-49f)
++X(A004, 0x1.51bc6p-22f, -0x1.d02a92p-47f)
++X(A010, 0x1.d1c556p-15f, 0x1.c80b9ap-40f)
++X(A011, -0x1.8924e2p-16f, -0x1.e44deap-41f)
++X(A012, 0x1.1df386p-18f, -0x1.128ab6p-43f)
++X(A013, 0x1.341eb4p-21f, 0x1.73ec96p-49f)
++X(A020, -0x1.9fc4c2p-15f, -0x1.07d76ep-43f)
++X(A021, 0x1.8f071p-16f, -0x1.b70bacp-41f)
++X(A022, -0x1.73821ep-20f, -0x1.9f379ep-45f)
++X(A030, 0x1.cfcc5ap-16f, -0x1.a99c0ap-41f)
++X(A031, -0x1.c9b63ap-17f, 0x1.545ac8p-42f)
++X(A032, -0x1.101944p-22f, -0x1.6691bp-47f)
++X(A040, -0x1.0e3fp-18f, -0x1.835cd8p-43f)
++X(A041, 0x1.547d1ap-19f, 0x1.bc05ccp-49f)
++X(A050, 0x1.4adea4p-20f, 0x1.6b6492p-47f)
++X(A100, 0x1.25ae8cp-15f, -0x1.f9c75ap-40f)
++X(A101, -0x1.4109fep-17f, -0x1.80b9bep-44f)
++X(A102, -0x1.75ca6cp-18f, 0x1.869cb6p-43f)
++X(A103, -0x1.2515d6p-22f, -0x1.502448p-47f)
++X(A110, -0x1.3a08dcp-14f, 0x1.82859ep-44f)
++X(A111, -0x1.fc7cep-22f, -0x1.e3a2e2p-48f)
++X(A112, 0x1.a43c08p-21f, -0x1.a9aeaap-48f)
++X(A120, 0x1.2fc526p-14f, 0x1.adb788p-43f)
++X(A121, -0x1.5be148p-17f, -0x1.5d060ap-45f)
++X(A122, 0x1.900b72p-26f, -0x1.5a84acp-52f)
++X(A130, -0x1.25ec48p-15f, -0x1.b98e04p-42f)
++X(A131, 0x1.5bcde2p-18f, 0x1.f3e488p-43f)
++X(A140, -0x1.bba06ap-20f, -0x1.8a3e24p-47f)
++X(A200, -0x1.6dae9p-15f, -0x1.ed6cd8p-41f)
++X(A201, 0x1.747b72p-17f, -0x1.90d834p-44f)
++X(A202, 0x1.6e8dbcp-18f, -0x1.3b399ap-43f)
++X(A210, 0x1.2d3776p-14f, 0x1.4e33e6p-40f)
++X(A211, 0x1.8908dp-18f, -0x1.97121ap-45f)
++X(A212, -0x1.60e424p-20f, -0x1.dd3f2ep-47f)
++X(A220, -0x1.693894p-15f, 0x1.609afap-41f)
++X(A221, 0x1.fdd82ap-21f, 0x1.db9208p-51f)
++X(A230, 0x1.254a5ap-16f, -0x1.34d6b6p-49f)
++X(A300, 0x1.21ade6p-15f, -0x1.5e6778p-41f)
++X(A301, -0x1.4a556ep-17f, -0x1.43cb34p-44f)
++X(A302, -0x1.6b92fp-20f, 0x1.5370f2p-45f)
++X(A310, -0x1.39b5cep-15f, -0x1.791dbap-40f)
++X(A311, -0x1.062222p-20f, -0x1.f89096p-46f)
++X(A320, 0x1.cc4caep-18f, -0x1.1f5f46p-43f)
++X(A400, -0x1.914a8cp-17f, -0x1.f8cedp-44f)
++X(A401, 0x1.5bbf6cp-19f, -0x1.cab89ep-45f)
++X(A410, 0x1.03024ap-17f, -0x1.283f96p-43f)
++X(A500, 0x1.742cc4p-20f, 0x1.75ba18p-45f)
++X(B000, -0x1.4577a2p-12f, 0x1.f51308p-46f)
++X(B001, 0x1.970e82p-16f, 0x1.03027ap-41f)
++X(B002, -0x1.39fc64p-21f, -0x1.07bfaap-46f)
++X(B003, 0x1.85e0bp-22f, -0x1.557478p-48f)
++X(B004, -0x1.dec3fp-24f, -0x1.606872p-49f)
++X(B010, 0x1.25ae8cp-15f, -0x1.f9c75ap-40f)
++X(B011, -0x1.4109fep-17f, -0x1.80b9bep-44f)
++X(B012, -0x1.75ca6cp-18f, 0x1.869cb6p-43f)
++X(B013, -0x1.2515d6p-22f, -0x1.502448p-47f)
++X(B020, -0x1.3a08dcp-15f, 0x1.82859ep-45f)
++X(B021, -0x1.fc7cep-23f, -0x1.e3a2e2p-49f)
++X(B022, 0x1.a43c08p-22f, -0x1.a9aeaap-49f)
++X(B030, 0x1.9506dep-16f, -0x1.31860ap-41f)
++X(B031, -0x1.cfd70ap-19f, -0x1.8f8102p-44f)
++X(B032, 0x1.0ab24cp-27f, -0x1.ce063cp-54f)
++X(B040, -0x1.25ec48p-17f, -0x1.b98e04p-44f)
++X(B041, 0x1.5bcde2p-20f, 0x1.f3e488p-45f)
++X(B050, -0x1.62e6bcp-22f, 0x1.4ac06p-47f)
++X(B100, 0x1.5ee554p-10f, 0x1.7541a4p-35f)
++X(B101, -0x1.23dc3ep-14f, 0x1.33461ep-40f)
++X(B102, -0x1.42f166p-17f, -0x1.3030fep-45f)
++X(B103, 0x1.1fb306p-25f, -0x1.12b7d8p-52f)
++X(B110, -0x1.6dae9p-14f, -0x1.ed6cd8p-40f)
++X(B111, 0x1.747b72p-16f, -0x1.90d834p-43f)
++X(B112, 0x1.6e8dbcp-17f, -0x1.3b399ap-42f)
++X(B120, 0x1.2d3776p-14f, 0x1.4e33e6p-40f)
++X(B121, 0x1.8908dp-18f, -0x1.97121ap-45f)
++X(B122, -0x1.60e424p-20f, -0x1.dd3f2ep-47f)
++X(B130, -0x1.e1a0c4p-16f, -0x1.bf98aep-41f)
++X(B131, 0x1.53e572p-21f, -0x1.4b6cf6p-46f)
++X(B140, 0x1.254a5ap-17f, -0x1.34d6b6p-50f)
++X(B200, -0x1.4e6c0ep-9f, 0x1.3c4e72p-35f)
++X(B201, 0x1.d77dd2p-14f, 0x1.05e1fp-39f)
++X(B202, 0x1.efe61p-17f, -0x1.3e0d54p-42f)
++X(B210, 0x1.b284d8p-14f, 0x1.f264ccp-40f)
++X(B211, -0x1.ef8026p-16f, 0x1.8693ccp-41f)
++X(B212, -0x1.10ae34p-18f, 0x1.fd296cp-44f)
++X(B220, -0x1.d690b6p-15f, -0x1.ad64c2p-43f)
++X(B221, -0x1.893334p-20f, 0x1.0b271ep-46f)
++X(B230, 0x1.cc4caep-18f, -0x1.1f5f46p-43f)
++X(B300, 0x1.3089cep-9f, -0x1.5b79c6p-35f)
++X(B301, -0x1.229e5cp-14f, -0x1.90c778p-39f)
++X(B302, -0x1.de22f6p-18f, 0x1.5b599cp-43f)
++X(B310, -0x1.914a8cp-15f, -0x1.f8cedp-42f)
++X(B311, 0x1.5bbf6cp-17f, -0x1.cab89ep-43f)
++X(B320, 0x1.03024ap-16f, -0x1.283f96p-42f)
++X(B400, -0x1.14764p-10f, -0x1.37d848p-36f)
++X(B401, 0x1.037024p-16f, 0x1.e1c23ap-41f)
++X(B410, 0x1.d137f6p-18f, -0x1.66bb16p-46f)
++X(B500, 0x1.91cda6p-13f, -0x1.d5a444p-38f)
++X(SaNorm, 0x1.41824ap+5f, -0x1.2e7ed6p-21f)
++X(CtNorm, 0x1.4p+5f, 0.0f)
++X(DeltaS, 0x1.8p+4f, 0.0f)
++X(PNorm, 0x1.a36e2ep-14f, 0x1.638866p-39f)
++X(Pa2Db, 0x1.a36e2ep-14f, 0x1.638866p-39f)
++X(GravSq, 0x1.80ae7ap+6f, -0x1.98c4dep-19f)
+diff --git a/components/omega/src/ocn/VertMix.cpp b/components/omega/src/ocn/VertMix.cpp
+index 4e3711924c..ea47e6362f 100644
+--- a/components/omega/src/ocn/VertMix.cpp
++++ b/components/omega/src/ocn/VertMix.cpp
+@@ -23,6 +23,158 @@
+ 
+ namespace OMEGA {
+ 
++#ifdef OMEGA_VERTMIX_XPMATH
++namespace {
++
++template <class Scalar>
++using TriDiagScratchArrayXp =
++    Kokkos::View<Scalar *[VecLength], MemLayout, ScratchMemSpace,
++                 Kokkos::MemoryUnmanaged>;
++
++template <class Scalar> struct TriDiagDiffScratchXp {
++   TriDiagScratchArrayXp<Scalar> G;
++   TriDiagScratchArrayXp<Scalar> H;
++   TriDiagScratchArrayXp<Scalar> X;
++#ifndef OMEGA_TARGET_DEVICE
++   TriDiagScratchArrayXp<Scalar> Alpha;
++#endif
++
++   KOKKOS_FUNCTION TriDiagDiffScratchXp(const TeamMember &Team, int NRow)
++       : G(teamScratch(Team), NRow), H(teamScratch(Team), NRow),
++         X(teamScratch(Team), NRow)
++#ifndef OMEGA_TARGET_DEVICE
++         ,
++         Alpha(teamScratch(Team), NRow)
++#endif
++   {
++   }
++};
++
++#ifdef OMEGA_TARGET_DEVICE
++template <class Scalar> struct TriDiagDiffSolverXp {
++   static LaunchConfig<1> makeLaunchConfig(int NBatch, int NRow) {
++      const int NScratch = 3 * NRow * VecLength;
++      return LaunchConfig({NBatch}, NRow, TeamScratch<Scalar>(NScratch));
++   }
++
++   static void KOKKOS_FUNCTION
++   solve(const TeamMember &Team, const TriDiagDiffScratchXp<Scalar> &Scratch) {
++      const int NRow    = Scratch.X.extent_int(0);
++      const int K       = Team.team_rank();
++      const int NLevels = VertMixXp::pcrNumLevels(NRow);
++      const Scalar Zero(0.0f);
++
++      for (int Lev = 1; Lev < NLevels; ++Lev) {
++         const int Stride     = 1 << Lev;
++         const int HalfStride = 1 << (Lev - 1);
++
++         int Kmh           = K - HalfStride;
++         const Scalar Gkmh = Kmh < 0 ? Zero : Scratch.G(Kmh, 0);
++         Kmh               = Kmh < 0 ? 0 : Kmh;
++
++         const int Kms     = K - Stride;
++         const Scalar Gkms = Kms < 0 ? Zero : Scratch.G(Kms, 0);
++
++         int Kph = K + HalfStride;
++         Kph     = Kph >= NRow ? NRow - 1 : Kph;
++
++         Scalar NewG, NewH, NewX;
++         VertMixXp::pcrDiffLevelStep<Scalar>(
++             Gkmh, Gkms, Scratch.G(K, 0), Scratch.G(Kph, 0), Scratch.H(K, 0),
++             Scratch.H(Kmh, 0), Scratch.H(Kph, 0), Scratch.X(K, 0),
++             Scratch.X(Kmh, 0), Scratch.X(Kph, 0), NewG, NewH, NewX);
++
++         teamBarrier(Team);
++
++         Scratch.H(K, 0) = NewH;
++         Scratch.G(K, 0) = NewG;
++         Scratch.X(K, 0) = NewX;
++
++         teamBarrier(Team);
++      }
++
++      const int Stride = 1 << (NLevels - 1);
++      if (K + Stride < NRow || K - Stride >= 0) {
++         if (K < NRow / 2) {
++            const int Kms     = K - Stride;
++            const Scalar Gkms = Kms < 0 ? Zero : Scratch.G(Kms, 0);
++            Scalar OutK, OutKps;
++            VertMixXp::pcrDiffSolve2x2<Scalar>(
++                Gkms, Scratch.G(K, 0), Scratch.G(K + Stride, 0),
++                Scratch.H(K, 0), Scratch.H(K + Stride, 0), Scratch.X(K, 0),
++                Scratch.X(K + Stride, 0), OutK, OutKps);
++            Scratch.X(K, 0)          = OutK;
++            Scratch.X(K + Stride, 0) = OutKps;
++         }
++      } else {
++         const int Kms     = K - Stride;
++         const Scalar Gkms = Kms < 0 ? Zero : Scratch.G(Kms, 0);
++         Scratch.X(K, 0)   = VertMixXp::pcrDiffSolve1x1<Scalar>(
++             Gkms, Scratch.G(K, 0), Scratch.H(K, 0), Scratch.X(K, 0));
++      }
++   }
++};
++#else
++template <class Scalar> struct TriDiagDiffSolverXp {
++   static LaunchConfig<1> makeLaunchConfig(int NBatch, int NRow) {
++      const int NTeams   = (NBatch + VecLength - 1) / VecLength;
++      const int NScratch = 4 * NRow * VecLength;
++      return LaunchConfig({NTeams}, 1, TeamScratch<Scalar>(NScratch));
++   }
++
++   static void KOKKOS_FUNCTION
++   solve(const TeamMember &Team, const TriDiagDiffScratchXp<Scalar> &Scratch) {
++      const int NRow = Scratch.X.extent_int(0);
++      const Scalar Zero(0.0f);
++
++      for (int IVec = 0; IVec < VecLength; ++IVec) {
++         Scratch.Alpha(0, IVec) = Zero;
++      }
++
++      for (int K = 1; K < NRow; ++K) {
++         for (int IVec = 0; IVec < VecLength; ++IVec) {
++            const Scalar SumHA = Scratch.H(K - 1, IVec) +
++                                 Scratch.Alpha(K - 1, IVec);
++            Scratch.Alpha(K, IVec) = Scratch.G(K - 1, IVec) * SumHA /
++                                     (SumHA + Scratch.G(K - 1, IVec));
++         }
++      }
++
++      for (int IVec = 0; IVec < VecLength; ++IVec) {
++         Scratch.H(0, IVec) = Scratch.H(0, IVec) + Scratch.G(0, IVec);
++      }
++
++      for (int K = 1; K < NRow; ++K) {
++         for (int IVec = 0; IVec < VecLength; ++IVec) {
++            const Scalar AddH  = Scratch.Alpha(K, IVec) + Scratch.G(K, IVec);
++            Scratch.H(K, IVec) = Scratch.H(K, IVec) + AddH;
++            Scratch.X(K, IVec) = Scratch.X(K, IVec) +
++                                 Scratch.G(K - 1, IVec) /
++                                     Scratch.H(K - 1, IVec) *
++                                     Scratch.X(K - 1, IVec);
++         }
++      }
++
++      for (int IVec = 0; IVec < VecLength; ++IVec) {
++         Scratch.X(NRow - 1, IVec) =
++             Scratch.X(NRow - 1, IVec) / Scratch.H(NRow - 1, IVec);
++      }
++
++      for (int K = NRow - 2; K >= 0; --K) {
++         for (int IVec = 0; IVec < VecLength; ++IVec) {
++            Scratch.X(K, IVec) =
++                (Scratch.X(K, IVec) +
++                 Scratch.G(K, IVec) * Scratch.X(K + 1, IVec)) /
++                Scratch.H(K, IVec);
++         }
++      }
++   }
++};
++#endif
++
++} // namespace
++#endif
++
+ ShearMix::ShearMix(const VertCoord *VCoord)
+     : MinLayerCell(VCoord->MinLayerCell), MaxLayerCell(VCoord->MaxLayerCell) {}
+ 
+@@ -383,8 +535,17 @@ void VertMix::computeVertMix(const Array2DReal &NormalVelocity,
+                    LocVertDiff(ICell, K) = LocKPPVertDiff(ICell, K);
+                    LocVertVisc(ICell, K) = LocKPPVertVisc(ICell, K);
+                 } else {
++#ifdef OMEGA_VERTMIX_XPMATH
++                   LocVertDiff(ICell, K) =
++                       VertMixXp::toDouble(VertMixXp::addScalar<VertMixCompute>(
++                           LocVertDiff(ICell, K), LocKPPVertDiff(ICell, K)));
++                   LocVertVisc(ICell, K) =
++                       VertMixXp::toDouble(VertMixXp::addScalar<VertMixCompute>(
++                           LocVertVisc(ICell, K), LocKPPVertVisc(ICell, K)));
++#else
+                    LocVertDiff(ICell, K) += LocKPPVertDiff(ICell, K);
+                    LocVertVisc(ICell, K) += LocKPPVertVisc(ICell, K);
++#endif
+                 }
+              }
+           });
+@@ -547,6 +708,72 @@ void VertMix::applyVelVertMixImplicit(
+ 
+       const int NVertLayers  = VCoord->NVertLayers;
+       const int LocVecLength = VecLength;
++#ifdef OMEGA_VERTMIX_XPMATH
++      auto LConfig = TriDiagDiffSolverXp<VertMixCompute>::makeLaunchConfig(
++          Mesh->NEdgesOwned, NVertLayers);
++
++      parallelForOuter(
++          LConfig, KOKKOS_LAMBDA(int, const TeamMember &Team) {
++             const int IStart = Team.league_rank() * LocVecLength;
++             const int ILen   = Kokkos::max(
++                 0, Kokkos::min(LocVecLength, LocNEdgesOwned - IStart));
++
++             TriDiagDiffScratchXp<VertMixCompute> Scratch(Team, NVertLayers);
++
++             // Construct a tri-diag diffusion matrix and RHS
++             parallelForInner(Team, NVertLayers, [=](int K) {
++                const VertMixCompute Zero(0.0f);
++                const VertMixCompute One(1.0f);
++                for (int IVec = 0; IVec < LocVecLength; ++IVec) {
++                   const int IEdge = IStart + IVec;
++
++                   if (IEdge >= LocNEdgesOwned) {
++                      Scratch.G(K, IVec) = Zero;
++                      Scratch.H(K, IVec) = One;
++                      Scratch.X(K, IVec) = Zero;
++                      continue;
++                   }
++
++                   const int KMin = MinLayerEdgeBot(IEdge);
++                   const int KMax = MaxLayerEdgeTop(IEdge);
++
++                   if (K < KMin || K > KMax) {
++                      Scratch.G(K, IVec) = Zero;
++                      Scratch.H(K, IVec) = One;
++                      Scratch.X(K, IVec) = Zero;
++                      continue;
++                   }
++
++                   VertMixCompute G, H, X;
++                   LocVelVertMixSetup.setupScalar<VertMixCompute>(
++                       IEdge, K, KMin, KMax, DT, SpecVol, KineticEnergyCell,
++                       PseudoThickCell, VertVisc, NormalVelEdge, G, H, X);
++
++                   Scratch.G(K, IVec) = G;
++                   Scratch.H(K, IVec) = H;
++                   Scratch.X(K, IVec) = X;
++                }
++             });
++
++             // Solve the tri-diag diffusion system
++             Team.team_barrier();
++             TriDiagDiffSolverXp<VertMixCompute>::solve(Team, Scratch);
++             Team.team_barrier();
++
++             // Store the solution vector X
++             parallelForInner(Team, NVertLayers, [=](int K) {
++                for (int IVec = 0; IVec < ILen; ++IVec) {
++                   const int IEdge = IStart + IVec;
++
++                   if (K >= MinLayerEdgeBot(IEdge) &&
++                       K <= MaxLayerEdgeTop(IEdge)) {
++                      NormalVelEdge(IEdge, K) =
++                          VertMixXp::toDouble(Scratch.X(K, IVec));
++                   }
++                }
++             });
++          });
++#else
+       auto LConfig =
+           TriDiagSolver::makeLaunchConfig(Mesh->NEdgesOwned, NVertLayers);
+ 
+@@ -610,6 +837,7 @@ void VertMix::applyVelVertMixImplicit(
+                 }
+              });
+           });
++#endif
+ 
+       Pacer::stop("Tend:velocityVertMix", 1);
+    }
+@@ -652,9 +880,77 @@ void VertMix::applyTracerVertMixImplicit(
+       const auto &VertDiff = VertMixInstance->VertDiff;
+ 
+       const int NVertLayers = VCoord->NVertLayers;
++      const int LocVecLength = VecLength;
++#ifdef OMEGA_VERTMIX_XPMATH
++      auto LConfig = TriDiagDiffSolverXp<VertMixCompute>::makeLaunchConfig(
++          Mesh->NCellsOwned, NVertLayers);
++
++      for (int L = 0; L < NTracers; ++L) {
++         parallelForOuter(
++             LConfig, KOKKOS_LAMBDA(int, const TeamMember &Team) {
++                const int IStart = Team.league_rank() * LocVecLength;
++                const int ILen   = Kokkos::max(
++                    0, Kokkos::min(LocVecLength, LocNCellsOwned - IStart));
++
++                TriDiagDiffScratchXp<VertMixCompute> Scratch(Team, NVertLayers);
++
++                // Construct a tri-diag diffusion matrix and RHS
++                parallelForInner(Team, NVertLayers, [=](int K) {
++                   const VertMixCompute Zero(0.0f);
++                   const VertMixCompute One(1.0f);
++                   for (int IVec = 0; IVec < LocVecLength; ++IVec) {
++                      const int ICell = IStart + IVec;
++
++                      if (ICell >= LocNCellsOwned) {
++                         Scratch.G(K, IVec) = Zero;
++                         Scratch.H(K, IVec) = One;
++                         Scratch.X(K, IVec) = Zero;
++                         continue;
++                      }
++
++                      const int KMin = MinLayerCell(ICell);
++                      const int KMax = MaxLayerCell(ICell);
++
++                      if (K < KMin || K > KMax) {
++                         Scratch.G(K, IVec) = Zero;
++                         Scratch.H(K, IVec) = One;
++                         Scratch.X(K, IVec) = Zero;
++                         continue;
++                      }
++
++                      VertMixCompute G, H, X;
++                      LocTracerVertMixSetup.setupScalar<VertMixCompute>(
++                          L, ICell, K, KMin, KMax, DT, SpecVol, PseudoThickCell,
++                          VertDiff, TracerArray, G, H, X);
++                      Scratch.G(K, IVec) = G;
++                      Scratch.H(K, IVec) = H;
++                      Scratch.X(K, IVec) = X;
++                   }
++                });
++
++                // Solve the tri-diag diffusion system
++                Team.team_barrier();
++                TriDiagDiffSolverXp<VertMixCompute>::solve(Team, Scratch);
++                Team.team_barrier();
++
++                // Store the solution vector X
++                parallelForInner(Team, NVertLayers, [=](int K) {
++                   for (int IVec = 0; IVec < ILen; ++IVec) {
++                      const int ICell = IStart + IVec;
++
++                      if (K >= MinLayerCell(ICell) &&
++                          K <= MaxLayerCell(ICell)) {
++                         TracerArray(L, ICell, K) =
++                             VertMixXp::toDouble(Scratch.X(K, IVec));
++                      }
++                   }
++                });
++             });
++
++      } // for L
++#else
+       auto LConfig =
+           TriDiagSolver::makeLaunchConfig(Mesh->NCellsOwned, NVertLayers);
+-      const int LocVecLength = VecLength;
+ 
+       for (int L = 0; L < NTracers; ++L) {
+          parallelForOuter(
+@@ -718,6 +1014,7 @@ void VertMix::applyTracerVertMixImplicit(
+              });
+ 
+       } // for L
++#endif
+ 
+       Pacer::stop("Tend:tracerVertMix", 1);
+    }
+@@ -752,6 +1049,87 @@ void VertMix::VertMixImplicit(OceanState *State, AuxiliaryState *AuxState,
+    OMEGA_SCOPE(MaxLayerEdgeTop, VCoord->MaxLayerEdgeTop);
+    OMEGA_SCOPE(LocTangentialVelocity, TangentialVelocity);
+ 
++#ifdef OMEGA_VERTMIX_XPMATH
++   OMEGA_SCOPE(LocNEdgesOnEdge, Mesh->NEdgesOnEdge);
++   OMEGA_SCOPE(LocEdgesOnEdge, Mesh->EdgesOnEdge);
++   OMEGA_SCOPE(LocWeightsOnEdge, Mesh->WeightsOnEdge);
++
++   parallelForOuter(
++       {Mesh->NEdgesAll}, KOKKOS_LAMBDA(int IEdge, const TeamMember &Team) {
++          const int KMin   = MinLayerEdgeBot(IEdge);
++          const int KMax   = MaxLayerEdgeTop(IEdge);
++          const int KRange = vertRangeChunked(KMin, KMax);
++          const int NEdges = LocNEdgesOnEdge(IEdge);
++          parallelForInner(
++              Team, KRange, INNER_LAMBDA(int KChunk) {
++                 const int KStart = KChunk * VecLength;
++                 VertMixCompute ReconEdgeTmp[VecLength];
++                 for (int KVec = 0; KVec < VecLength; ++KVec) {
++                    ReconEdgeTmp[KVec] = VertMixCompute(0.0f);
++                 }
++                 for (int J = 0; J < NEdges; ++J) {
++                    const int JEdge = LocEdgesOnEdge(IEdge, J);
++                    const double W  = LocWeightsOnEdge(IEdge, J);
++                    for (int KVec = 0; KVec < VecLength; ++KVec) {
++                       const int K = KStart + KVec;
++                       VertMixXp::tanReconAccum<VertMixCompute>(
++                           ReconEdgeTmp[KVec], W, NormalVelEdge(JEdge, K));
++                    }
++                 }
++                 for (int KVec = 0; KVec < VecLength; ++KVec) {
++                    const int K = KStart + KVec;
++                    LocTangentialVelocity(IEdge, K) =
++                        VertMixXp::toDouble(ReconEdgeTmp[KVec]);
++                 }
++              });
++       });
++
++   // Refresh kinetic energy for the implicit bottom drag
++   // from the pre-vmix velocity
++   if (VelVertMixSetup.ImplicitBottomDragEnabled) {
++      OMEGA_SCOPE(LocNEdgesOnCell, Mesh->NEdgesOnCell);
++      OMEGA_SCOPE(LocEdgesOnCell, Mesh->EdgesOnCell);
++      OMEGA_SCOPE(LocEdgeSignOnCell, Mesh->EdgeSignOnCell);
++      OMEGA_SCOPE(LocDcEdge, Mesh->DcEdge);
++      OMEGA_SCOPE(LocDvEdge, Mesh->DvEdge);
++      OMEGA_SCOPE(LocAreaCell, Mesh->AreaCell);
++      OMEGA_SCOPE(MinLayerCell, VCoord->MinLayerCell);
++      OMEGA_SCOPE(MaxLayerCell, VCoord->MaxLayerCell);
++      OMEGA_SCOPE(LocKECell, AuxState->KineticAux.KineticEnergyCell);
++      OMEGA_SCOPE(LocVelDivCell, AuxState->KineticAux.VelocityDivCell);
++
++      Pacer::start("VertMix:computeKineticAuxForBottomDrag", 2);
++      parallelForOuter(
++          "computeKineticAuxForBottomDrag", {Mesh->NCellsAll},
++          KOKKOS_LAMBDA(int ICell, const TeamMember &Team) {
++             const int KMin   = MinLayerCell(ICell);
++             const int KMax   = MaxLayerCell(ICell);
++             const int NEdges = LocNEdgesOnCell(ICell);
++             const VertMixCompute InvAreaCell =
++                 VertMixXp::kineticAuxInvArea<VertMixCompute>(
++                     LocAreaCell(ICell));
++             parallelForInner(
++                 Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
++                    VertMixCompute KeTmp(0.0f);
++                    VertMixCompute DivTmp(0.0f);
++                    for (int J = 0; J < NEdges; ++J) {
++                       const int JEdge = LocEdgesOnCell(ICell, J);
++                       VertMixCompute KeFactor, DivFactor;
++                       VertMixXp::kineticAuxEdgeFactors<VertMixCompute>(
++                           LocDvEdge(JEdge), LocDcEdge(JEdge),
++                           LocEdgeSignOnCell(ICell, J), InvAreaCell, KeFactor,
++                           DivFactor);
++                       VertMixXp::kineticAuxAccum<VertMixCompute>(
++                           KeTmp, DivTmp, KeFactor, DivFactor,
++                           NormalVelEdge(JEdge, K));
++                    }
++                    LocKECell(ICell, K)     = VertMixXp::toDouble(KeTmp);
++                    LocVelDivCell(ICell, K) = VertMixXp::toDouble(DivTmp);
++                 });
++          });
++      Pacer::stop("VertMix:computeKineticAuxForBottomDrag", 2);
++   }
++#else
+    TangentialReconOnEdge TanReconEdge(Mesh);
+ 
+    parallelForOuter(
+@@ -783,6 +1161,7 @@ void VertMix::VertMixImplicit(OceanState *State, AuxiliaryState *AuxState,
+           });
+       Pacer::stop("VertMix:computeKineticAuxForBottomDrag", 2);
+    }
++#endif
+ 
+    // Update Pressure, SpecVol
+    AuxState->computeMomVertAux(State, TracerArray, TimeLevel);
+diff --git a/components/omega/src/ocn/VertMix.h b/components/omega/src/ocn/VertMix.h
+index 59f66ba2e6..030d053bdf 100644
+--- a/components/omega/src/ocn/VertMix.h
++++ b/components/omega/src/ocn/VertMix.h
+@@ -20,6 +20,23 @@
+ #include "VertCoord.h"
+ #include <string>
+ 
++// VertMix kernels in xpmath float-float (see VertMixXpmath.h). The single
++// precision library keeps Real.
++#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
++#define OMEGA_VERTMIX_XPMATH 1
++#include "VertMixXpmath.h"
++namespace OMEGA {
++using VertMixXp::VertMixCompute;
++static_assert(sizeof(VertMixCompute) == sizeof(Real) &&
++                  alignof(VertMixCompute) == alignof(Real),
++              "VertMixCompute must match Real scratch size and alignment");
++} // namespace OMEGA
++#else
++namespace OMEGA {
++using VertMixCompute = Real;
++}
++#endif
++
+ namespace OMEGA {
+ 
+ class ConvectiveMix {
+@@ -51,8 +68,17 @@ class ConvectiveMix {
+              (!KPPEnabled) || (K > KPPBoundaryLayerIndex(ICell) + 1);
+ 
+          if (ApplyConv && BruntVaisalaFreqSq(ICell, K) < ConvTriggerBVF) {
++#ifdef OMEGA_VERTMIX_XPMATH
++            VertDiff(ICell, K) = VertMixXp::toDouble(
++                VertMixXp::addScalar<VertMixCompute>(VertDiff(ICell, K),
++                                                     ConvDiff));
++            VertVisc(ICell, K) = VertMixXp::toDouble(
++                VertMixXp::addScalar<VertMixCompute>(VertVisc(ICell, K),
++                                                     ConvDiff));
++#else
+             VertDiff(ICell, K) += ConvDiff;
+             VertVisc(ICell, K) += ConvDiff;
++#endif
+          }
+       }
+    }
+@@ -86,6 +112,20 @@ class ShearMix {
+       for (int KVec = 0; KVec < KLen; ++KVec) {
+          const I4 K = KStart + KVec;
+ 
++#ifdef OMEGA_VERTMIX_XPMATH
++         const Real Ri = GradRichNumSmoothed(ICell, K);
++         if (Ri < ShearRiCrit) {
++            const VertMixCompute Inc =
++                VertMixXp::shearMixIncrement<VertMixCompute>(
++                    Ri, ShearRiCrit, ShearExponent, BaseShearValue);
++            VertDiff(ICell, K) = VertMixXp::toDouble(
++                VertMixXp::fromDouble<VertMixCompute>(VertDiff(ICell, K)) +
++                Inc);
++            VertVisc(ICell, K) = VertMixXp::toDouble(
++                VertMixXp::fromDouble<VertMixCompute>(VertVisc(ICell, K)) +
++                Inc);
++         }
++#else
+          if (GradRichNumSmoothed(ICell, K) <= 0.0_Real) {
+             VertDiff(ICell, K) += BaseShearValue;
+             VertVisc(ICell, K) += BaseShearValue;
+@@ -106,6 +146,7 @@ class ShearMix {
+                     ShearExponent) *
+                 BaseShearValue;
+          }
++#endif
+       }
+    }
+ 
+@@ -134,6 +175,61 @@ class GradRichardsonNum {
+       const I4 KStart = chunkStart(KChunk, MinLayerCell(ICell) + 1);
+       const I4 KLen   = chunkLength(KChunk, KStart, MaxLayerCell(ICell));
+ 
++#ifdef OMEGA_VERTMIX_XPMATH
++      VertMixCompute GradRichNumNorm[VecLength];
++      VertMixCompute GradRichNumTmp[VecLength];
++      VertMixCompute ZMidICellK1[VecLength];
++      VertMixCompute ZMidICellK2[VecLength];
++      VertMixCompute BvfICellK2[VecLength];
++
++      const VertMixCompute InitNorm = VertMixXp::eps1e12<VertMixCompute>();
++      const VertMixCompute InitTmp =
++          VertMixXp::fromDouble<VertMixCompute>(RiInitValue);
++      for (int KVec = 0; KVec < KLen; ++KVec) {
++         const I4 K            = KStart + KVec;
++         GradRichNumNorm[KVec] = InitNorm;
++         GradRichNumTmp[KVec]  = InitTmp;
++         ZMidICellK1[KVec] =
++             VertMixXp::fromDouble<VertMixCompute>(GeomZMid(ICell, K - 1));
++         ZMidICellK2[KVec] =
++             VertMixXp::fromDouble<VertMixCompute>(GeomZMid(ICell, K));
++         BvfICellK2[KVec] = VertMixXp::fromDouble<VertMixCompute>(
++             BruntVaisalaFreqSq(ICell, K));
++      }
++
++      for (int J = 0; J < NEdgesOnCell(ICell); ++J) {
++         I4 JEdge          = EdgesOnCell(ICell, J);
++         I4 JCell          = CellsOnCell(ICell, J);
++         const I4 MaxKEdge = MaxLayerEdgeTop(JEdge);
++         const VertMixCompute WeightJ =
++             VertMixXp::gradRichNumEdgeWeight<VertMixCompute>(DcEdge(JEdge),
++                                                              DvEdge(JEdge));
++
++         for (int KVec = 0; KVec < KLen; ++KVec) {
++            const I4 K = KStart + KVec;
++            I4 K1      = K - 1;
++            I4 K2      = K;
++
++            if (K > MaxKEdge)
++               continue;
++
++            VertMixXp::gradRichNumAccumEdgePre<VertMixCompute>(
++                NormalVelocity(JEdge, K1), NormalVelocity(JEdge, K2),
++                TangentialVelocity(JEdge, K1), TangentialVelocity(JEdge, K2),
++                ZMidICellK1[KVec], GeomZMid(JCell, K1), ZMidICellK2[KVec],
++                GeomZMid(JCell, K2), BvfICellK2[KVec],
++                BruntVaisalaFreqSq(JCell, K2), WeightJ, GradRichNumNorm[KVec],
++                GradRichNumTmp[KVec]);
++         }
++      }
++
++      for (int KVec = 0; KVec < KLen; ++KVec) {
++         const I4 K            = KStart + KVec;
++         GradRichNum(ICell, K) = VertMixXp::toDouble(
++             VertMixXp::gradRichNumFinalize<VertMixCompute>(
++                 GradRichNumTmp[KVec], GradRichNumNorm[KVec]));
++      }
++#else
+       Real GradRichNumNorm[VecLength];
+       Real GradRichNumTmp[VecLength];
+ 
+@@ -181,6 +277,7 @@ class GradRichardsonNum {
+          const I4 K            = KStart + KVec;
+          GradRichNum(ICell, K) = GradRichNumTmp[KVec] / GradRichNumNorm[KVec];
+       }
++#endif
+    }
+ 
+  private:
+@@ -216,6 +313,46 @@ class OneTwoOneFilter {
+       const I4 MinLyrCell = MinLayerCell(ICell);
+       const I4 MaxLyrCell = MaxLayerCell(ICell);
+ 
++#ifdef OMEGA_VERTMIX_XPMATH
++      ScratchArray2D<VertMixCompute> VarTmp(teamScratch(Team), 2,
++                                            NVertLayersP1);
++
++      int Cur  = 0;
++      int Next = 1;
++
++      parallelForInner(
++          Team, Range{MinLyrCell, MaxLyrCell + 1}, INNER_LAMBDA(int K) {
++             VarTmp(Cur, K) =
++                 VertMixXp::fromDouble<VertMixCompute>(VarIn(ICell, K));
++          });
++
++      teamBarrier(Team);
++
++      for (int SmoothLoop = 0; SmoothLoop < RiSmoothLoops; ++SmoothLoop) {
++         parallelForInner(
++             Team, Range{MinLyrCell + 1, MaxLyrCell}, INNER_LAMBDA(int K) {
++                // apply 1-2-1 filter
++                VarTmp(Next, K) = VertMixXp::oneTwoOneStep<VertMixCompute>(
++                    VarTmp(Cur, K - 1), VarTmp(Cur, K), VarTmp(Cur, K + 1));
++             });
++
++         Kokkos::single(
++             PerTeam(Team), INNER_LAMBDA() {
++                VarTmp(Next, MinLyrCell)     = VarTmp(Cur, MinLyrCell);
++                VarTmp(Next, MaxLyrCell + 1) = VarTmp(Cur, MaxLyrCell + 1);
++             });
++
++         teamBarrier(Team);
++
++         Cur ^= 1;
++         Next ^= 1;
++      }
++
++      parallelForInner(
++          Team, Range{MinLyrCell, MaxLyrCell + 1}, INNER_LAMBDA(int K) {
++             VarOut(ICell, K) = VertMixXp::toDouble(VarTmp(Cur, K));
++          });
++#else
+       ScratchArray2DReal VarTmp(teamScratch(Team), 2, NVertLayersP1);
+ 
+       int Cur  = 0;
+@@ -252,6 +389,7 @@ class OneTwoOneFilter {
+       parallelForInner(
+           Team, Range{MinLyrCell, MaxLyrCell + 1},
+           INNER_LAMBDA(int K) { VarOut(ICell, K) = VarTmp(Cur, K); });
++#endif
+    }
+ 
+  private:
+@@ -272,6 +410,40 @@ class VelVertMixSetupOnEdge {
+ 
+    VelVertMixSetupOnEdge(const HorzMesh *Mesh, const VertCoord *VCoord);
+ 
++#ifdef OMEGA_VERTMIX_XPMATH
++   template <class Scalar>
++   KOKKOS_FUNCTION void
++   setupScalar(I4 IEdge, I4 K, I4 KMin, I4 KMax, Real DT,
++               const Array2DReal &SpecVol, const Array2DReal &KineticEnergyCell,
++               const Array2DReal &PseudoThickCell, const Array2DReal &VertVisc,
++               const Array2DReal &NormalVelEdge, Scalar &G, Scalar &H,
++               Scalar &X) const {
++      const I4 JCell0 = CellsOnEdge(IEdge, 0);
++      const I4 JCell1 = CellsOnEdge(IEdge, 1);
++
++      Scalar PseudoThickEdgeK;
++      const bool ApplyDrag = ImplicitBottomDragEnabled && K == KMax;
++      VertMixXp::velVertMixSetupDiagRhs<Scalar>(
++          ApplyDrag, RayleighDampingEnabled, DT, LocRhoSw, RayleighDampingCoeff,
++          BottomDragCoeff, PseudoThickCell(JCell0, K),
++          PseudoThickCell(JCell1, K),
++          ApplyDrag ? SpecVol(JCell0, K) : 0.0,
++          ApplyDrag ? SpecVol(JCell1, K) : 0.0,
++          ApplyDrag ? KineticEnergyCell(JCell0, K) : 0.0,
++          ApplyDrag ? KineticEnergyCell(JCell1, K) : 0.0,
++          NormalVelEdge(IEdge, K), PseudoThickEdgeK, H, X);
++
++      G = Scalar(0.0f);
++      if (K < KMax) {
++         G = VertMixXp::velVertMixSetupCoupling<Scalar>(
++             DT, LocRhoSw, PseudoThickEdgeK, PseudoThickCell(JCell0, K + 1),
++             PseudoThickCell(JCell1, K + 1), SpecVol(JCell0, K),
++             SpecVol(JCell1, K), SpecVol(JCell0, K + 1), SpecVol(JCell1, K + 1),
++             VertVisc(JCell0, K + 1), VertVisc(JCell1, K + 1));
++      }
++   }
++#endif
++
+    KOKKOS_FUNCTION void operator()(I4 IEdge, I4 K, I4 KMin, I4 KMax, Real DT,
+                                    const Array2DReal &SpecVol,
+                                    const Array2DReal &KineticEnergyCell,
+@@ -280,6 +452,15 @@ class VelVertMixSetupOnEdge {
+                                    const Array2DReal &NormalVelEdge, Real &G,
+                                    Real &H, Real &X) const {
+ 
++#ifdef OMEGA_VERTMIX_XPMATH
++      VertMixCompute Gs, Hs, Xs;
++      setupScalar<VertMixCompute>(IEdge, K, KMin, KMax, DT, SpecVol,
++                                  KineticEnergyCell, PseudoThickCell, VertVisc,
++                                  NormalVelEdge, Gs, Hs, Xs);
++      G = VertMixXp::toDouble(Gs);
++      H = VertMixXp::toDouble(Hs);
++      X = VertMixXp::toDouble(Xs);
++#else
+       // Implicit vertical mixing is solved using the diffusion-form
+       // tridiagonal solver, `TriDiagDiffSolver`, provided by `TriDiagSolvers`.
+       //
+@@ -369,6 +550,7 @@ class VelVertMixSetupOnEdge {
+ 
+          G = DT * ViscAlphaEdgeBot / PseudoThickEdgeBot;
+       }
++#endif
+    }
+ 
+  private:
+@@ -387,6 +569,27 @@ class TracerVertMixSetupOnCell {
+ 
+    TracerVertMixSetupOnCell(const HorzMesh *Mesh, const VertCoord *VCoord);
+ 
++#ifdef OMEGA_VERTMIX_XPMATH
++   template <class Scalar>
++   KOKKOS_FUNCTION void
++   setupScalar(I4 L, I4 ICell, I4 K, I4 KMin, I4 KMax, Real DT,
++               const Array2DReal &SpecVol, const Array2DReal &PseudoThickCell,
++               const Array2DReal &VertDiff, const Array3DReal &TracersOnCell,
++               Scalar &G, Scalar &H, Scalar &X) const {
++      Scalar PseudoThickCellK;
++      VertMixXp::tracerVertMixSetupDiagRhs<Scalar>(
++          PseudoThickCell(ICell, K), TracersOnCell(L, ICell, K),
++          PseudoThickCellK, H, X);
++
++      G = Scalar(0.0f);
++      if (K < KMax) {
++         G = VertMixXp::tracerVertMixSetupCoupling<Scalar>(
++             DT, LocRhoSw, PseudoThickCellK, PseudoThickCell(ICell, K + 1),
++             SpecVol(ICell, K), SpecVol(ICell, K + 1), VertDiff(ICell, K + 1));
++      }
++   }
++#endif
++
+    KOKKOS_FUNCTION void operator()(I4 L, I4 ICell, I4 K, I4 KMin, I4 KMax,
+                                    Real DT, const Array2DReal &SpecVol,
+                                    const Array2DReal &PseudoThickCell,
+@@ -394,6 +597,15 @@ class TracerVertMixSetupOnCell {
+                                    const Array3DReal &TracersOnCell, Real &G,
+                                    Real &H, Real &X) const {
+ 
++#ifdef OMEGA_VERTMIX_XPMATH
++      VertMixCompute Gs, Hs, Xs;
++      setupScalar<VertMixCompute>(L, ICell, K, KMin, KMax, DT, SpecVol,
++                                  PseudoThickCell, VertDiff, TracersOnCell, Gs,
++                                  Hs, Xs);
++      G = VertMixXp::toDouble(Gs);
++      H = VertMixXp::toDouble(Hs);
++      X = VertMixXp::toDouble(Xs);
++#else
+       // Implicit vertical mixing is solved using the diffusion-form
+       // tridiagonal solver, `TriDiagDiffSolver`, provided by `TriDiagSolvers`.
+       //
+@@ -456,6 +668,7 @@ class TracerVertMixSetupOnCell {
+ 
+          G = DT * DiffAlphaCellBot / PseudoThickCellBot;
+       }
++#endif
+    }
+ 
+  private:
+diff --git a/components/omega/src/ocn/VertMixXpmath.h b/components/omega/src/ocn/VertMixXpmath.h
+new file mode 100644
+index 0000000000..8246eac841
+--- /dev/null
++++ b/components/omega/src/ocn/VertMixXpmath.h
+@@ -0,0 +1,712 @@
++#ifndef OMEGA_VERTMIX_XPMATH_H
++#define OMEGA_VERTMIX_XPMATH_H
++//===-- ocn/VertMixXpmath.h - VertMix in xpmath float-float --*- C++ -*-===//
++//
++/// \file
++/// \brief Vertical mixing kernel arithmetic templated on Scalar
++///
++/// Core arithmetic helpers for Omega's four VertMix kernels
++/// (VertMix::applyVelVertMixImplicit, VertMix::applyTracerVertMixImplicit,
++/// VertMix::computeVertMix, and VertMix::VertMixImplicit), templated on a
++/// Scalar type so the exact same algorithm can be instantiated with
++/// xp::FloatFloat, xp::FloatFloatFast, double, or long double (IEEE binary128
++/// on aarch64). Inputs are stored doubles converted on load, and outputs are
++/// rounded back to double once on store. Needs only the Kokkos-free xp/
++/// headers and the tier macro OMEGA_XPMATH_TIER_FF or OMEGA_XPMATH_TIER_FF_FAST.
++//
++//===----------------------------------------------------------------------===//
++
++#include <cmath>
++#include <cstdint>
++#include <cstring>
++#include <xp/ff_fast.hpp>
++#include <xp/ff_math.hpp>
++
++namespace OMEGA {
++namespace VertMixXp {
++
++#if defined(OMEGA_XPMATH_TIER_FF_FAST)
++using VertMixCompute = xp::FloatFloatFast;
++#else
++using VertMixCompute = xp::FloatFloat;
++#endif
++
++namespace detail {
++
++XPMATH_INLINE_FUNCTION uint64_t doubleToBits(double D) {
++#if defined(__CUDA_ARCH__)
++   return static_cast<uint64_t>(__double_as_longlong(D));
++#else
++   uint64_t U;
++   std::memcpy(&U, &D, sizeof(U));
++   return U;
++#endif
++}
++
++XPMATH_INLINE_FUNCTION double bitsToDouble(uint64_t U) {
++#if defined(__CUDA_ARCH__)
++   return __longlong_as_double(static_cast<long long>(U));
++#else
++   double D;
++   std::memcpy(&D, &U, sizeof(D));
++   return D;
++#endif
++}
++
++XPMATH_INLINE_FUNCTION uint32_t floatToBits(float F) {
++#if defined(__CUDA_ARCH__)
++   return __float_as_uint(F);
++#else
++   uint32_t U;
++   std::memcpy(&U, &F, sizeof(U));
++   return U;
++#endif
++}
++
++XPMATH_INLINE_FUNCTION float bitsToFloat(uint32_t U) {
++#if defined(__CUDA_ARCH__)
++   return __uint_as_float(U);
++#else
++   float F;
++   std::memcpy(&F, &U, sizeof(F));
++   return F;
++#endif
++}
++
++/// Bit-exact FP64-free conversion from double to float-float (hi, lo).
++/// Bit-identical to Scalar(D) = {(float)D, (float)(D - (double)(float)D)}
++/// while avoiding FP64 instructions on low-FP64 GPUs for all zeros and normal
++/// doubles with exponent in [-73, +126] (2^-73 ~ 1.06e-22 to 2^127 ~ 1.7e38).
++template <class FF>
++XPMATH_INLINE_FUNCTION FF fromDoubleBitExact(double D) {
++   const uint64_t U      = doubleToBits(D);
++   const uint32_t Sign32 = static_cast<uint32_t>(U >> 32) & 0x80000000u;
++   if ((U << 1) == 0ull) {
++      return FF(bitsToFloat(Sign32), 0.0f);
++   }
++   const uint32_t Exp = static_cast<uint32_t>((U >> 52) & 0x7FFu);
++   if (Exp >= 950u && Exp <= 1149u) {
++      const uint32_t Rem   = static_cast<uint32_t>(U & 0x1FFFFFFFull);
++      const uint32_t Lsb   = static_cast<uint32_t>((U >> 29) & 1ull);
++      const uint32_t Carry = (Rem + Lsb > 0x10000000u) ? 1u : 0u;
++      const uint32_t HiBits =
++          Sign32 | ((((Exp - 896u) << 23) +
++                     static_cast<uint32_t>((U >> 29) & 0x7FFFFFu)) +
++                    Carry);
++      int32_t SRem =
++          static_cast<int32_t>(Rem) - static_cast<int32_t>(Carry << 29);
++      if (Sign32)
++         SRem = -SRem;
++      const float Hi = bitsToFloat(HiBits);
++      float Lo       = 0.0f;
++      if (SRem != 0) {
++#if defined(__CUDA_ARCH__)
++         const float LoF = __int2float_rn(SRem);
++#else
++         const float LoF = static_cast<float>(SRem);
++#endif
++         const uint32_t LoBits =
++             floatToBits(LoF) +
++             (static_cast<uint32_t>(static_cast<int32_t>(Exp) - 1075) << 23);
++         Lo = bitsToFloat(LoBits);
++      }
++      return FF(Hi, Lo);
++   }
++   return FF(D);
++}
++
++/// Bit-exact FP64-free conversion from canonical float-float (hi, lo) to
++/// double. Bit-identical to static_cast<double>(F.hi) +
++/// static_cast<double>(F.lo) without executing FP64 instructions on GPU.
++template <class FF>
++XPMATH_INLINE_FUNCTION double toDoubleBitExact(FF F) {
++   const uint32_t H  = floatToBits(F.hi);
++   const uint32_t L  = floatToBits(F.lo);
++   const uint32_t Eh = (H >> 23) & 0xFFu;
++   const uint32_t El = (L >> 23) & 0xFFu;
++   if ((L << 1) == 0u) {
++      if ((H << 1) == 0u) {
++         return bitsToDouble(static_cast<uint64_t>(H & L & 0x80000000u) << 32);
++      }
++      if (Eh != 0u && Eh != 255u) {
++         return bitsToDouble((static_cast<uint64_t>(H & 0x80000000u) << 32) |
++                             (static_cast<uint64_t>(Eh + 896u) << 52) |
++                             (static_cast<uint64_t>(H & 0x7FFFFFu) << 29));
++      }
++   } else if (Eh != 0u && Eh != 255u && El != 0u && El != 255u) {
++      const int32_t DExp = static_cast<int32_t>(Eh) - static_cast<int32_t>(El);
++      if (DExp >= 24) {
++         const uint64_t Sign64 = static_cast<uint64_t>(H & 0x80000000u) << 32;
++         const bool SameSign   = ((H ^ L) & 0x80000000u) == 0u;
++         if (DExp <= 29) {
++            uint64_t Mh =
++                (1ull << 52) | (static_cast<uint64_t>(H & 0x7FFFFFu) << 29);
++            const uint64_t Ml =
++                ((1ull << 23) | static_cast<uint64_t>(L & 0x7FFFFFu))
++                << (29 - DExp);
++            uint32_t EOut = Eh + 896u;
++            if (SameSign) {
++               Mh += Ml;
++            } else {
++               Mh -= Ml;
++               if (Mh < (1ull << 52)) {
++                  Mh <<= 1;
++                  EOut -= 1u;
++               }
++            }
++            return bitsToDouble(Sign64 | (static_cast<uint64_t>(EOut) << 52) |
++                                (Mh & 0xFFFFFFFFFFFFFull));
++         } else if (DExp <= 54) {
++            const uint32_t Sh = static_cast<uint32_t>(DExp - 29);
++            uint64_t Mh =
++                (1ull << 52) | (static_cast<uint64_t>(H & 0x7FFFFFu) << 29);
++            const uint64_t MlFull =
++                (1ull << 23) | static_cast<uint64_t>(L & 0x7FFFFFu);
++            uint32_t EOut = Eh + 896u;
++            if (SameSign) {
++               const uint64_t Q    = MlFull >> Sh;
++               const uint64_t R    = MlFull & ((1ull << Sh) - 1ull);
++               const uint64_t Half = 1ull << (Sh - 1u);
++               const uint64_t Inc =
++                   (R > Half || (R == Half && (Q & 1ull))) ? 1ull : 0ull;
++               Mh += Q + Inc;
++            } else if (Mh == (1ull << 52)) {
++               Mh = 1ull << 53;
++               EOut -= 1u;
++               if (Sh == 1u) {
++                  Mh -= MlFull;
++               } else {
++                  const uint32_t Sh2   = Sh - 1u;
++                  const uint64_t Q     = MlFull >> Sh2;
++                  const uint64_t R     = MlFull & ((1ull << Sh2) - 1ull);
++                  const uint64_t Half2 = 1ull << (Sh2 - 1u);
++                  const uint64_t Res   = Mh - Q;
++                  const uint64_t Dec =
++                      (R > Half2 || (R == Half2 && (Res & 1ull))) ? 1ull : 0ull;
++                  Mh = Res - Dec;
++                  if (Mh == (1ull << 53)) {
++                     Mh >>= 1;
++                     EOut += 1u;
++                  }
++               }
++            } else {
++               const uint64_t Q    = MlFull >> Sh;
++               const uint64_t R    = MlFull & ((1ull << Sh) - 1ull);
++               const uint64_t Half = 1ull << (Sh - 1u);
++               const uint64_t Res  = Mh - Q;
++               const uint64_t Dec =
++                   (R > Half || (R == Half && (Res & 1ull))) ? 1ull : 0ull;
++               Mh = Res - Dec;
++            }
++            return bitsToDouble(Sign64 | (static_cast<uint64_t>(EOut) << 52) |
++                                (Mh & 0xFFFFFFFFFFFFFull));
++         } else {
++            return bitsToDouble(Sign64 |
++                                (static_cast<uint64_t>(Eh + 896u) << 52) |
++                                (static_cast<uint64_t>(H & 0x7FFFFFu) << 29));
++         }
++      }
++   }
++   return static_cast<double>(F.hi) + static_cast<double>(F.lo);
++}
++
++} // namespace detail
++
++/// Convert stored double to Scalar (FP64-free bit-exact path for float-float)
++template <class Scalar> XPMATH_INLINE_FUNCTION Scalar fromDouble(double X) {
++   return static_cast<Scalar>(X);
++}
++
++template <>
++XPMATH_INLINE_FUNCTION xp::FloatFloat fromDouble<xp::FloatFloat>(double X) {
++   return detail::fromDoubleBitExact<xp::FloatFloat>(X);
++}
++
++template <>
++XPMATH_INLINE_FUNCTION xp::FloatFloatFast
++fromDouble<xp::FloatFloatFast>(double X) {
++   return detail::fromDoubleBitExact<xp::FloatFloatFast>(X);
++}
++
++/// Convert Scalar to double (FP64-free bit-exact path for float-float)
++template <class Scalar> XPMATH_INLINE_FUNCTION double toDouble(Scalar X) {
++   return static_cast<double>(X);
++}
++
++template <>
++XPMATH_INLINE_FUNCTION double toDouble<xp::FloatFloat>(xp::FloatFloat X) {
++   return detail::toDoubleBitExact<xp::FloatFloat>(X);
++}
++
++template <>
++XPMATH_INLINE_FUNCTION double
++toDouble<xp::FloatFloatFast>(xp::FloatFloatFast X) {
++   return detail::toDoubleBitExact<xp::FloatFloatFast>(X);
++}
++
++/// Exact scaling by a power-of-two float (0.25f, 0.5f, 2.0f, 4.0f)
++template <class Scalar>
++XPMATH_INLINE_FUNCTION Scalar scalePow2(Scalar X, float P2) {
++   return X * Scalar(P2);
++}
++
++template <>
++XPMATH_INLINE_FUNCTION xp::FloatFloat
++scalePow2<xp::FloatFloat>(xp::FloatFloat X, float P2) {
++   return xp::FloatFloat(X.hi * P2, X.lo * P2);
++}
++
++template <>
++XPMATH_INLINE_FUNCTION xp::FloatFloatFast
++scalePow2<xp::FloatFloatFast>(xp::FloatFloatFast X, float P2) {
++   return xp::FloatFloatFast(X.hi * P2, X.lo * P2);
++}
++
++/// Constant 1.0e-12 in full Scalar precision
++template <class Scalar> XPMATH_INLINE_FUNCTION Scalar eps1e12();
++
++template <> XPMATH_INLINE_FUNCTION double eps1e12<double>() { return 1.0e-12; }
++
++#ifndef __CUDACC__
++template <> XPMATH_INLINE_FUNCTION long double eps1e12<long double>() {
++   return 1.0e-12L;
++}
++#endif
++
++template <> XPMATH_INLINE_FUNCTION xp::FloatFloat eps1e12<xp::FloatFloat>() {
++   return xp::FloatFloat(0x1.197998p-40f, 0x1.2dea12p-68f);
++}
++
++template <>
++XPMATH_INLINE_FUNCTION xp::FloatFloatFast eps1e12<xp::FloatFloatFast>() {
++   return xp::FloatFloatFast(0x1.197998p-40f, 0x1.2dea12p-68f);
++}
++
++/// Scalar sqrt dispatch
++template <class Scalar> XPMATH_INLINE_FUNCTION Scalar xpSqrt(Scalar X);
++
++template <> XPMATH_INLINE_FUNCTION double xpSqrt<double>(double X) {
++#ifdef XPMATH_ON_DEVICE_CUDA_OR_HIP
++   return ::sqrt(X);
++#else
++   return std::sqrt(X);
++#endif
++}
++
++#ifndef __CUDACC__
++template <> XPMATH_INLINE_FUNCTION long double xpSqrt<long double>(long double X) {
++   return std::sqrt(X);
++}
++#endif
++
++template <>
++XPMATH_INLINE_FUNCTION xp::FloatFloat xpSqrt<xp::FloatFloat>(xp::FloatFloat X) {
++   return xp::sqrt(X);
++}
++
++template <>
++XPMATH_INLINE_FUNCTION xp::FloatFloatFast
++xpSqrt<xp::FloatFloatFast>(xp::FloatFloatFast X) {
++   return xp::sqrt(X);
++}
++
++/// Scalar pow dispatch
++template <class Scalar>
++XPMATH_INLINE_FUNCTION Scalar xpPow(Scalar Base, Scalar Exp);
++
++template <>
++XPMATH_INLINE_FUNCTION double xpPow<double>(double Base, double Exp) {
++#ifdef XPMATH_ON_DEVICE_CUDA_OR_HIP
++   return ::pow(Base, Exp);
++#else
++   return std::pow(Base, Exp);
++#endif
++}
++
++#ifndef __CUDACC__
++template <>
++XPMATH_INLINE_FUNCTION long double xpPow<long double>(long double Base,
++                                                      long double Exp) {
++   return std::pow(Base, Exp);
++}
++#endif
++
++template <>
++XPMATH_INLINE_FUNCTION xp::FloatFloat
++xpPow<xp::FloatFloat>(xp::FloatFloat Base, xp::FloatFloat Exp) {
++   return xp::pow(Base, Exp);
++}
++
++template <>
++XPMATH_INLINE_FUNCTION xp::FloatFloatFast
++xpPow<xp::FloatFloatFast>(xp::FloatFloatFast Base, xp::FloatFloatFast Exp) {
++   return xp::pow(Base, Exp);
++}
++
++template <class Scalar>
++XPMATH_INLINE_FUNCTION Scalar xpMax(Scalar A, Scalar B) {
++   return (A < B) ? B : A;
++}
++
++template <class Scalar>
++XPMATH_INLINE_FUNCTION Scalar addScalar(double A, double B) {
++   return fromDouble<Scalar>(A) + fromDouble<Scalar>(B);
++}
++
++//--- VertMix::VertMixImplicit helpers ---------------------------------------
++
++/// Accumulate one stencil edge for tangential velocity reconstruction
++template <class Scalar>
++XPMATH_INLINE_FUNCTION void tanReconAccum(Scalar &Accum, double Weight,
++                                          double NormalVel) {
++   Accum = Accum + fromDouble<Scalar>(Weight) * fromDouble<Scalar>(NormalVel);
++}
++
++/// Inverse cell area for kinetic auxiliary calculation
++template <class Scalar>
++XPMATH_INLINE_FUNCTION Scalar kineticAuxInvArea(double AreaCell) {
++   return Scalar(1.0f) / fromDouble<Scalar>(AreaCell);
++}
++
++/// Per-edge geometric factors for kinetic energy and velocity divergence
++template <class Scalar>
++XPMATH_INLINE_FUNCTION void
++kineticAuxEdgeFactors(double DvEdge, double DcEdge, double EdgeSign,
++                      Scalar InvAreaCell, Scalar &KeFactor, Scalar &DivFactor) {
++   const Scalar Dv       = fromDouble<Scalar>(DvEdge);
++   const Scalar AreaEdge = scalePow2(Dv * fromDouble<Scalar>(DcEdge), 0.5f);
++   KeFactor              = scalePow2(AreaEdge, 0.5f) * InvAreaCell;
++   DivFactor             = Dv * InvAreaCell * fromDouble<Scalar>(EdgeSign);
++}
++
++/// Accumulate one edge contribution to cell kinetic energy and divergence
++template <class Scalar>
++XPMATH_INLINE_FUNCTION void kineticAuxAccum(Scalar &KeTmp, Scalar &DivTmp,
++                                            Scalar KeFactor, Scalar DivFactor,
++                                            double NormalVel) {
++   const Scalar V = fromDouble<Scalar>(NormalVel);
++   KeTmp          = KeTmp + (KeFactor * V) * V;
++   DivTmp         = DivTmp - DivFactor * V;
++}
++
++//--- VertMix::computeVertMix helpers ----------------------------------------
++
++/// Precomputed edge weight 0.25 * DcEdge * DvEdge for GradRichardsonNum
++template <class Scalar>
++XPMATH_INLINE_FUNCTION Scalar gradRichNumEdgeWeight(double DcEdge,
++                                                    double DvEdge) {
++   return scalePow2(fromDouble<Scalar>(DcEdge) * fromDouble<Scalar>(DvEdge),
++                    0.25f);
++}
++
++/// Accumulate one edge contribution to gradient Richardson number on a cell
++/// with pre-converted cell values and edge weight (exact same operations).
++template <class Scalar>
++XPMATH_INLINE_FUNCTION void gradRichNumAccumEdgePre(
++    double NormVelK1, double NormVelK2, double TanVelK1, double TanVelK2,
++    Scalar ZMidICellK1, double ZMidJCellK1, Scalar ZMidICellK2,
++    double ZMidJCellK2, Scalar BvfICellK2, double BvfJCellK2, Scalar Weight,
++    Scalar &Norm, Scalar &Tmp) {
++   const Scalar DNormVel =
++       fromDouble<Scalar>(NormVelK1) - fromDouble<Scalar>(NormVelK2);
++   const Scalar DTanVel =
++       fromDouble<Scalar>(TanVelK1) - fromDouble<Scalar>(TanVelK2);
++   const Scalar DzEdge = scalePow2(
++       (ZMidICellK1 + fromDouble<Scalar>(ZMidJCellK1)) -
++           (ZMidICellK2 + fromDouble<Scalar>(ZMidJCellK2)),
++       0.5f);
++   const Scalar ShearSquared =
++       (DNormVel * DNormVel + DTanVel * DTanVel) / (DzEdge * DzEdge);
++   const Scalar AvgBVF =
++       scalePow2(BvfICellK2 + fromDouble<Scalar>(BvfJCellK2), 0.5f);
++   const Scalar RiEdge =
++       xpMax(Scalar(0.0f), AvgBVF) / (ShearSquared + eps1e12<Scalar>());
++   Norm = Norm + Weight;
++   Tmp  = Tmp + Weight * RiEdge;
++}
++
++/// Accumulate one edge contribution to gradient Richardson number on a cell
++template <class Scalar>
++XPMATH_INLINE_FUNCTION void
++gradRichNumAccumEdge(double NormVelK1, double NormVelK2, double TanVelK1,
++                     double TanVelK2, double ZMidICellK1, double ZMidJCellK1,
++                     double ZMidICellK2, double ZMidJCellK2, double BvfICellK2,
++                     double BvfJCellK2, double DcEdge, double DvEdge,
++                     Scalar &Norm, Scalar &Tmp) {
++   gradRichNumAccumEdgePre<Scalar>(
++       NormVelK1, NormVelK2, TanVelK1, TanVelK2,
++       fromDouble<Scalar>(ZMidICellK1), ZMidJCellK1,
++       fromDouble<Scalar>(ZMidICellK2), ZMidJCellK2,
++       fromDouble<Scalar>(BvfICellK2), BvfJCellK2,
++       gradRichNumEdgeWeight<Scalar>(DcEdge, DvEdge), Norm, Tmp);
++}
++
++/// Finalize gradient Richardson number at one interface
++template <class Scalar>
++XPMATH_INLINE_FUNCTION Scalar gradRichNumFinalize(Scalar Tmp, Scalar Norm) {
++   return Tmp / Norm;
++}
++
++/// One 1-2-1 vertical smoothing step: (Vm + 2*V0 + Vp) / 4
++template <class Scalar>
++XPMATH_INLINE_FUNCTION Scalar oneTwoOneStep(Scalar Vm, Scalar V0, Scalar Vp) {
++   return scalePow2((Vm + scalePow2(V0, 2.0f)) + Vp, 0.25f);
++}
++
++/// Shear mixing diffusivity/viscosity increment for one interface
++template <class Scalar>
++XPMATH_INLINE_FUNCTION Scalar shearMixIncrement(double RiIn, double RiCritIn,
++                                                double ExponentIn,
++                                                double BaseShearIn) {
++   const Scalar Ri     = fromDouble<Scalar>(RiIn);
++   const Scalar Zero(0.0f);
++   const Scalar RiCrit = fromDouble<Scalar>(RiCritIn);
++   const Scalar Base   = fromDouble<Scalar>(BaseShearIn);
++   if (Ri <= Zero) {
++      return Base;
++   } else if (Ri > Zero && Ri < RiCrit) {
++      const Scalar Ratio    = Ri / RiCrit;
++      const Scalar OneMinus = Scalar(1.0f) - Ratio * Ratio;
++      if (OneMinus <= Zero)
++         return Zero;
++      return xpPow(OneMinus, fromDouble<Scalar>(ExponentIn)) * Base;
++   }
++   return Zero;
++}
++
++//--- Implicit vertical mixing setup helpers ---------------------------------
++
++/// Diagonal and RHS setup for VelVertMixSetupOnEdge at layer K
++template <class Scalar>
++XPMATH_INLINE_FUNCTION void velVertMixSetupDiagRhs(
++    bool ApplyBottomDrag, bool RayleighDampingEnabled, double DT,
++    double RhoSwVal, double RayleighDampingCoeff, double BottomDragCoeff,
++    double PseudoThick0K, double PseudoThick1K, double SpecVol0K,
++    double SpecVol1K, double KE0K, double KE1K, double NormalVelK,
++    Scalar &PseudoThickEdgeK, Scalar &H, Scalar &X) {
++   const Scalar DT_s = fromDouble<Scalar>(DT);
++   PseudoThickEdgeK = scalePow2(
++       fromDouble<Scalar>(PseudoThick0K) + fromDouble<Scalar>(PseudoThick1K),
++       0.5f);
++
++   H = PseudoThickEdgeK;
++   if (RayleighDampingEnabled) {
++      H = H +
++          DT_s * fromDouble<Scalar>(RayleighDampingCoeff) * PseudoThickEdgeK;
++   }
++
++   X = PseudoThickEdgeK * fromDouble<Scalar>(NormalVelK);
++
++   if (ApplyBottomDrag) {
++      const Scalar SpecVolEdgeK = scalePow2(
++          fromDouble<Scalar>(SpecVol0K) + fromDouble<Scalar>(SpecVol1K), 0.5f);
++      const Scalar VelNormEdge =
++          xpSqrt(fromDouble<Scalar>(KE0K) + fromDouble<Scalar>(KE1K));
++      H = H + DT_s * fromDouble<Scalar>(BottomDragCoeff) * VelNormEdge /
++                  (fromDouble<Scalar>(RhoSwVal) * SpecVolEdgeK);
++   }
++}
++
++/// Off-diagonal coupling G for VelVertMixSetupOnEdge when K < KMax
++template <class Scalar>
++XPMATH_INLINE_FUNCTION Scalar velVertMixSetupCoupling(
++    double DT, double RhoSwVal, Scalar PseudoThickEdgeK, double PseudoThick0Kp1,
++    double PseudoThick1Kp1, double SpecVol0K, double SpecVol1K,
++    double SpecVol0Kp1, double SpecVol1Kp1, double VertVisc0Kp1,
++    double VertVisc1Kp1) {
++   const Scalar PseudoThickEdgeKp1 = scalePow2(
++       fromDouble<Scalar>(PseudoThick0Kp1) +
++           fromDouble<Scalar>(PseudoThick1Kp1),
++       0.5f);
++   const Scalar PseudoThickEdgeBot =
++       scalePow2(PseudoThickEdgeK + PseudoThickEdgeKp1, 0.5f);
++   const Scalar SpecVolEdgeK = scalePow2(
++       fromDouble<Scalar>(SpecVol0K) + fromDouble<Scalar>(SpecVol1K), 0.5f);
++   const Scalar SpecVolEdgeKp1 = scalePow2(
++       fromDouble<Scalar>(SpecVol0Kp1) + fromDouble<Scalar>(SpecVol1Kp1), 0.5f);
++   const Scalar SpecVolEdgeBot =
++       (SpecVolEdgeK * PseudoThickEdgeKp1 + SpecVolEdgeKp1 * PseudoThickEdgeK) /
++       (PseudoThickEdgeK + PseudoThickEdgeKp1);
++   const Scalar ViscAlphaEdgeBot =
++       scalePow2(fromDouble<Scalar>(VertVisc0Kp1) +
++                     fromDouble<Scalar>(VertVisc1Kp1),
++                 0.5f) /
++       (fromDouble<Scalar>(RhoSwVal) * SpecVolEdgeBot);
++   return fromDouble<Scalar>(DT) * ViscAlphaEdgeBot / PseudoThickEdgeBot;
++}
++
++/// Combined row setup for VelVertMixSetupOnEdge (for standalone drivers)
++template <class Scalar>
++XPMATH_INLINE_FUNCTION void velVertMixSetupRow(
++    int K, int KMax, bool RayleighDampingEnabled,
++    bool ImplicitBottomDragEnabled, double DT, double RhoSwVal,
++    double RayleighDampingCoeff, double BottomDragCoeff, double PseudoThick0K,
++    double PseudoThick1K, double PseudoThick0Kp1, double PseudoThick1Kp1,
++    double SpecVol0K, double SpecVol1K, double SpecVol0Kp1, double SpecVol1Kp1,
++    double KE0K, double KE1K, double VertVisc0Kp1, double VertVisc1Kp1,
++    double NormalVelK, Scalar &G, Scalar &H, Scalar &X) {
++   Scalar PseudoThickEdgeK;
++   velVertMixSetupDiagRhs<Scalar>(
++       ImplicitBottomDragEnabled && K == KMax, RayleighDampingEnabled, DT,
++       RhoSwVal, RayleighDampingCoeff, BottomDragCoeff, PseudoThick0K,
++       PseudoThick1K, SpecVol0K, SpecVol1K, KE0K, KE1K, NormalVelK,
++       PseudoThickEdgeK, H, X);
++   G = Scalar(0.0f);
++   if (K < KMax) {
++      G = velVertMixSetupCoupling<Scalar>(
++          DT, RhoSwVal, PseudoThickEdgeK, PseudoThick0Kp1, PseudoThick1Kp1,
++          SpecVol0K, SpecVol1K, SpecVol0Kp1, SpecVol1Kp1, VertVisc0Kp1,
++          VertVisc1Kp1);
++   }
++}
++
++/// Diagonal and RHS setup for TracerVertMixSetupOnCell at layer K
++template <class Scalar>
++XPMATH_INLINE_FUNCTION void
++tracerVertMixSetupDiagRhs(double PseudoThickK, double TracerK,
++                          Scalar &PseudoThickCellK, Scalar &H, Scalar &X) {
++   PseudoThickCellK = fromDouble<Scalar>(PseudoThickK);
++   H                = PseudoThickCellK;
++   X                = PseudoThickCellK * fromDouble<Scalar>(TracerK);
++}
++
++/// Off-diagonal coupling G for TracerVertMixSetupOnCell when K < KMax
++template <class Scalar>
++XPMATH_INLINE_FUNCTION Scalar tracerVertMixSetupCoupling(
++    double DT, double RhoSwVal, Scalar PseudoThickCellK, double PseudoThickKp1,
++    double SpecVolK, double SpecVolKp1, double VertDiffKp1) {
++   const Scalar PseudoThickCellKp1 = fromDouble<Scalar>(PseudoThickKp1);
++   const Scalar PseudoThickCellBot =
++       scalePow2(PseudoThickCellK + PseudoThickCellKp1, 0.5f);
++   const Scalar SpecVolCellBot =
++       (fromDouble<Scalar>(SpecVolK) * PseudoThickCellKp1 +
++        fromDouble<Scalar>(SpecVolKp1) * PseudoThickCellK) /
++       (PseudoThickCellK + PseudoThickCellKp1);
++   const Scalar DiffAlphaCellBot =
++       fromDouble<Scalar>(VertDiffKp1) /
++       (fromDouble<Scalar>(RhoSwVal) * SpecVolCellBot);
++   return fromDouble<Scalar>(DT) * DiffAlphaCellBot / PseudoThickCellBot;
++}
++
++/// Combined row setup for TracerVertMixSetupOnCell (for standalone drivers)
++template <class Scalar>
++XPMATH_INLINE_FUNCTION void
++tracerVertMixSetupRow(int K, int KMax, double DT, double RhoSwVal,
++                      double PseudoThickK, double PseudoThickKp1,
++                      double SpecVolK, double SpecVolKp1, double VertDiffKp1,
++                      double TracerK, Scalar &G, Scalar &H, Scalar &X) {
++   Scalar PseudoThickCellK;
++   tracerVertMixSetupDiagRhs<Scalar>(PseudoThickK, TracerK, PseudoThickCellK, H,
++                                     X);
++   G = Scalar(0.0f);
++   if (K < KMax) {
++      G = tracerVertMixSetupCoupling<Scalar>(DT, RhoSwVal, PseudoThickCellK,
++                                             PseudoThickKp1, SpecVolK,
++                                             SpecVolKp1, VertDiffKp1);
++   }
++}
++
++//--- Diffusion-form tridiagonal PCR solver helpers --------------------------
++
++/// Integer ceil(log2(NRow)) for PCR reduction levels (exact for NRow >= 1)
++XPMATH_INLINE_FUNCTION int pcrNumLevels(int NRow) {
++   int NLevels = 0;
++   while ((1 << NLevels) < NRow)
++      ++NLevels;
++   return NLevels;
++}
++
++/// One PCR level update for row K in a diffusion-form tridiagonal system
++template <class Scalar>
++XPMATH_INLINE_FUNCTION void
++pcrDiffLevelStep(Scalar Gkmh, Scalar Gkms, Scalar GK, Scalar GKph, Scalar HK,
++                 Scalar HKmh, Scalar HKph, Scalar XK, Scalar XKmh, Scalar XKph,
++                 Scalar &NewG, Scalar &NewH, Scalar &NewX) {
++   const Scalar Alpha = Gkmh / (HKmh + Gkms + Gkmh);
++   const Scalar Beta  = GK / (HKph + GK + GKph);
++   NewG               = GKph * Beta;
++   NewX               = XK + Alpha * XKmh + Beta * XKph;
++   NewH               = HK + Alpha * HKmh + Beta * HKph;
++}
++
++/// Final 2x2 solve for rows K and K + Stride in PCR diffusion solver
++template <class Scalar>
++XPMATH_INLINE_FUNCTION void
++pcrDiffSolve2x2(Scalar Gkms, Scalar GK, Scalar GKps, Scalar HK, Scalar HKps,
++                Scalar XK, Scalar XKps, Scalar &OutXK, Scalar &OutXKps) {
++   const Scalar Dk    = HK + Gkms + GK;
++   const Scalar Dkps  = HKps + GK + GKps;
++   const Scalar DUk   = -GK;
++   const Scalar DLkps = -GK;
++   const Scalar Det   = Dk * Dkps - DLkps * DUk;
++   OutXK              = (Dkps * XK - DUk * XKps) / Det;
++   OutXKps            = (-DLkps * XK + Dk * XKps) / Det;
++}
++
++/// Final 1x1 solve for row K in PCR diffusion solver
++template <class Scalar>
++XPMATH_INLINE_FUNCTION Scalar pcrDiffSolve1x1(Scalar Gkms, Scalar GK, Scalar HK,
++                                              Scalar XK) {
++   return XK / (HK + Gkms + GK);
++}
++
++/// Serial host implementation of PCR diffusion solver with the exact same
++/// operation order as the GPU PCR kernel, for binary128 reference evaluation.
++template <class Scalar>
++inline void solveTriDiagDiffPCRSerial(Scalar *G, Scalar *H, Scalar *X,
++                                      Scalar *NewG, Scalar *NewH, Scalar *NewX,
++                                      int NRow) {
++   const int NLevels = pcrNumLevels(NRow);
++   const Scalar Zero(0.0f);
++
++   for (int Lev = 1; Lev < NLevels; ++Lev) {
++      const int Stride     = 1 << Lev;
++      const int HalfStride = 1 << (Lev - 1);
++
++      for (int K = 0; K < NRow; ++K) {
++         int Kmh           = K - HalfStride;
++         const Scalar Gkmh = Kmh < 0 ? Zero : G[Kmh];
++         Kmh               = Kmh < 0 ? 0 : Kmh;
++
++         const int Kms     = K - Stride;
++         const Scalar Gkms = Kms < 0 ? Zero : G[Kms];
++
++         int Kph = K + HalfStride;
++         Kph     = Kph >= NRow ? NRow - 1 : Kph;
++
++         pcrDiffLevelStep<Scalar>(Gkmh, Gkms, G[K], G[Kph], H[K], H[Kmh],
++                                  H[Kph], X[K], X[Kmh], X[Kph], NewG[K],
++                                  NewH[K], NewX[K]);
++      }
++
++      for (int K = 0; K < NRow; ++K) {
++         G[K] = NewG[K];
++         H[K] = NewH[K];
++         X[K] = NewX[K];
++      }
++   }
++
++   const int Stride = 1 << (NLevels - 1);
++   for (int K = 0; K < NRow; ++K) {
++      if (K + Stride < NRow || K - Stride >= 0) {
++         if (K < NRow / 2) {
++            const int Kms     = K - Stride;
++            const Scalar Gkms = Kms < 0 ? Zero : G[Kms];
++            Scalar OutK, OutKps;
++            pcrDiffSolve2x2<Scalar>(Gkms, G[K], G[K + Stride], H[K],
++                                    H[K + Stride], X[K], X[K + Stride], OutK,
++                                    OutKps);
++            X[K]          = OutK;
++            X[K + Stride] = OutKps;
++         }
++      } else {
++         const int Kms     = K - Stride;
++         const Scalar Gkms = Kms < 0 ? Zero : G[Kms];
++         X[K]              = pcrDiffSolve1x1<Scalar>(Gkms, G[K], H[K], X[K]);
++      }
++   }
++}
++
++} // namespace VertMixXp
++} // namespace OMEGA
++#endif

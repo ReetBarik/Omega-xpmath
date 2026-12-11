@@ -14,7 +14,7 @@ runs without a GPU) and writes into `figures/`.
 | F6 | Omega QU240 step breakdown by kernel family (stacked bar) | `results/omega_qu240/` and an nsys run (`scripts/09_profile_nsys.sh`) | partial: nsys database was not kept |
 | F7 | Amdahl bound on end-to-end step speedup from converting the EOS (1 vs 3 kernels), the pressure gradient, both | derived from F3, F5, F6 | **projection only** |
 | F8 | ncu: limiter per EOS / pressure-gradient kernel, Omega vs microbenchmark | `results/ncu/` | data produced by an unreviewed agent run; check before use |
-| F9 | Measured step time of a patched `omega.exe` vs the projection in F7 | needs `patches/0001-xpmath-eos.patch` | **not started** |
+| F9 | Measured step time of a patched `omega.exe` vs the projection in F7 | needs `patches/0001-xpmath-kernels.patch` | **not started** |
 | F10 | Same kernels on an FP64-rich GPU (A100) showing where float-float loses | needs an A100 run | **not started** |
 
 Label F7 as a projection wherever it appears: it assumes the real Omega kernels behave like the

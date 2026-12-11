@@ -1,0 +1,20 @@
+{
+ "crosscheck_double_vs_omega_GradRichNumSmoothed_max_abs": 0.0,
+ "crosscheck_double_vs_omega_GradRichNumSmoothed_max_rel": 0.0,
+ "crosscheck_double_vs_omega_VertDiff_max_abs": 1.0,
+ "crosscheck_double_vs_omega_VertDiff_max_rel": 99999.99999999999,
+ "crosscheck_double_vs_omega_VertVisc_max_abs": 1.0,
+ "crosscheck_double_vs_omega_VertVisc_max_rel": 10000.0,
+ "fill_match_SpecVol": true,
+ "max_abs_NormalVelocity": 0.1160355228097538,
+ "n_active_cell_layers": 362012,
+ "n_active_edge_layers": 1021331,
+ "n_cells": 7153,
+ "n_conv_active": 2835,
+ "n_edges": 22403,
+ "n_interior_interfaces": 354859,
+ "n_layers": 60,
+ "n_shear_active_le0": 0,
+ "n_shear_active_mid": 235,
+ "no_fill_in_active_NormalVelocity": true
+}
