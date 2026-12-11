@@ -1,0 +1,18 @@
+CTest status for the AuxiliaryState xpmath conversion (graceblackwell00, GB300)
+
+Tier      Result   Failing tests
+off       62/62    none
+ff        59/62    TEND_PLANE_TEST, TEND_SPHERE_TEST, TENDENCIES_TEST
+ff_fast   59/62    TEND_PLANE_TEST, TEND_SPHERE_TEST, TENDENCIES_TEST
+
+AuxiliaryState-specific test results (all passed on off, ff, and ff_fast):
+- AUXVARS_PLANE_TEST: Passed (off, ff, ff_fast)
+- AUXVARS_SPHERE_TEST: Passed (off, ff, ff_fast)
+- AUXSTATE_TEST: Passed (off, ff, ff_fast)
+- SUBMESOEDDIES_TEST (covers MixedLayerAuxVars::computeVarsOnCell): Passed (off, ff, ff_fast)
+
+The three failures on ff and ff_fast are the already-documented expected Tendencies tests (see results/tendencies_xpmath/ctest_status.txt):
+- TEND_PLANE_TEST and TEND_SPHERE_TEST compare against exact zero (ExpectedSurfTrRestErrors = {0, 0}, ExpectedFCTErrors = {0.00, 0.00}).
+- TENDENCIES_TEST checks the KPP non-local flux gate with an absolute tolerance of 1e-12.
+
+No Omega test files were modified. The off tier stays at 62/62.
