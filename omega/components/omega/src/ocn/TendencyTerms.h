@@ -24,6 +24,20 @@
 #include <cmath> // for std::copysign
 #include <iomanip>
 
+// Tendencies kernels in xpmath float-float (see TendenciesXpmath.h). The
+// single-precision library keeps Real.
+#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
+#define OMEGA_TENDENCIES_XPMATH 1
+#include "TendenciesXpmath.h"
+namespace OMEGA {
+using TendenciesXp::TendenciesCompute;
+static_assert(sizeof(TendenciesCompute) == sizeof(Real) &&
+                  alignof(TendenciesCompute) == alignof(Real),
+              "TendenciesCompute must match Real scratch size and alignment");
+using ScratchArray1DTendCompute = ScratchArray1D<TendenciesCompute>;
+} // namespace OMEGA
+#endif
+
 namespace OMEGA {
 
 /// Divergence of pseudo-thickness flux at cell centers, for updating
@@ -42,6 +56,40 @@ class PseudoThicknessFluxDivOnCell {
                                    const Array2DReal &PseudoThicknessFlux,
                                    const Array2DReal &NormalVelEdge) const {
 
+#ifdef OMEGA_TENDENCIES_XPMATH
+      const TendenciesCompute InvAreaCell =
+          TendenciesXp::invScalar<TendenciesCompute>(AreaCell(ICell));
+
+      ScratchArray1DTendCompute DivTmp(teamScratch(Team), NVertLayers);
+      parallelForInner(
+          Team, NVertLayers,
+          INNER_LAMBDA(int K) { DivTmp(K) = TendenciesCompute(0.0f); });
+
+      for (int J = 0; J < NEdgesOnCell(ICell); ++J) {
+         const I4 JEdge = EdgesOnCell(ICell, J);
+
+         const int MinLyrEdgeBot = MinLayerEdgeBot(JEdge);
+         const int MaxLyrEdgeTop = MaxLayerEdgeTop(JEdge);
+
+         parallelForInner(
+             Team, Range{MinLyrEdgeBot, MaxLyrEdgeTop}, INNER_LAMBDA(int K) {
+                TendenciesXp::pseudoThickFluxDivAccum<TendenciesCompute>(
+                    DivTmp(K), DvEdge(JEdge), EdgeSignOnCell(ICell, J),
+                    PseudoThicknessFlux(JEdge, K), NormalVelEdge(JEdge, K),
+                    InvAreaCell);
+             });
+      }
+
+      const int MinLyrCell = MinLayerCell(ICell);
+      const int MaxLyrCell = MaxLayerCell(ICell);
+
+      parallelForInner(
+          Team, Range{MinLyrCell, MaxLyrCell}, INNER_LAMBDA(int K) {
+             Tend(ICell, K) =
+                 TendenciesXp::pseudoThickFluxDivStore<TendenciesCompute>(
+                     Tend(ICell, K), DivTmp(K));
+          });
+#else
       const Real InvAreaCell = 1._Real / AreaCell(ICell);
 
       ScratchArray1DReal DivTmp(teamScratch(Team), NVertLayers);
@@ -68,6 +116,7 @@ class PseudoThicknessFluxDivOnCell {
       parallelForInner(
           Team, Range{MinLyrCell, MaxLyrCell},
           INNER_LAMBDA(int K) { Tend(ICell, K) -= DivTmp(K); });
+#endif
    }
 
  private:
@@ -526,11 +575,20 @@ class SfcThicknessForcingOnCell {
          return;
       }
 
+#ifdef OMEGA_TENDENCIES_XPMATH
+      Tend(ICell, KTop) =
+          TendenciesXp::sfcThicknessForcingUpdate<TendenciesCompute>(
+              Tend(ICell, KTop), SnowFlux(ICell), RainFlux(ICell),
+              EvaporationFlux(ICell), SeaIceFreshWaterFlux(ICell),
+              IceRunoffFlux(ICell), RiverRunoffFlux(ICell),
+              SeaIceSaltFlux(ICell), RhoSw);
+#else
       const Real FreshWaterFlux = sfcFreshWaterFlux(
           ICell, SnowFlux, RainFlux, EvaporationFlux, SeaIceFreshWaterFlux,
           IceRunoffFlux, RiverRunoffFlux);
 
       Tend(ICell, KTop) += (FreshWaterFlux + SeaIceSaltFlux(ICell)) / RhoSw;
+#endif
    }
 
  private:
