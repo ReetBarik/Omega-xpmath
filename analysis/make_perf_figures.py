@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Performance figures for the xpmath-patched Omega EOS kernels (F-A, F-B, F-C).
+"""Performance figures for the xpmath-converted Omega kernels (perf A, perf B, perf C).
 
 Reads ONLY files under results/ (no GPU needed). Writes figures/*.png (300 dpi), figures/*.pdf
 and figures/data/perf_summary.csv (every plotted number + its source file).
@@ -8,13 +8,17 @@ and figures/data/perf_summary.csv (every plotted number + its source file).
 
 Needs python3 with numpy and matplotlib (tested numpy 1.19, matplotlib 3.3).
 
+Converted kernels (7): three TEOS-10 EOS kernels and four VertMix kernels. All step breakdowns
+come from ONE nsys run per variant (results/omega_patched_eos_vertmix/nsys), so EOS, VertMix and
+the rest of the step are measured in the same runs.
+
 Style reused from error_analysis/float/plot_kokkos_fp64_speedup.py: default matplotlib font
 and sizes (axis titles 10-12 pt), horizontal grid only (alpha 0.35, axisbelow), grouped bars with
 width 0.82/n_bars, framed legend, suptitle 12 pt, argparse CLI. Colours are fixed here so that
 double / ff / ff_fast are identical in all figures.
 
 Time convention: F-A and F-B report CUMULATIVE GPU/step time over NSTEPS profiled steps
-(per-step mean from analyze_prof.py times NSTEPS). Speedups are ratios and are unaffected.
+(per-step median from the breakdown files times NSTEPS). Speedups are ratios and are unaffected.
 """
 import argparse
 import csv
@@ -27,11 +31,26 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 COL = {"double": "#7f7f7f", "ff": "#1f77b4", "ff_fast": "#d95f02"}
+FAM_COL = {"EOS": "#1b9e77", "VertMix": "#7570b3"}
+OTHER_COL = "#e0e0e0"
+GAP_COL = "#8c8c8c"
 LABEL = {"double": "FP64 (baseline)", "ff": "xp::ff", "ff_fast": "xp::ff_fast"}
 VARIANTS = ["baseline", "ff", "ff_fast"]
 KEY = {"baseline": "double", "ff": "ff", "ff_fast": "ff_fast"}
-KERNELS = ["computeSpecVolAndDerivs", "computeBruntVaisalaFreqSq", "computeSpecVolDisp"]
+# (Omega function name as printed in the nsys breakdown, family). Order = figure order.
+CONVERTED = [
+    ("Eos::computeSpecVolAndDerivs", "EOS"),
+    ("Eos::computeBruntVaisalaFreqSq", "EOS"),
+    ("Eos::computeSpecVolDisp", "EOS"),
+    ("VertMix::applyVelVertMixImplicit", "VertMix"),
+    ("VertMix::applyTracerVertMixImplicit", "VertMix"),
+    ("VertMix::computeVertMix", "VertMix"),
+    ("VertMix::VertMixImplicit", "VertMix"),
+]
+KNAMES = [k for k, _ in CONVERTED]
 NSTEPS = 50  # profiled steady-state steps per nsys round (60 run, 9 warm-up, 50 windows)
+RUN = "omega_patched_eos_vertmix/nsys"
+SRC = "results/omega_patched_eos_vertmix/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
 CONTEXT = "Omega QU240, 1 rank, 1 GB300, %d steady-state steps, 3 interleaved rounds (nsys)" % NSTEPS
 STEP_LABEL = "Profiled steps = %d" % NSTEPS
 
@@ -63,26 +82,35 @@ def parse_breakdown(path):
     d["wall"] = float(re.search(r"mean step wall = ([\d.]+) us", txt).group(1))
     d["busy"] = float(re.search(r"GPU busy \(kernel union\) = ([\d.]+) us/step", txt).group(1))
     d["nwin"] = int(re.search(r"steady-state windows: (\d+)", txt).group(1))
-    d["eos_family"] = float(re.search(r"^Eos\s+([\d.]+)", txt, re.M).group(1))
-    for k in KERNELS:
-        m = re.search(r"^OMEGA::Eos::%s\s+([\d.]+)\s+[\d.]+\s+([\d.]+)\s+([\d.]+)" % k, txt, re.M)
-        d[k] = {"us_step": float(m.group(1)), "n": float(m.group(2)), "avg": float(m.group(3))}
+    d["k"] = {}
+    for k in KNAMES:
+        m = re.search(r"^OMEGA::%s\s+([\d.]+)\s+[\d.]+\s+([\d.]+)\s+([\d.]+)\s*$" % re.escape(k),
+                      txt, re.M)
+        if m is None:
+            raise SystemExit("%s: no line for OMEGA::%s" % (path, k))
+        d["k"][k] = {"us_step": float(m.group(1)), "n": float(m.group(2)),
+                     "avg": float(m.group(3))}
     return d
+
+
+def conv_us(x, fam=None):
+    """per-step us of the converted kernels in one round (optionally one family)"""
+    return sum(x["k"][k]["us_step"] for k, f in CONVERTED if fam is None or f == fam)
 
 
 def load_nsys(res):
     out = {}
     for v in VARIANTS:
-        out[v] = [parse_breakdown(res / ("omega_patched_eos/nsys/breakdown_%s_r%d.txt" % (v, r)))
+        out[v] = [parse_breakdown(res / (RUN + "/breakdown_%s_r%d.txt" % (v, r)))
                   for r in (1, 2, 3)]
-        assert all(x["nwin"] == NSTEPS for x in out[v])
+        assert all(x["nwin"] == NSTEPS for x in out[v]), v
     return out
 
 
-def load_timings(res):
+def load_timings(path):
     t = {}
     pat = re.compile(r"run=(\d+) RESULT variant=(\S+) N=(\d+) .*?med_ms=([\d.]+)")
-    for line in (res / "eos_gpu/timings.txt").read_text().splitlines():
+    for line in Path(path).read_text().splitlines():
         m = pat.search(line)
         if m:
             t.setdefault((m.group(2), int(m.group(3))), {})[int(m.group(1))] = float(m.group(4))
@@ -103,17 +131,17 @@ def kernel_speedups(nsys):
     """sp[kernel][tier] = (speedup, min, max); tm[kernel][variant] = cumulative NSTEPS-step
     kernel time in ms (median over rounds); us[kernel][variant] = per-launch median us"""
     sp, tm, us = {}, {}, {}
-    for k in KERNELS:
-        base = np.array([x[k]["us_step"] for x in nsys["baseline"]])
+    for k in KNAMES:
+        base = np.array([x["k"][k]["us_step"] for x in nsys["baseline"]])
         bmed = float(np.median(base))
         tm[k] = {"baseline": cum_ms(bmed)}
-        us[k] = {"baseline": float(np.median([x[k]["avg"] for x in nsys["baseline"]]))}
+        us[k] = {"baseline": float(np.median([x["k"][k]["avg"] for x in nsys["baseline"]]))}
         sp[k] = {}
         for v in ("ff", "ff_fast"):
-            p = np.array([x[k]["us_step"] for x in nsys[v]])
+            p = np.array([x["k"][k]["us_step"] for x in nsys[v]])
             pmed = float(np.median(p))
             tm[k][v] = cum_ms(pmed)
-            us[k][v] = float(np.median([x[k]["avg"] for x in nsys[v]]))
+            us[k][v] = float(np.median([x["k"][k]["avg"] for x in nsys[v]]))
             # value: median baseline / median patched; spread: median baseline / each patched round
             r = bmed / p
             sp[k][v] = (bmed / pmed, float(r.min()), float(r.max()))
@@ -122,49 +150,51 @@ def kernel_speedups(nsys):
 
 def fig_a(nsys, out):
     sp, tm, us = kernel_speedups(nsys)
-    src = "results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
-    fig, ax = plt.subplots(figsize=(8.5, 5.2))
-    x = np.arange(len(KERNELS), dtype=float)
+    fig, ax = plt.subplots(figsize=(13, 5.9))
+    x = np.arange(len(CONVERTED), dtype=float)
     bw = 0.82 / 2
     for j, v in enumerate(("ff", "ff_fast")):
         off = (j - 0.5) * bw
-        y = np.array([sp[k][v][0] for k in KERNELS])
-        lo = np.array([sp[k][v][1] for k in KERNELS])
-        hi = np.array([sp[k][v][2] for k in KERNELS])
+        y = np.array([sp[k][v][0] for k in KNAMES])
+        lo = np.array([sp[k][v][1] for k in KNAMES])
+        hi = np.array([sp[k][v][2] for k in KNAMES])
         ax.bar(x + off, y, bw, color=COL[v], label=LABEL[v], edgecolor="k", linewidth=0.5,
                yerr=[y - lo, hi - y], capsize=4, error_kw={"elinewidth": 1})
-        for i, k in enumerate(KERNELS):
+        for i, k in enumerate(KNAMES):
             ax.text(x[i] + off, hi[i] + 0.05, "%.2fx" % y[i], ha="center", va="bottom",
                     fontsize=9, fontweight="bold")
             ax.text(x[i] + off, 0.08, "%.1f ms" % tm[k][v], ha="center", va="bottom",
-                    fontsize=9, color="white", rotation=90)
-            rec("F-A", "speedup_vs_double", "%s/%s" % (k, v), y[i], lo[i], hi[i], "x", src)
-            rec("F-A", "cumulative_time_%dsteps" % NSTEPS, "%s/%s" % (k, v), tm[k][v], None, None,
-                "ms", src)
-            rec("F-A", "time_per_launch", "%s/%s" % (k, v), us[k][v], None, None, "us", src)
-    for k in KERNELS:
+                    fontsize=8, color="white", rotation=90)
+            rec("F-A", "speedup_vs_double", "%s/%s" % (k, v), y[i], lo[i], hi[i], "x", SRC)
+            rec("F-A", "cumulative_time_%dsteps" % NSTEPS, "%s/%s" % (k, v), tm[k][v], None,
+                None, "ms", SRC)
+            rec("F-A", "time_per_launch", "%s/%s" % (k, v), us[k][v], None, None, "us", SRC)
+    for k in KNAMES:
         rec("F-A", "cumulative_time_%dsteps" % NSTEPS, "%s/double" % k, tm[k]["baseline"], None,
-            None, "ms", src)
-        rec("F-A", "time_per_launch", "%s/double" % k, us[k]["baseline"], None, None, "us", src)
+            None, "ms", SRC)
+        rec("F-A", "time_per_launch", "%s/double" % k, us[k]["baseline"], None, None, "us", SRC)
     ax.axhline(1.0, color="k", ls="--", lw=1)
     ax.set_xticks(x)
-    ax.set_xticklabels(["Eos::%s\n(FP64: %.1f ms)" % (k, tm[k]["baseline"])
-                        for k in KERNELS], fontsize=9)
-    ax.set_xlabel("Omega EOS Kernels", fontsize=11)
+    ax.set_xticklabels(["%s::\n%s\n(FP64: %.1f ms)" % (k.split("::")[0], k.split("::")[1],
+                                                       tm[k]["baseline"]) for k in KNAMES],
+                       fontsize=8)
+    ax.set_xlabel("Converted Omega kernels (TEOS-10 EOS and VertMix)", fontsize=11)
     ax.set_ylabel("Speedup vs. FP64", fontsize=11)
-    ax.set_ylim(0, 4.3)
+    ax.set_ylim(0, 5.6)
     ax.grid(axis="y", alpha=0.35)
     ax.set_axisbelow(True)
     steps_legend(ax, loc="upper center", ncol=3, frameon=True)
-    ax.set_title("Omega EOS Kernels: Speedup of xp::ff and xp::ff_fast over FP64", fontsize=12)
+    ax.set_title("Omega Converted Kernels: Speedup of xp::ff and xp::ff_fast over FP64",
+                 fontsize=12)
     fig.tight_layout()
     caption = (
-        "Speedup of xp::ff and xp::ff_fast over FP64 (double) for the three converted Omega "
-        "TEOS-10 EOS kernels (" + CONTEXT + "). Bar height is median-of-rounds baseline time "
-        "divided by median-of-rounds patched time; error bars show min to max across the 3 "
-        "rounds. Times inside bars are the cumulative GPU time of that kernel over the %d "
-        "profiled steps; baseline FP64 cumulative times are in the x-axis tick labels. "
-        "Measured, not projected." % NSTEPS
+        "Speedup of xp::ff and xp::ff_fast over FP64 (double) for the seven converted Omega "
+        "kernels: three TEOS-10 EOS kernels and four VertMix kernels (" + CONTEXT + "). Bar "
+        "height is median-of-rounds baseline time divided by median-of-rounds patched time; error "
+        "bars show min to max across the 3 rounds. Times inside bars are the cumulative GPU time "
+        "of that kernel over the %d profiled steps; baseline FP64 cumulative times are in the "
+        "x-axis tick labels. Measured, not projected. VertMix::VertMixImplicit is slower than FP64 "
+        "in both tiers." % NSTEPS
     )
     save(fig, out, "perfA_kernel_speedup", caption)
     return sp, tm
@@ -172,104 +202,132 @@ def fig_a(nsys, out):
 
 # ---------------------------------------------------------------- F-B
 def fig_b(nsys, out):
-    src = "results/omega_patched_eos/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
     med = lambda v, f: float(np.median([f(x) for x in nsys[v]]))
     wall = {v: cum_ms(med(v, lambda x: x["wall"])) for v in VARIANTS}
-    eos = {v: cum_ms(med(v, lambda x: x["eos_family"])) for v in VARIANTS}
-    other = {v: wall[v] - eos[v] for v in VARIANTS}
-    fig, ax = plt.subplots(figsize=(7.5, 5.6))
+    busy = {v: cum_ms(med(v, lambda x: x["busy"])) for v in VARIANTS}
+    eos = {v: cum_ms(med(v, lambda x: conv_us(x, "EOS"))) for v in VARIANTS}
+    vmx = {v: cum_ms(med(v, lambda x: conv_us(x, "VertMix"))) for v in VARIANTS}
+    other = {v: busy[v] - eos[v] - vmx[v] for v in VARIANTS}
+    gap = {v: wall[v] - busy[v] for v in VARIANTS}
+    colored = {v: 100 * (eos[v] + vmx[v]) / wall[v] for v in VARIANTS}
+
+    fig, ax = plt.subplots(figsize=(8.5, 6.2))
     x = np.arange(3)
-    ax.bar(x, [other[v] for v in VARIANTS], 0.6, bottom=[eos[v] for v in VARIANTS],
-           color="#d9d9d9", edgecolor="k", linewidth=0.5, label="everything else")
-    ymax = 1.2 * wall["baseline"]
+    segs = [("EOS", eos, FAM_COL["EOS"], "converted EOS kernels (3)"),
+            ("VertMix", vmx, FAM_COL["VertMix"], "converted VertMix kernels (4)"),
+            ("other", other, OTHER_COL, "other GPU kernels (not converted)"),
+            ("gap", gap, GAP_COL, "launch/idle gap")]
+    ymax = 1.32 * wall["baseline"]
+    bottom = np.zeros(3)
+    for name, d, color, lab in segs:
+        h = np.array([d[v] for v in VARIANTS])
+        ax.bar(x, h, 0.6, bottom=bottom, color=color, edgecolor="k", linewidth=0.5, label=lab)
+        for i, v in enumerate(VARIANTS):
+            if h[i] > 0.05 * ymax:
+                txt_color = "white" if name in ("EOS", "VertMix", "gap") else "black"
+                ax.text(x[i], bottom[i] + h[i] / 2,
+                        "%s %.1f ms\n%.1f%%" % (name if name != "other" else "other",
+                                               h[i], 100 * h[i] / wall[v]),
+                        ha="center", va="center", fontsize=8.5, color=txt_color,
+                        fontweight="bold" if name in ("EOS", "VertMix") else "normal")
+            rec("F-B", "segment_cumulative_%dsteps" % NSTEPS, "%s/%s" % (name, KEY[v]), h[i],
+                None, None, "ms", SRC)
+        bottom += h
     for i, v in enumerate(VARIANTS):
-        ax.bar(x[i], eos[v], 0.6, color=COL[KEY[v]], edgecolor="k", linewidth=0.5,
-               label="EOS kernels (all Eos:: launches)" if i == 0 else "_nolegend_")
-        share = 100 * eos[v] / wall[v]
-        spd = wall["baseline"] / wall[v]
         wr = [cum_ms(x_["wall"]) for x_ in nsys[v]]
-        er = [cum_ms(x_["eos_family"]) for x_ in nsys[v]]
-        ax.text(x[i], eos[v] / 2, "EOS %.1f ms\n%.1f%% of step" % (eos[v], share),
-                ha="center", va="center", fontsize=9, color="white", fontweight="bold")
-        ax.text(x[i], eos[v] + other[v] / 2, "%.1f ms" % other[v], ha="center",
-                va="center", fontsize=9)
+        spd = wall["baseline"] / wall[v]
         ax.text(x[i], wall[v] + 0.015 * ymax,
                 "%.1f ms" % wall[v] + ("" if v == "baseline" else "\n%.3fx" % spd),
                 ha="center", va="bottom", fontsize=9, fontweight="bold")
         s = KEY[v]
-        rec("F-B", "step_wall_cumulative_%dsteps" % NSTEPS, s, wall[v], min(wr), max(wr), "ms",
-            src)
+        rec("F-B", "step_wall_cumulative_%dsteps" % NSTEPS, s, wall[v], min(wr), max(wr), "ms", SRC)
         rec("F-B", "step_wall_per_step", s, wall[v] / NSTEPS, min(wr) / NSTEPS, max(wr) / NSTEPS,
-            "ms", src)
-        rec("F-B", "eos_family_cumulative_%dsteps" % NSTEPS, s, eos[v], min(er), max(er), "ms",
-            src)
-        rec("F-B", "everything_else_cumulative_%dsteps" % NSTEPS, s, other[v], None, None, "ms",
-            src + " (step wall - EOS family; includes GPU idle gaps)")
-        rec("F-B", "eos_share_of_step", s, share, None, None, "%", src)
+            "ms", SRC)
+        rec("F-B", "converted_share_of_step", s, colored[v], None, None, "%", SRC)
+        rec("F-B", "other_gpu_kernels_cumulative_%dsteps" % NSTEPS, s, other[v], None, None, "ms",
+            SRC)
+        rec("F-B", "launch_idle_gap_cumulative_%dsteps" % NSTEPS, s, gap[v], None, None, "ms", SRC)
         rec("F-B", "step_speedup", s, spd, wall["baseline"] / max(wr), wall["baseline"] / min(wr),
-            "x", src + " (min/max: median baseline wall / each patched round)")
+            "x", SRC + " (min/max: median baseline wall / each patched round)")
     ax.set_ylim(0, ymax)
     ax.set_xticks(x)
     ax.set_xticklabels(["FP64\n(baseline)", "xp::ff", "xp::ff_fast"])
     ax.set_ylabel("Cumulative step time over %d steps (ms)" % NSTEPS, fontsize=11)
     ax.grid(axis="y", alpha=0.35)
     ax.set_axisbelow(True)
-    steps_legend(ax, loc="upper center", frameon=True, fontsize=9, ncol=2)
-    ax.set_title("Omega Whole-Step Time: EOS Kernels vs. Everything Else", fontsize=12)
+    steps_legend(ax, loc="upper center", frameon=True, fontsize=8.5, ncol=2)
+    ax.set_title("Omega Whole-Step Time: Converted Kernels vs. Everything Else", fontsize=12)
     fig.tight_layout()
     caption = (
-        "Cumulative Omega timestep wall time (" + CONTEXT + "), split into GPU time of all Eos:: kernels and everything else (step wall minus EOS, "
-        "including GPU idle gaps). Bars are medians over the 3 rounds. Step speedups are measured."
+        "Cumulative Omega timestep wall time (" + CONTEXT + "), split into the converted kernels "
+        "(teal: three TEOS-10 EOS kernels; purple: four VertMix kernels), other GPU kernels that "
+        "are not converted yet (light grey), and the launch/idle gap (dark grey: step wall minus "
+        "GPU busy time). Converted kernels make up %.1f%% of the FP64 step and %.1f%% of the "
+        "xp::ff_fast step. Bars are medians over the 3 rounds. Step speedups are measured."
+        % (colored["baseline"], colored["ff_fast"])
     )
     save(fig, out, "perfB_step_breakdown", caption)
-    return wall, eos
+    return wall
 
 
 # ---------------------------------------------------------------- F-C
 def fig_c(res, out):
-    t = load_timings(res)
-    srcT = "results/eos_gpu/timings.txt"
-    Ns = sorted({n for (_, n) in t})
+    families = [
+        ("EOS", "eos_gpu/timings.txt", "-", "o"),
+        ("VertMix", "vertmix_micro/timings.txt", "--", "s"),
+    ]
     fig, ax = plt.subplots(figsize=(8.5, 5.6))
     micro = {}
-    for v in ("ff", "ff_fast"):
-        y, lo, hi = [], [], []
-        for n in Ns:
-            runs = sorted(t[("double", n)])
-            assert len(runs) == 3 and len(t[(v, n)]) == 3
-            # median over launches; error bars = min/max of per-run (paired) ratios
-            ratios = np.array([t[("double", n)][r] / t[(v, n)][r] for r in runs])
-            val = float(np.median([t[("double", n)][r] for r in runs]) /
-                        np.median([t[(v, n)][r] for r in runs]))
-            y.append(val)
-            lo.append(float(ratios.min()))
-            hi.append(float(ratios.max()))
-            rec("F-C", "microbench_speedup", "%s/N=%d" % (v, n), val, ratios.min(), ratios.max(),
-                "x", srcT + " (med_ms; value=median double/median variant over 3 runs; "
-                "min/max of paired per-run ratios)")
-        y, lo, hi = map(np.array, (y, lo, hi))
-        micro[v] = y
-        ax.errorbar(Ns, y, yerr=[y - lo, hi - y], color=COL[v], marker="o", capsize=3,
-                    label=LABEL[v])
-    ax.axhline(1.0, color="k", ls="--", lw=1)
+    all_ns = {}
+    for fam, rel, ls, marker in families:
+        t = load_timings(res / rel)
+        srcT = "results/" + rel
+        Ns = sorted({n for (_, n) in t})
+        all_ns[fam] = Ns
+        micro[fam] = {}
+        for v in ("ff", "ff_fast"):
+            y, lo, hi = [], [], []
+            for n in Ns:
+                runs = sorted(t[("double", n)])
+                assert len(runs) == 3 and len(t[(v, n)]) == 3
+                # median over launches; error bars = min/max of per-run (paired) ratios
+                ratios = np.array([t[("double", n)][r] / t[(v, n)][r] for r in runs])
+                val = float(np.median([t[("double", n)][r] for r in runs]) /
+                            np.median([t[(v, n)][r] for r in runs]))
+                y.append(val)
+                lo.append(float(ratios.min()))
+                hi.append(float(ratios.max()))
+                rec("F-C", "microbench_speedup", "%s/%s/N=%d" % (fam, v, n), val,
+                    ratios.min(), ratios.max(), "x",
+                    srcT + " (med_ms; value=median double/median variant over 3 runs; "
+                    "min/max of paired per-run ratios)")
+            y, lo, hi = map(np.array, (y, lo, hi))
+            micro[fam][v] = y
+            ax.errorbar(Ns, y, yerr=[y - lo, hi - y], color=COL[v], ls=ls, marker=marker,
+                        capsize=3, label="%s %s" % (fam, v))
+    ax.axhline(1.0, color="k", ls=":", lw=1)
     ax.set_xscale("log")
-    ax.set_ylim(0.8, 3.8)
+    ax.set_ylim(0.6, 3.8)
     ax.set_xlabel("Number of points (N)", fontsize=11)
     ax.set_ylabel("Speedup vs. FP64", fontsize=11)
     ax.grid(axis="y", alpha=0.35)
     ax.grid(axis="x", alpha=0.15)
     ax.set_axisbelow(True)
-    ax.legend(loc="lower right", frameon=True, fontsize=9)
-    ax.set_title("EOS Microbenchmark: Speedup of xp::ff and xp::ff_fast vs. Problem Size",
+    ax.legend(loc="upper left", ncol=2, frameon=True, fontsize=9)
+    ax.set_title("Microbenchmarks: Speedup of xp::ff and xp::ff_fast vs. Problem Size",
                  fontsize=12)
     fig.tight_layout()
     caption = (
         "Speedup of xp::ff and xp::ff_fast over FP64 (double) as a function of problem size N "
-        "for the standalone TEOS-10 specific-volume polynomial microbenchmark on a GB300 "
-        "(3 launches per N; median with min..max error bars)."
+        "(cell-layer points, 60 layers) on a GB300, standalone microbenchmarks (median with "
+        "min..max error bars). Solid lines (circles): EOS TEOS-10 specific-volume polynomial "
+        "(one kernel launch per N). Dashed lines (squares): full VertMix::VertMixImplicit (tangential "
+        "velocity reconstruction plus kinetic energy and bottom-drag aux, real QU240 connectivity, "
+        "2 launches per call). The VertMix curves are below 1 at large N, consistent with the "
+        "in-situ VertMixImplicit result in perfA; they are not in-situ measurements."
     )
     save(fig, out, "perfC_speedup_vs_size", caption)
-    return micro, Ns, None
+    return micro, all_ns, None
 
 
 def main():
