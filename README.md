@@ -7,7 +7,7 @@ component of E3SM, on JLSE (NVIDIA GB300, aarch64).
 
 This repository is **self-contained**: a minimal standalone subset of upstream Omega (pinned at
 `d70bcaa` in `pins.env`) is vendored directly under `omega/`, with the optional float-float
-TEOS-10 EOS and VertMix xpmath kernel commits applied directly to `omega/components/omega/`
+TEOS-10 EOS, VertMix, and Tendencies xpmath kernel commits applied directly to `omega/components/omega/`
 (controlled by `-DOMEGA_ENABLE_XPMATH=ON|OFF` and `-DOMEGA_XPMATH_TIER=ff|ff_fast`).
 Run `scripts/00_init_submodules.sh` after cloning to initialize and verify the pinned submodules
 under `omega/`.
@@ -22,10 +22,10 @@ under `omega/`.
 | Float pressure-gradient error is dominated by rounding of stored heights/pressures, not by the anchor arithmetic; a wider-type anchor alone does not help | `studies/pgf_study`, `results/pgf_cpu` | measured, two-column model |
 | Whole-chain float-float pressure gradient reaches ~1e-15..1e-13 m/s^2 and is 1.5-1.9x faster than double on GB300 | `studies/pgf_gpu`, `results/pgf_gpu` | measured, isolated kernel; inputs are exact values rounded once, not Omega's accumulations |
 | Omega QU240 step on GB300: EOS ~26% of the step, pressure gradient ~5% | `results/omega_qu240`, `analysis/analyze_prof.py` | measured (nsys, 1 rank, 50 steady-state steps) |
-| In-repo `omega/` build, TEOS-10 EOS kernels in float-float (storage stays double): EOS kernels 2.0-2.2x (`ff`) and 2.9-3.1x (`ff_fast`) faster per launch; step 9.10 -> 7.87 ms (1.157x) and 7.55 ms (1.206x) | `results/omega_patched_eos/nsys`, `omega/components/omega/src/ocn/EosXpmath.h` | **measured**: QU240, 1 rank, 1 GB300, nsys, 50 steady-state steps x 3 interleaved rounds |
-| In-repo `omega/` build with both EOS and VertMix float-float kernels: 62/62 CTests pass for OFF, `ff` and `ff_fast`; OFF build reproduces the baseline final state bitwise (5 and 60 steps) | `results/omega_patched_eos`, `omega/components/omega/src/ocn/VertMixXpmath.h` | measured |
-| Same kernels: ON vs OFF final states differ by ~1e-2 K in a few columns after ONE step (a convective-mixing / boundary-layer switch triggered by noise in Richardson-number inputs), not by ~1e-14; a double-precision run with 1e-13 relative noise on the initial T,S does the same | `results/omega_patched_eos/diagnosis`, `control_noise_vs_baseline.txt` | measured; what it means for real science runs is **not evaluated** |
-| End-to-end effect of a float-float *pressure gradient* inside Omega | Amdahl from the `studies/pgf_gpu` row | **projection, not measured** (in-repo `omega/` converts TEOS-10 EOS and VertMix kernels) |
+| In-repo `omega/` build, EOS + VertMix + Tendencies kernels in float-float (storage stays double; 10 kernels, 52 launches/step, 59.0% of FP64 step): converted kernels 1.705x (`ff`) / 1.952x (`ff_fast`) faster cumulatively (EOS 2.08x/2.95x, VertMix 2.86x/3.05x, Tendencies 0.943x/0.961x); step 9.07 -> 6.84 ms (1.327x) and 6.46 ms (1.404x) | `results/omega_patched_tendencies/nsys`, `omega/components/omega/src/ocn/{Eos,VertMix,Tendencies}Xpmath.h` | **measured**: QU240, 1 rank, 1 GB300, nsys, 50 steady-state steps x 3 interleaved rounds |
+| In-repo `omega/` build with EOS, VertMix, and Tendencies float-float kernels: OFF passes 62/62 CTests and reproduces the earlier baseline final state bitwise (1, 2, 3, 5, and 60 steps); `ff` and `ff_fast` pass 59/62 CTests (3 documented expected failures on exact-FP64-zero / `1e-12` tolerance tests) | `results/tendencies_xpmath/ctest_status.txt`, `results/tendencies_accuracy/off_vs_earlier_baseline.txt` | measured |
+| Whole-model 60-step QU240 accuracy (EOS + VertMix + Tendencies): 0 NaNs/Infs in valid ocean points; `ff` sits strictly inside the FP64 `1e-13`–`1e-12` noise-control envelope on every metric, and `ff_fast` matches `noise 1e-12` on max `|dT|` (`1.761e-02 K`) and columns with `|dT| > 1e-6 K` (39 vs 41) with the same near-zero-`N2` convective-threshold sensitivity seen in EOS-only | `results/tendencies_accuracy/summary.md`, `results/omega_patched_eos/diagnosis` | measured; what it means for real science runs is **not evaluated** |
+| End-to-end effect of a float-float *pressure gradient* inside Omega | Amdahl from the `studies/pgf_gpu` row | **projection, not measured** (in-repo `omega/` converts EOS, VertMix, and Tendencies kernels) |
 | ... on a GPU with full-rate FP64 | - | **not done**; the float-float advantage exists because GB300 FP64 is ~1 TFLOP/s vs ~65 TFLOP/s FP32 |
 
 Not covered: any mesh larger than QU240, more than one rank, a longer integration than 60 steps, a GPU other than GB300 (7153 cells), reductions in double-double, real-ocean
