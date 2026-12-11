@@ -1,0 +1,75 @@
+ran /vast/projects/pepper_hep/rbarik_omega_run/build-patched-off -> /vast/projects/pepper_hep/rbarik_omega_run/runs/pgrad_accuracy/run_off_1steps (exit 0)
+# base1 vs off_1steps  (A=/vast/projects/pepper_hep/rbarik_omega_run/runs/base1/final_state.nc  B=/vast/projects/pepper_hep/rbarik_omega_run/runs/pgrad_accuracy/final_off_1steps.nc)
+field                    bitwise  max_abs    rms_abs    rel_max    rel_rms    nNaN
+Temperature              YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  0
+Salinity                 YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  0
+PseudoThickness          YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  0
+NormalVelocity           YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  387542
+SshCell                  YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  0
+SpecVol                  YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+BruntVaisalaFreqSq       YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+SpecVolDCt               YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+SpecVolDSa               YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+SpecVolDP                YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+SpecVolDisplaced         YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+DepthMeanSpecificVolume  YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  0
+ran /vast/projects/pepper_hep/rbarik_omega_run/build-patched-off -> /vast/projects/pepper_hep/rbarik_omega_run/runs/pgrad_accuracy/run_off_2steps (exit 0)
+# base2 vs off_2steps  (A=/vast/projects/pepper_hep/rbarik_omega_run/runs/base2/final_state.nc  B=/vast/projects/pepper_hep/rbarik_omega_run/runs/pgrad_accuracy/final_off_2steps.nc)
+field                    bitwise  max_abs    rms_abs    rel_max    rel_rms    nNaN
+Temperature              YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+Salinity                 YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+PseudoThickness          YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+NormalVelocity           YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  387542
+SshCell                  YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  0
+SpecVol                  YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+BruntVaisalaFreqSq       YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+SpecVolDCt               YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+SpecVolDSa               YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+SpecVolDP                YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+SpecVolDisplaced         YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+DepthMeanSpecificVolume  YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  0
+ran /vast/projects/pepper_hep/rbarik_omega_run/build-patched-off -> /vast/projects/pepper_hep/rbarik_omega_run/runs/pgrad_accuracy/run_off_3steps (exit 0)
+# base3 vs off_3steps  (A=/vast/projects/pepper_hep/rbarik_omega_run/runs/base3/final_state.nc  B=/vast/projects/pepper_hep/rbarik_omega_run/runs/pgrad_accuracy/final_off_3steps.nc)
+field                    bitwise  max_abs    rms_abs    rel_max    rel_rms    nNaN
+Temperature              YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  0
+Salinity                 YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  0
+PseudoThickness          YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  0
+NormalVelocity           YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  387542
+SshCell                  YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  0
+SpecVol                  YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+BruntVaisalaFreqSq       YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+SpecVolDCt               YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+SpecVolDSa               YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+SpecVolDP                YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+SpecVolDisplaced         YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+DepthMeanSpecificVolume  YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  0
+ran /vast/projects/pepper_hep/rbarik_omega_run/build-patched-off -> /vast/projects/pepper_hep/rbarik_omega_run/runs/pgrad_accuracy/run_off_5steps (exit 0)
+# base5 vs off_5steps  (A=/vast/projects/pepper_hep/rbarik_omega_run/runs/base5/final_state.nc  B=/vast/projects/pepper_hep/rbarik_omega_run/runs/pgrad_accuracy/final_off_5steps.nc)
+field                    bitwise  max_abs    rms_abs    rel_max    rel_rms    nNaN
+Temperature              YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  0
+Salinity                 YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  0
+PseudoThickness          YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  0
+NormalVelocity           YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  387542
+SshCell                  YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  0
+SpecVol                  YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+BruntVaisalaFreqSq       YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+SpecVolDCt               YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+SpecVolDSa               YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+SpecVolDP                YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+SpecVolDisplaced         YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+DepthMeanSpecificVolume  YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  0
+ran /vast/projects/pepper_hep/rbarik_omega_run/build-patched-off -> /vast/projects/pepper_hep/rbarik_omega_run/runs/pgrad_accuracy/run_off_60steps (exit 0)
+# base60 vs off_60steps  (A=/vast/projects/pepper_hep/rbarik_omega_run/runs/base60/final_state.nc  B=/vast/projects/pepper_hep/rbarik_omega_run/runs/pgrad_accuracy/final_off_60steps.nc)
+field                    bitwise  max_abs    rms_abs    rel_max    rel_rms    nNaN
+Temperature              YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+Salinity                 YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+PseudoThickness          YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+NormalVelocity           YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  387542
+SshCell                  YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  0
+SpecVol                  YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+BruntVaisalaFreqSq       YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+SpecVolDCt               YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+SpecVolDSa               YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+SpecVolDP                YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+SpecVolDisplaced         YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  134336
+DepthMeanSpecificVolume  YES      0.000e+00  0.000e+00  0.000e+00  0.000e+00  0

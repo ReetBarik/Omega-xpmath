@@ -19,6 +19,14 @@
 #include "VertCoord.h"
 #include <memory>
 
+#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
+#define OMEGA_PGRAD_XPMATH 1
+#include "PGradXpmath.h"
+namespace OMEGA {
+using PGradXp::PGradCompute;
+}
+#endif
+
 namespace OMEGA {
 
 enum class PressureGradType {
@@ -61,6 +69,26 @@ class PressureGradCentered {
 
       const I4 ICell0      = CellsOnEdge(IEdge, 0);
       const I4 ICell1      = CellsOnEdge(IEdge, 1);
+#ifdef OMEGA_PGRAD_XPMATH
+      const PGradCompute GravityS  = PGradXp::fromDouble<PGradCompute>(Gravity);
+      const PGradCompute InvDcEdge = PGradXp::invScalar<PGradCompute>(DcEdge(IEdge));
+      const PGradCompute GradGeoPot = PGradXp::gradGeoPot<PGradCompute>(
+          TidalPotential(ICell0), TidalPotential(ICell1),
+          SelfAttractionLoading(ICell0), SelfAttractionLoading(ICell1),
+          InvDcEdge);
+
+      for (int KVec = 0; KVec < KLen; ++KVec) {
+         const I4 K = KStart + KVec;
+         Tend(IEdge, K) = PGradXp::centeredTendUpdate<PGradCompute>(
+             Tend(IEdge, K), EdgeMask(IEdge, K), PressureMid(ICell0, K),
+             PressureMid(ICell1, K), PressureInterface(ICell0, K),
+             PressureInterface(ICell1, K), PressureInterface(ICell0, K + 1),
+             PressureInterface(ICell1, K + 1), GeomZInterface(ICell0, K),
+             GeomZInterface(ICell1, K), GeomZInterface(ICell0, K + 1),
+             GeomZInterface(ICell1, K + 1), SpecVol(ICell0, K),
+             SpecVol(ICell1, K), GravityS, InvDcEdge, GradGeoPot);
+      }
+#else
       const Real InvDcEdge = 1.0_Real / DcEdge(IEdge);
 
       Real GradGeoPot =
@@ -93,6 +121,7 @@ class PressureGradCentered {
          Tend(IEdge, K) +=
              EdgeMask(IEdge, K) * (-GradMontPot + PGradAlpha - GradGeoPot);
       }
+#endif
    }
 
  private:
@@ -151,6 +180,26 @@ class PressureGradFiniteVolume {
 
       const I4 ICell0      = CellsOnEdge(IEdge, 0);
       const I4 ICell1      = CellsOnEdge(IEdge, 1);
+#ifdef OMEGA_PGRAD_XPMATH
+      const PGradCompute InvDcEdge =
+          PGradXp::invScalar<PGradCompute>(DcEdge(IEdge));
+      const PGradCompute NegGravityInvDc =
+          (-PGradXp::fromDouble<PGradCompute>(Gravity)) * InvDcEdge;
+      const PGradCompute GradGeoPot = PGradXp::gradGeoPot<PGradCompute>(
+          TidalPotential(ICell0), TidalPotential(ICell1),
+          SelfAttractionLoading(ICell0), SelfAttractionLoading(ICell1),
+          InvDcEdge);
+
+      for (int KVec = 0; KVec < KLen; ++KVec) {
+         const I4 K = KStart + KVec;
+         Tend(IEdge, K) = PGradXp::finiteVolumeTendUpdate<PGradCompute>(
+             Tend(IEdge, K), EdgeMask(IEdge, K),
+             PressureInterface(ICell0, K), PressureInterface(ICell0, K + 1),
+             PressureInterface(ICell1, K), PressureInterface(ICell1, K + 1),
+             DeltaZFixedP(IEdge, K + 1), DeltaZMoment(IEdge, K),
+             NegGravityInvDc, GradGeoPot);
+      }
+#else
       const Real InvDcEdge = 1.0_Real / DcEdge(IEdge);
 
       Real GradGeoPot =
@@ -178,6 +227,7 @@ class PressureGradFiniteVolume {
          Tend(IEdge, K) += EdgeMask(IEdge, K) *
                            (-Gravity * InvDcEdge * LayerMean - GradGeoPot);
       }
+#endif
    }
 
  private:
@@ -207,6 +257,19 @@ class BarotropicPressureGradOnEdge {
       const I4 KLen   = chunkLength(KChunk, KStart, MaxLayerEdgeTop(IEdge));
       const I4 ICell0 = CellsOnEdge(IEdge, 0);
       const I4 ICell1 = CellsOnEdge(IEdge, 1);
+#ifdef OMEGA_PGRAD_XPMATH
+      const PGradCompute BtrPressGradTend =
+          PGradXp::barotropicPGradTend<PGradCompute>(
+              BtrPressAnomaly(ICell0), BtrPressAnomaly(ICell1),
+              DepthMeanSpecVol(ICell0), DepthMeanSpecVol(ICell1),
+              DcEdge(IEdge));
+
+      for (int KVec = 0; KVec < KLen; ++KVec) {
+         const I4 K = KStart + KVec;
+         Tend(IEdge, K) = PGradXp::barotropicTendUpdate<PGradCompute>(
+             Tend(IEdge, K), EdgeMask(IEdge, K), BtrPressGradTend);
+      }
+#else
       const Real InvDcEdge = 1._Real / DcEdge(IEdge);
       const Real MeanSpecVol =
           0.5_Real * (DepthMeanSpecVol(ICell0) + DepthMeanSpecVol(ICell1));
@@ -218,6 +281,7 @@ class BarotropicPressureGradOnEdge {
          const I4 K = KStart + KVec;
          Tend(IEdge, K) += EdgeMask(IEdge, K) * BtrPressGradTend;
       }
+#endif
    }
 
  private:

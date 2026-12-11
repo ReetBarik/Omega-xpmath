@@ -271,12 +271,23 @@ void PressureGrad::computeReconSlopes(
                  I4 KLo, KHi;
                  linearReconStencil(K, KMin, KMax, KLo, KHi);
 
+#ifdef OMEGA_PGRAD_XPMATH
+                 PGradCompute SlopeCt, SlopeSa;
+                 PGradXp::linearReconSlopesPair<PGradCompute>(
+                     ConservTemp(ICell, KLo), ConservTemp(ICell, KHi),
+                     AbsSalinity(ICell, KLo), AbsSalinity(ICell, KHi),
+                     PressureMid(ICell, KLo), PressureMid(ICell, KHi), SlopeCt,
+                     SlopeSa);
+                 LocReconSlopeCt(ICell, K) = PGradXp::toDouble(SlopeCt);
+                 LocReconSlopeSa(ICell, K) = PGradXp::toDouble(SlopeSa);
+#else
                  LocReconSlopeCt(ICell, K) = linearReconSlope(
                      ConservTemp(ICell, KLo), ConservTemp(ICell, KHi),
                      PressureMid(ICell, KLo), PressureMid(ICell, KHi));
                  LocReconSlopeSa(ICell, K) = linearReconSlope(
                      AbsSalinity(ICell, KLo), AbsSalinity(ICell, KHi),
                      PressureMid(ICell, KLo), PressureMid(ICell, KHi));
+#endif
               });
        });
 
@@ -332,11 +343,9 @@ void PressureGrad::computeColumnScan(
    const Array2DReal SpecVolDSa = EqState->SpecVolDSa;
    const Array2DReal SpecVolDP  = EqState->SpecVolDP;
    const I4 NQuad               = FiniteVolumePGrad.QuadraturePoints;
-   const Real InvGravity        = 1.0_Real / Gravity;
 
    OMEGA_SCOPE(LocReconSlopeCt, ReconSlopeCt);
    OMEGA_SCOPE(LocReconSlopeSa, ReconSlopeSa);
-   OMEGA_SCOPE(LocDeltaZIncr, DeltaZIncr);
    OMEGA_SCOPE(LocDeltaZMoment, DeltaZMoment);
    OMEGA_SCOPE(LocDeltaZFixedP, DeltaZFixedP);
    OMEGA_SCOPE(LocCellsOnEdge, CellsOnEdge);
@@ -344,6 +353,260 @@ void PressureGrad::computeColumnScan(
    OMEGA_SCOPE(LocMaxLayerCell, MaxLayerCell);
    OMEGA_SCOPE(LocMinLayerEdgeBot, MinLayerEdgeBot);
    OMEGA_SCOPE(LocMaxLayerEdgeTop, MaxLayerEdgeTop);
+
+#ifdef OMEGA_PGRAD_XPMATH
+   {
+      using Scalar = PGradCompute;
+      using ScratchArray1DScalar = ScratchArray1D<Scalar>;
+      struct ScanScalar {
+         Scalar V;
+         KOKKOS_INLINE_FUNCTION ScanScalar() : V(0.0f) {}
+         KOKKOS_INLINE_FUNCTION ScanScalar(int) : V(0.0f) {}
+         KOKKOS_INLINE_FUNCTION ScanScalar(Scalar In) : V(In) {}
+         KOKKOS_INLINE_FUNCTION ScanScalar &operator+=(const ScanScalar &O) {
+            V = V + O.V;
+            return *this;
+         }
+         KOKKOS_INLINE_FUNCTION ScanScalar
+         operator+(const ScanScalar &O) const {
+            return ScanScalar(V + O.V);
+         }
+      };
+
+      const Scalar InvGravityS = PGradXp::invScalar<Scalar>(Gravity);
+      const PGradXp::GaussRule<Scalar> Rule =
+          PGradXp::makeGaussRule<Scalar>(NQuad);
+      OMEGA_SCOPE(LocNVertLayers, NVertLayers);
+
+      parallelForOuter(
+          "pgrad-fv-column-scan",
+          LaunchConfig({NEdgesAll}, TeamScratch<Scalar>(NVertLayers)),
+          KOKKOS_LAMBDA(I4 IEdge, const TeamMember &Team) {
+             const I4 KTop = LocMinLayerEdgeBot(IEdge);
+             const I4 KBot = LocMaxLayerEdgeTop(IEdge);
+             if (KBot < KTop)
+                return;
+
+             const I4 ICell0 = LocCellsOnEdge(IEdge, 0);
+             const I4 ICell1 = LocCellsOnEdge(IEdge, 1);
+
+             ScratchArray1DScalar DeltaZIncrScratch(teamScratch(Team),
+                                                    LocNVertLayers);
+
+             // Pass one: the two integrals of the matched-pressure integrand
+             // over each edge layer, from the same quadrature points.
+             parallelForInner(
+                 Team, Range{KTop, KBot}, INNER_LAMBDA(int K) {
+                    const PGradXp::MatchedEos<Scalar> EdgeEos =
+                        PGradXp::buildMatchedEos<Scalar>(
+                            SpecVolDCt, SpecVolDSa, ICell0, K, ICell1, K);
+
+                    const Scalar EdgeTop = PGradXp::scalePow2(
+                        PGradXp::fromDouble<Scalar>(
+                            PressureInterface(ICell0, K)) +
+                            PGradXp::fromDouble<Scalar>(
+                                PressureInterface(ICell1, K)),
+                        0.5f);
+                    const Scalar EdgeBot = PGradXp::scalePow2(
+                        PGradXp::fromDouble<Scalar>(
+                            PressureInterface(ICell0, K + 1)) +
+                            PGradXp::fromDouble<Scalar>(
+                                PressureInterface(ICell1, K + 1)),
+                        0.5f);
+                    const Scalar EdgeMid =
+                        PGradXp::scalePow2(EdgeTop + EdgeBot, 0.5f);
+                    const Scalar EdgeHalf =
+                        PGradXp::scalePow2(EdgeBot - EdgeTop, 0.5f);
+
+                    Scalar Incr(0.0f);
+                    Scalar Moment(0.0f);
+
+                    for (int IQuad = 0; IQuad < NQuad; ++IQuad) {
+                       const Scalar Press =
+                           EdgeMid + EdgeHalf * Rule.Nodes[IQuad];
+                       const Scalar Weight = EdgeHalf * Rule.Weights[IQuad];
+
+                       const I4 KFound0 = PGradXp::findLayerForPress<Scalar>(
+                           PressureInterface, ICell0, LocMinLayerCell(ICell0),
+                           LocMaxLayerCell(ICell0), Press, K);
+                       const I4 KFound1 = PGradXp::findLayerForPress<Scalar>(
+                           PressureInterface, ICell1, LocMinLayerCell(ICell1),
+                           LocMaxLayerCell(ICell1), Press, K);
+
+                       const Scalar Temp0 = PGradXp::linearReconEval<Scalar>(
+                           ConservTemp(ICell0, KFound0),
+                           LocReconSlopeCt(ICell0, KFound0),
+                           PressureMid(ICell0, KFound0), Press);
+                       const Scalar Salt0 = PGradXp::linearReconEval<Scalar>(
+                           AbsSalinity(ICell0, KFound0),
+                           LocReconSlopeSa(ICell0, KFound0),
+                           PressureMid(ICell0, KFound0), Press);
+                       const Scalar Temp1 = PGradXp::linearReconEval<Scalar>(
+                           ConservTemp(ICell1, KFound1),
+                           LocReconSlopeCt(ICell1, KFound1),
+                           PressureMid(ICell1, KFound1), Press);
+                       const Scalar Salt1 = PGradXp::linearReconEval<Scalar>(
+                           AbsSalinity(ICell1, KFound1),
+                           LocReconSlopeSa(ICell1, KFound1),
+                           PressureMid(ICell1, KFound1), Press);
+
+                       const Scalar SpecVolDiff =
+                           PGradXp::matchedPressSpecVolDiff<Scalar>(
+                               EdgeEos, Temp0, Salt0, Temp1, Salt1);
+
+                       Incr = Incr + Weight * SpecVolDiff;
+                       Moment =
+                           Moment + Weight * (Press - EdgeTop) * SpecVolDiff;
+                    }
+
+                    DeltaZIncrScratch(K) = InvGravityS * Incr;
+                    LocDeltaZMoment(IEdge, K) =
+                        PGradXp::toDouble(InvGravityS * Moment);
+                 });
+
+             teamBarrier(Team);
+
+             // Pass two: the anchor at the sea floor, then the recurrence
+             // upward.
+             const Scalar FloorPress0 =
+                 PGradXp::fromDouble<Scalar>(PressureInterface(ICell0, KBot + 1));
+             const Scalar FloorPress1 =
+                 PGradXp::fromDouble<Scalar>(PressureInterface(ICell1, KBot + 1));
+             const bool Shallow0 = FloorPress0 <= FloorPress1;
+             const I4 IDeep      = Shallow0 ? ICell1 : ICell0;
+             const I4 KDeep      = PGradXp::findLayerForPress<Scalar>(
+                 PressureInterface, IDeep, LocMinLayerCell(IDeep),
+                 LocMaxLayerCell(IDeep), Shallow0 ? FloorPress0 : FloorPress1,
+                 KBot);
+             const I4 KAnchor0 = Shallow0 ? KBot : KDeep;
+             const I4 KAnchor1 = Shallow0 ? KDeep : KBot;
+
+             const Scalar AnchorPress = PGradXp::scalePow2(
+                 PGradXp::fromDouble<Scalar>(
+                     PressureInterface(ICell0, KAnchor0 + 1)) +
+                     PGradXp::fromDouble<Scalar>(
+                         PressureInterface(ICell1, KAnchor1 + 1)),
+                 0.5f);
+
+             const PGradXp::EdgeEos<Scalar> AnchorEos =
+                 PGradXp::buildEdgeEos<Scalar>(
+                     SpecVol, SpecVolDCt, SpecVolDSa, SpecVolDP, ConservTemp,
+                     AbsSalinity, PressureMid, ICell0, KAnchor0, ICell1,
+                     KAnchor1);
+
+             Scalar Anchor =
+                 PGradXp::fromDouble<Scalar>(
+                     GeomZInterface(ICell1, KAnchor1 + 1)) -
+                 PGradXp::fromDouble<Scalar>(
+                     GeomZInterface(ICell0, KAnchor0 + 1));
+
+             for (int ISide = 0; ISide < 2; ++ISide) {
+                const I4 ICell   = (ISide == 0) ? ICell0 : ICell1;
+                const I4 KAnchor = (ISide == 0) ? KAnchor0 : KAnchor1;
+
+                const Scalar ColPress = PGradXp::fromDouble<Scalar>(
+                    PressureInterface(ICell, KAnchor + 1));
+                const Scalar Mid =
+                    PGradXp::scalePow2(AnchorPress + ColPress, 0.5f);
+                const Scalar Half =
+                    PGradXp::scalePow2(ColPress - AnchorPress, 0.5f);
+
+                Scalar Integral(0.0f);
+                for (int IQuad = 0; IQuad < NQuad; ++IQuad) {
+                   const Scalar Press  = Mid + Half * Rule.Nodes[IQuad];
+                   const Scalar Weight = Half * Rule.Weights[IQuad];
+
+                   const I4 KFound = PGradXp::findLayerForPress<Scalar>(
+                       PressureInterface, ICell, LocMinLayerCell(ICell),
+                       LocMaxLayerCell(ICell), Press, KAnchor);
+
+                   const Scalar Temp = PGradXp::linearReconEval<Scalar>(
+                       ConservTemp(ICell, KFound),
+                       LocReconSlopeCt(ICell, KFound),
+                       PressureMid(ICell, KFound), Press);
+                   const Scalar Salt = PGradXp::linearReconEval<Scalar>(
+                       AbsSalinity(ICell, KFound),
+                       LocReconSlopeSa(ICell, KFound),
+                       PressureMid(ICell, KFound), Press);
+
+                   Integral =
+                       Integral +
+                       Weight * PGradXp::edgeSpecVol<Scalar>(AnchorEos, Temp,
+                                                             Salt, Press);
+                }
+
+                if (ISide == 0)
+                   Anchor = Anchor - InvGravityS * Integral;
+                else
+                   Anchor = Anchor + InvGravityS * Integral;
+             }
+
+             if (KDeep != KBot) {
+                const PGradXp::MatchedEos<Scalar> FloorEos =
+                    PGradXp::buildMatchedEos<Scalar>(SpecVolDCt, SpecVolDSa,
+                                                     ICell0, KBot, ICell1,
+                                                     KBot);
+                const Scalar FloorPress =
+                    PGradXp::scalePow2(FloorPress0 + FloorPress1, 0.5f);
+                const Scalar Mid =
+                    PGradXp::scalePow2(AnchorPress + FloorPress, 0.5f);
+                const Scalar Half =
+                    PGradXp::scalePow2(FloorPress - AnchorPress, 0.5f);
+
+                Scalar Integral(0.0f);
+                for (int IQuad = 0; IQuad < NQuad; ++IQuad) {
+                   const Scalar Press  = Mid + Half * Rule.Nodes[IQuad];
+                   const Scalar Weight = Half * Rule.Weights[IQuad];
+
+                   const I4 KFound0 = PGradXp::findLayerForPress<Scalar>(
+                       PressureInterface, ICell0, LocMinLayerCell(ICell0),
+                       LocMaxLayerCell(ICell0), Press, KBot);
+                   const I4 KFound1 = PGradXp::findLayerForPress<Scalar>(
+                       PressureInterface, ICell1, LocMinLayerCell(ICell1),
+                       LocMaxLayerCell(ICell1), Press, KBot);
+
+                   const Scalar Temp0 = PGradXp::linearReconEval<Scalar>(
+                       ConservTemp(ICell0, KFound0),
+                       LocReconSlopeCt(ICell0, KFound0),
+                       PressureMid(ICell0, KFound0), Press);
+                   const Scalar Salt0 = PGradXp::linearReconEval<Scalar>(
+                       AbsSalinity(ICell0, KFound0),
+                       LocReconSlopeSa(ICell0, KFound0),
+                       PressureMid(ICell0, KFound0), Press);
+                   const Scalar Temp1 = PGradXp::linearReconEval<Scalar>(
+                       ConservTemp(ICell1, KFound1),
+                       LocReconSlopeCt(ICell1, KFound1),
+                       PressureMid(ICell1, KFound1), Press);
+                   const Scalar Salt1 = PGradXp::linearReconEval<Scalar>(
+                       AbsSalinity(ICell1, KFound1),
+                       LocReconSlopeSa(ICell1, KFound1),
+                       PressureMid(ICell1, KFound1), Press);
+
+                   Integral =
+                       Integral +
+                       Weight * PGradXp::matchedPressSpecVolDiff<Scalar>(
+                                    FloorEos, Temp0, Salt0, Temp1, Salt1);
+                }
+
+                Anchor = Anchor - InvGravityS * Integral;
+             }
+
+             LocDeltaZFixedP(IEdge, KBot + 1) = PGradXp::toDouble(Anchor);
+
+             parallelScanInner(
+                 Team, vertRange(KTop, KBot),
+                 INNER_LAMBDA(int K, ScanScalar &Accum, bool IsFinal) {
+                    const I4 KLyr = KBot - K;
+                    Accum.V       = Accum.V + DeltaZIncrScratch(KLyr);
+                    if (IsFinal)
+                       LocDeltaZFixedP(IEdge, KLyr) =
+                           PGradXp::toDouble(Anchor + Accum.V);
+                 });
+          });
+   }
+#else
+   const Real InvGravity = 1.0_Real / Gravity;
+   OMEGA_SCOPE(LocDeltaZIncr, DeltaZIncr);
 
    parallelForOuter(
        "pgrad-fv-column-scan", {NEdgesAll},
@@ -560,6 +823,7 @@ void PressureGrad::computeColumnScan(
                     LocDeltaZFixedP(IEdge, KLyr) = Anchor + Accum;
               });
        });
+#endif
 
 } // end computeColumnScan
 

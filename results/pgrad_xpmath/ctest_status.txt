@@ -1,0 +1,424 @@
+=== CTEST off ===
+Test project /vast/projects/pepper_hep/rbarik_omega_run/build-patched-off
+      Start 20: IOSTREAM_TEST
+      Start 60: ANALYSIS_OP_TEST
+      Start 48: CF_METADATA_TEST
+      Start 39: DRIVER_TEST
+ 1/62 Test #48: CF_METADATA_TEST ...........................   Passed   13.90 sec
+      Start 22: TEND_PLANE_SINGLE_PRECISION_TEST
+ 2/62 Test #39: DRIVER_TEST ................................   Passed   14.77 sec
+      Start 21: TEND_PLANE_TEST
+ 3/62 Test #60: ANALYSIS_OP_TEST ...........................   Passed   20.45 sec
+      Start 23: TEND_SPHERE_TEST
+ 4/62 Test #21: TEND_PLANE_TEST ............................   Passed   11.92 sec
+      Start 26: TENDENCIES_TEST
+ 5/62 Test #22: TEND_PLANE_SINGLE_PRECISION_TEST ...........   Passed   13.01 sec
+      Start 59: SFCCOUPLING_TEST
+ 6/62 Test #20: IOSTREAM_TEST ..............................   Passed   28.02 sec
+      Start 58: STATE_VALIDATION_TEST
+ 7/62 Test #23: TEND_SPHERE_TEST ...........................   Passed    9.60 sec
+      Start 29: STATE_TEST
+ 8/62 Test #26: TENDENCIES_TEST ............................   Passed   11.34 sec
+      Start 40: TRACERS_TEST
+ 9/62 Test #59: SFCCOUPLING_TEST ...........................   Passed   14.32 sec
+      Start 46: VERTCOORD_SINGLE_PRECISION_TEST
+10/62 Test #58: STATE_VALIDATION_TEST ......................   Passed   13.26 sec
+      Start 16: IO_TEST
+11/62 Test #29: STATE_TEST .................................   Passed   13.27 sec
+      Start 47: FILL_VALUE_TEST
+12/62 Test #40: TRACERS_TEST ...............................   Passed    9.14 sec
+      Start 15: AUXSTATE_TEST
+13/62 Test #16: IO_TEST ....................................   Passed   11.05 sec
+      Start 45: VERTCOORD_TEST
+14/62 Test #46: VERTCOORD_SINGLE_PRECISION_TEST ............   Passed   11.28 sec
+      Start 61: ANALYSIS_SYS_TEST
+15/62 Test #47: FILL_VALUE_TEST ............................   Passed   11.86 sec
+      Start 11: HORZOPERATORS_PLANE_TEST
+16/62 Test #15: AUXSTATE_TEST ..............................   Passed   10.32 sec
+      Start 14: AUXVARS_SPHERE_TEST
+17/62 Test #45: VERTCOORD_TEST .............................   Passed   11.08 sec
+      Start 12: HORZOPERATORS_SPHERE_TEST
+18/62 Test #11: HORZOPERATORS_PLANE_TEST ...................   Passed   10.11 sec
+      Start 34: REDUCTIONS_TEST
+19/62 Test #61: ANALYSIS_SYS_TEST ..........................   Passed   14.76 sec
+      Start  8: HALO_TEST
+20/62 Test #14: AUXVARS_SPHERE_TEST ........................   Passed    9.87 sec
+      Start 13: AUXVARS_PLANE_TEST
+21/62 Test #12: HORZOPERATORS_SPHERE_TEST ..................   Passed    8.51 sec
+      Start  9: DIMENSION_TEST
+22/62 Test #34: REDUCTIONS_TEST ............................   Passed    9.49 sec
+      Start 10: HORZMESH_TEST
+23/62 Test  #8: HALO_TEST ..................................   Passed   11.09 sec
+      Start  7: DECOMP_NTASK8_TEST
+24/62 Test #13: AUXVARS_PLANE_TEST .........................   Passed   11.02 sec
+      Start 19: FIELD_TEST
+25/62 Test  #9: DIMENSION_TEST .............................   Passed    8.42 sec
+      Start 35: TIMESTEPPER_TEST
+26/62 Test #10: HORZMESH_TEST ..............................   Passed    9.42 sec
+      Start 49: VERTMIX_TEST
+27/62 Test  #7: DECOMP_NTASK8_TEST .........................   Passed    8.21 sec
+      Start 17: IO_COUPLED_INIT_TEST
+28/62 Test #19: FIELD_TEST .................................   Passed    8.64 sec
+      Start  4: LOGGING_TEST
+29/62 Test #35: TIMESTEPPER_TEST ...........................   Passed    7.77 sec
+      Start 62: SUBMESOEDDIES_TEST
+30/62 Test #49: VERTMIX_TEST ...............................   Passed    5.97 sec
+      Start 44: FRAZIL_TEST
+31/62 Test #17: IO_COUPLED_INIT_TEST .......................   Passed    5.02 sec
+      Start 27: PGRAD_TEST
+32/62 Test  #4: LOGGING_TEST ...............................   Passed    5.41 sec
+      Start 43: EOS_TEST
+33/62 Test #62: SUBMESOEDDIES_TEST .........................   Passed    5.27 sec
+      Start 28: PGRAD_SINGLE_PRECISION_TEST
+34/62 Test #44: FRAZIL_TEST ................................   Passed    3.56 sec
+      Start 57: VERTADV_TEST
+35/62 Test #28: PGRAD_SINGLE_PRECISION_TEST ................   Passed    1.52 sec
+      Start 50: KPP_PROFILES_TEST
+36/62 Test #43: EOS_TEST ...................................   Passed    2.68 sec
+      Start 51: KPP_OSBL_TEST
+37/62 Test #57: VERTADV_TEST ...............................   Passed    1.61 sec
+      Start 52: KPP_VMIX_COEFF_TEST
+38/62 Test #27: PGRAD_TEST .................................   Passed    3.92 sec
+      Start 56: KPP_CONFIG_PARABOLIC_TEST
+39/62 Test #50: KPP_PROFILES_TEST ..........................   Passed    1.63 sec
+      Start 53: KPP_INTEGRATION_TEST
+40/62 Test #51: KPP_OSBL_TEST ..............................   Passed    1.68 sec
+      Start 54: KPP_CONFIG_GRADIENT_TEST
+41/62 Test #52: KPP_VMIX_COEFF_TEST ........................   Passed    1.56 sec
+      Start 55: KPP_CONFIG_UNSUPPORTED_TEST
+42/62 Test #56: KPP_CONFIG_PARABOLIC_TEST ..................   Passed    1.43 sec
+      Start 18: CONFIG_TEST
+43/62 Test #18: CONFIG_TEST ................................   Passed    0.35 sec
+      Start 25: FORCING_SPHERE_TEST
+44/62 Test #53: KPP_INTEGRATION_TEST .......................   Passed    1.42 sec
+      Start 24: FORCING_PLANE_TEST
+45/62 Test #55: KPP_CONFIG_UNSUPPORTED_TEST ................   Passed    1.28 sec
+      Start  6: DECOMP_NTASK1_TEST
+46/62 Test #25: FORCING_SPHERE_TEST ........................   Passed    0.95 sec
+      Start  1: DATA_TYPES_TEST
+47/62 Test #54: KPP_CONFIG_GRADIENT_TEST ...................   Passed    1.49 sec
+      Start 41: TRIDIAGSOLVERS_TEST
+48/62 Test  #1: DATA_TYPES_TEST ............................   Passed    0.65 sec
+      Start 37: KOKKOS_HIPAR_TEST
+49/62 Test #41: TRIDIAGSOLVERS_TEST ........................   Passed    0.75 sec
+      Start 38: BUILD_CONFIG_TEST
+50/62 Test  #6: DECOMP_NTASK1_TEST .........................   Passed    0.93 sec
+      Start 36: KOKKOS_FLATPAR_TEST
+51/62 Test #24: FORCING_PLANE_TEST .........................   Passed    1.27 sec
+      Start 30: TIMEMGR_TEST
+52/62 Test #30: TIMEMGR_TEST ...............................   Passed    0.18 sec
+      Start  5: ERROR_TEST
+53/62 Test  #5: ERROR_TEST .................................   Passed    0.12 sec
+      Start  2: MACHINE_ENV_TEST
+54/62 Test  #2: MACHINE_ENV_TEST ...........................   Passed    0.09 sec
+      Start 31: TIMEINTERVAL_PARSE_TEST
+55/62 Test #37: KOKKOS_HIPAR_TEST ..........................   Passed    0.83 sec
+      Start 32: CFUNITS_TEST
+56/62 Test #31: TIMEINTERVAL_PARSE_TEST ....................   Passed    0.08 sec
+      Start  3: BROADCAST_TEST
+57/62 Test #38: BUILD_CONFIG_TEST ..........................   Passed    0.76 sec
+      Start 33: TIMEINTERVAL_PARSE_EXTENDED_FORMATS_TEST
+58/62 Test #32: CFUNITS_TEST ...............................   Passed    0.09 sec
+      Start 42: GSWC_CALL_TEST
+59/62 Test  #3: BROADCAST_TEST .............................   Passed    0.09 sec
+60/62 Test #42: GSWC_CALL_TEST .............................   Passed    0.02 sec
+61/62 Test #33: TIMEINTERVAL_PARSE_EXTENDED_FORMATS_TEST ...   Passed    0.09 sec
+62/62 Test #36: KOKKOS_FLATPAR_TEST ........................   Passed    0.80 sec
+
+100% tests passed out of 62
+
+Label Time Summary:
+CUDA       = 399.38 sec*proc (61 tests)
+Omega-0    = 399.38 sec*proc (61 tests)
+
+Total Test time (real) =  99.99 sec
+=== CTEST ff ===
+Test project /vast/projects/pepper_hep/rbarik_omega_run/build-patched-ff
+      Start 27: PGRAD_TEST
+      Start 20: IOSTREAM_TEST
+      Start 60: ANALYSIS_OP_TEST
+      Start 61: ANALYSIS_SYS_TEST
+ 1/62 Test #27: PGRAD_TEST .................................***Failed    4.80 sec
+
+      Start 48: CF_METADATA_TEST
+ 2/62 Test #61: ANALYSIS_SYS_TEST ..........................   Passed   10.95 sec
+      Start 22: TEND_PLANE_SINGLE_PRECISION_TEST
+ 3/62 Test #60: ANALYSIS_OP_TEST ...........................   Passed   15.12 sec
+      Start 46: VERTCOORD_SINGLE_PRECISION_TEST
+ 4/62 Test #48: CF_METADATA_TEST ...........................   Passed   11.67 sec
+      Start 39: DRIVER_TEST
+ 5/62 Test #22: TEND_PLANE_SINGLE_PRECISION_TEST ...........   Passed    8.64 sec
+      Start 45: VERTCOORD_TEST
+ 6/62 Test #46: VERTCOORD_SINGLE_PRECISION_TEST ............   Passed    8.59 sec
+      Start 29: STATE_TEST
+ 7/62 Test #20: IOSTREAM_TEST ..............................   Passed   25.21 sec
+      Start 59: SFCCOUPLING_TEST
+ 8/62 Test #45: VERTCOORD_TEST .............................   Passed   10.35 sec
+      Start 11: HORZOPERATORS_PLANE_TEST
+ 9/62 Test #39: DRIVER_TEST ................................   Passed   14.46 sec
+      Start 12: HORZOPERATORS_SPHERE_TEST
+10/62 Test #59: SFCCOUPLING_TEST ...........................   Passed   11.68 sec
+      Start 58: STATE_VALIDATION_TEST
+11/62 Test #29: STATE_TEST .................................   Passed   13.99 sec
+      Start  8: HALO_TEST
+12/62 Test #11: HORZOPERATORS_PLANE_TEST ...................   Passed    9.94 sec
+      Start 16: IO_TEST
+13/62 Test #12: HORZOPERATORS_SPHERE_TEST ..................   Passed   10.16 sec
+      Start 10: HORZMESH_TEST
+14/62 Test #58: STATE_VALIDATION_TEST ......................   Passed   10.25 sec
+      Start 40: TRACERS_TEST
+15/62 Test  #8: HALO_TEST ..................................   Passed   10.30 sec
+      Start 14: AUXVARS_SPHERE_TEST
+16/62 Test #10: HORZMESH_TEST ..............................   Passed    9.97 sec
+      Start 13: AUXVARS_PLANE_TEST
+17/62 Test #16: IO_TEST ....................................   Passed   11.40 sec
+      Start 15: AUXSTATE_TEST
+18/62 Test #40: TRACERS_TEST ...............................   Passed    8.86 sec
+      Start 47: FILL_VALUE_TEST
+19/62 Test #14: AUXVARS_SPHERE_TEST ........................   Passed   10.76 sec
+      Start 34: REDUCTIONS_TEST
+20/62 Test #13: AUXVARS_PLANE_TEST .........................   Passed   10.95 sec
+      Start 19: FIELD_TEST
+21/62 Test #15: AUXSTATE_TEST ..............................   Passed   12.25 sec
+      Start  7: DECOMP_NTASK8_TEST
+22/62 Test #47: FILL_VALUE_TEST ............................   Passed   11.34 sec
+      Start  9: DIMENSION_TEST
+23/62 Test #34: REDUCTIONS_TEST ............................   Passed    9.08 sec
+      Start 17: IO_COUPLED_INIT_TEST
+24/62 Test #19: FIELD_TEST .................................   Passed    9.15 sec
+      Start 35: TIMESTEPPER_TEST
+25/62 Test  #7: DECOMP_NTASK8_TEST .........................   Passed    8.76 sec
+      Start 49: VERTMIX_TEST
+26/62 Test #17: IO_COUPLED_INIT_TEST .......................   Passed    7.96 sec
+      Start  4: LOGGING_TEST
+27/62 Test  #9: DIMENSION_TEST .............................   Passed    8.57 sec
+      Start 62: SUBMESOEDDIES_TEST
+28/62 Test  #4: LOGGING_TEST ...............................   Passed    3.24 sec
+      Start 56: KPP_CONFIG_PARABOLIC_TEST
+29/62 Test #49: VERTMIX_TEST ...............................   Passed    6.84 sec
+      Start 50: KPP_PROFILES_TEST
+30/62 Test #35: TIMESTEPPER_TEST ...........................   Passed    8.28 sec
+      Start 55: KPP_CONFIG_UNSUPPORTED_TEST
+31/62 Test #62: SUBMESOEDDIES_TEST .........................   Passed    3.92 sec
+      Start 44: FRAZIL_TEST
+32/62 Test #56: KPP_CONFIG_PARABOLIC_TEST ..................   Passed    1.76 sec
+      Start 54: KPP_CONFIG_GRADIENT_TEST
+33/62 Test #50: KPP_PROFILES_TEST ..........................   Passed    1.72 sec
+      Start 43: EOS_TEST
+34/62 Test #55: KPP_CONFIG_UNSUPPORTED_TEST ................   Passed    1.65 sec
+      Start 57: VERTADV_TEST
+35/62 Test #44: FRAZIL_TEST ................................   Passed    1.58 sec
+      Start 51: KPP_OSBL_TEST
+36/62 Test #54: KPP_CONFIG_GRADIENT_TEST ...................   Passed    1.72 sec
+      Start 25: FORCING_SPHERE_TEST
+37/62 Test #43: EOS_TEST ...................................   Passed    1.92 sec
+      Start 53: KPP_INTEGRATION_TEST
+38/62 Test #57: VERTADV_TEST ...............................   Passed    1.87 sec
+      Start 52: KPP_VMIX_COEFF_TEST
+39/62 Test #51: KPP_OSBL_TEST ..............................   Passed    1.74 sec
+      Start 18: CONFIG_TEST
+40/62 Test #25: FORCING_SPHERE_TEST ........................   Passed    1.26 sec
+      Start 24: FORCING_PLANE_TEST
+41/62 Test #53: KPP_INTEGRATION_TEST .......................   Passed    1.43 sec
+      Start  6: DECOMP_NTASK1_TEST
+42/62 Test #52: KPP_VMIX_COEFF_TEST ........................   Passed    1.30 sec
+      Start 41: TRIDIAGSOLVERS_TEST
+43/62 Test #18: CONFIG_TEST ................................   Passed    1.20 sec
+      Start 37: KOKKOS_HIPAR_TEST
+44/62 Test #24: FORCING_PLANE_TEST .........................   Passed    0.93 sec
+      Start 36: KOKKOS_FLATPAR_TEST
+45/62 Test  #6: DECOMP_NTASK1_TEST .........................   Passed    0.88 sec
+      Start  1: DATA_TYPES_TEST
+46/62 Test #37: KOKKOS_HIPAR_TEST ..........................   Passed    0.78 sec
+      Start 38: BUILD_CONFIG_TEST
+47/62 Test #41: TRIDIAGSOLVERS_TEST ........................   Passed    0.92 sec
+      Start 28: PGRAD_SINGLE_PRECISION_TEST
+48/62 Test #36: KOKKOS_FLATPAR_TEST ........................   Passed    0.82 sec
+      Start 30: TIMEMGR_TEST
+49/62 Test #30: TIMEMGR_TEST ...............................   Passed    0.17 sec
+      Start  5: ERROR_TEST
+50/62 Test #38: BUILD_CONFIG_TEST ..........................   Passed    0.69 sec
+      Start  2: MACHINE_ENV_TEST
+51/62 Test  #5: ERROR_TEST .................................   Passed    0.13 sec
+      Start  3: BROADCAST_TEST
+52/62 Test  #1: DATA_TYPES_TEST ............................   Passed    0.80 sec
+      Start 31: TIMEINTERVAL_PARSE_TEST
+53/62 Test  #3: BROADCAST_TEST .............................   Passed    0.09 sec
+      Start 32: CFUNITS_TEST
+54/62 Test #31: TIMEINTERVAL_PARSE_TEST ....................   Passed    0.09 sec
+      Start 33: TIMEINTERVAL_PARSE_EXTENDED_FORMATS_TEST
+55/62 Test #32: CFUNITS_TEST ...............................   Passed    0.08 sec
+      Start 42: GSWC_CALL_TEST
+56/62 Test #42: GSWC_CALL_TEST .............................   Passed    0.02 sec
+      Start 21: TEND_PLANE_TEST
+57/62 Test #33: TIMEINTERVAL_PARSE_EXTENDED_FORMATS_TEST ...   Passed    0.08 sec
+      Start 23: TEND_SPHERE_TEST
+58/62 Test  #2: MACHINE_ENV_TEST ...........................   Passed    0.49 sec
+      Start 26: TENDENCIES_TEST
+59/62 Test #28: PGRAD_SINGLE_PRECISION_TEST ................   Passed    3.48 sec
+60/62 Test #26: TENDENCIES_TEST ............................***Failed   10.54 sec
+
+61/62 Test #23: TEND_SPHERE_TEST ...........................***Failed   11.85 sec
+
+62/62 Test #21: TEND_PLANE_TEST ............................***Failed   12.33 sec
+
+
+94% tests passed, 4 tests failed out of 62
+
+Label Time Summary:
+CUDA       = 381.73 sec*proc (61 tests)
+Omega-0    = 381.73 sec*proc (61 tests)
+
+Total Test time (real) =  98.45 sec
+
+The following tests FAILED:
+	 21 - TEND_PLANE_TEST (Failed)                          CUDA Omega-0
+	 23 - TEND_SPHERE_TEST (Failed)                         CUDA Omega-0
+	 26 - TENDENCIES_TEST (Failed)                          CUDA Omega-0
+	 27 - PGRAD_TEST (Failed)                               CUDA Omega-0
+Errors while running CTest
+=== CTEST ff_fast ===
+Test project /vast/projects/pepper_hep/rbarik_omega_run/build-patched-ff_fast
+      Start 21: TEND_PLANE_TEST
+      Start 23: TEND_SPHERE_TEST
+      Start 26: TENDENCIES_TEST
+      Start 20: IOSTREAM_TEST
+ 1/62 Test #26: TENDENCIES_TEST ............................***Failed   12.31 sec
+
+      Start 48: CF_METADATA_TEST
+ 2/62 Test #23: TEND_SPHERE_TEST ...........................***Failed   15.87 sec
+
+      Start 29: STATE_TEST
+ 3/62 Test #21: TEND_PLANE_TEST ............................***Failed   15.95 sec
+
+      Start 39: DRIVER_TEST
+ 4/62 Test #48: CF_METADATA_TEST ...........................   Passed   11.33 sec
+      Start 58: STATE_VALIDATION_TEST
+ 5/62 Test #29: STATE_TEST .................................   Passed   11.33 sec
+      Start 60: ANALYSIS_OP_TEST
+ 6/62 Test #20: IOSTREAM_TEST ..............................   Passed   28.42 sec
+      Start 13: AUXVARS_PLANE_TEST
+ 7/62 Test #39: DRIVER_TEST ................................   Passed   14.11 sec
+      Start 14: AUXVARS_SPHERE_TEST
+ 8/62 Test #58: STATE_VALIDATION_TEST ......................   Passed   10.20 sec
+      Start 59: SFCCOUPLING_TEST
+ 9/62 Test #13: AUXVARS_PLANE_TEST .........................   Passed   10.88 sec
+      Start 12: HORZOPERATORS_SPHERE_TEST
+10/62 Test #14: AUXVARS_SPHERE_TEST ........................   Passed   11.17 sec
+      Start 61: ANALYSIS_SYS_TEST
+11/62 Test #59: SFCCOUPLING_TEST ...........................   Passed    9.39 sec
+      Start 15: AUXSTATE_TEST
+12/62 Test #12: HORZOPERATORS_SPHERE_TEST ..................   Passed    8.75 sec
+      Start 46: VERTCOORD_SINGLE_PRECISION_TEST
+13/62 Test #60: ANALYSIS_OP_TEST ...........................   Passed   22.33 sec
+      Start 22: TEND_PLANE_SINGLE_PRECISION_TEST
+14/62 Test #61: ANALYSIS_SYS_TEST ..........................   Passed   12.82 sec
+      Start  8: HALO_TEST
+15/62 Test #15: AUXSTATE_TEST ..............................   Passed   12.34 sec
+      Start 40: TRACERS_TEST
+16/62 Test #46: VERTCOORD_SINGLE_PRECISION_TEST ............   Passed    9.22 sec
+      Start 47: FILL_VALUE_TEST
+17/62 Test #22: TEND_PLANE_SINGLE_PRECISION_TEST ...........   Passed   12.22 sec
+      Start 11: HORZOPERATORS_PLANE_TEST
+18/62 Test  #8: HALO_TEST ..................................   Passed    9.78 sec
+      Start 16: IO_TEST
+19/62 Test #40: TRACERS_TEST ...............................   Passed   11.49 sec
+      Start 34: REDUCTIONS_TEST
+20/62 Test #47: FILL_VALUE_TEST ............................   Passed   12.12 sec
+      Start 45: VERTCOORD_TEST
+21/62 Test #11: HORZOPERATORS_PLANE_TEST ...................   Passed   10.06 sec
+      Start 35: TIMESTEPPER_TEST
+22/62 Test #16: IO_TEST ....................................   Passed    9.49 sec
+      Start 10: HORZMESH_TEST
+23/62 Test #34: REDUCTIONS_TEST ............................   Passed    9.39 sec
+      Start  7: DECOMP_NTASK8_TEST
+24/62 Test #45: VERTCOORD_TEST .............................   Passed    8.91 sec
+      Start  9: DIMENSION_TEST
+25/62 Test #10: HORZMESH_TEST ..............................   Passed    7.72 sec
+      Start 49: VERTMIX_TEST
+26/62 Test #35: TIMESTEPPER_TEST ...........................   Passed    9.81 sec
+      Start 19: FIELD_TEST
+27/62 Test  #7: DECOMP_NTASK8_TEST .........................   Passed    6.84 sec
+      Start 17: IO_COUPLED_INIT_TEST
+28/62 Test  #9: DIMENSION_TEST .............................   Passed    8.00 sec
+      Start  4: LOGGING_TEST
+29/62 Test #19: FIELD_TEST .................................   Passed    7.85 sec
+      Start 27: PGRAD_TEST
+30/62 Test #17: IO_COUPLED_INIT_TEST .......................   Passed    7.53 sec
+      Start 62: SUBMESOEDDIES_TEST
+31/62 Test #49: VERTMIX_TEST ...............................   Passed   10.44 sec
+      Start 44: FRAZIL_TEST
+32/62 Test  #4: LOGGING_TEST ...............................   Passed    5.87 sec
+      Start 43: EOS_TEST
+33/62 Test #27: PGRAD_TEST .................................***Failed    4.64 sec
+
+      Start 57: VERTADV_TEST
+34/62 Test #62: SUBMESOEDDIES_TEST .........................   Passed    3.46 sec
+      Start 28: PGRAD_SINGLE_PRECISION_TEST
+35/62 Test #44: FRAZIL_TEST ................................   Passed    2.98 sec
+      Start 51: KPP_OSBL_TEST
+36/62 Test #43: EOS_TEST ...................................   Passed    2.47 sec
+      Start 52: KPP_VMIX_COEFF_TEST
+37/62 Test #57: VERTADV_TEST ...............................   Passed    1.79 sec
+      Start 56: KPP_CONFIG_PARABOLIC_TEST
+38/62 Test #52: KPP_VMIX_COEFF_TEST ........................   Passed    1.43 sec
+      Start 50: KPP_PROFILES_TEST
+39/62 Test #28: PGRAD_SINGLE_PRECISION_TEST ................   Passed    2.00 sec
+      Start 54: KPP_CONFIG_GRADIENT_TEST
+40/62 Test #51: KPP_OSBL_TEST ..............................   Passed    1.94 sec
+      Start 53: KPP_INTEGRATION_TEST
+41/62 Test #56: KPP_CONFIG_PARABOLIC_TEST ..................   Passed    1.59 sec
+      Start 55: KPP_CONFIG_UNSUPPORTED_TEST
+42/62 Test #50: KPP_PROFILES_TEST ..........................   Passed    1.60 sec
+      Start 25: FORCING_SPHERE_TEST
+43/62 Test #54: KPP_CONFIG_GRADIENT_TEST ...................   Passed    1.48 sec
+      Start 24: FORCING_PLANE_TEST
+44/62 Test #53: KPP_INTEGRATION_TEST .......................   Passed    1.52 sec
+      Start 41: TRIDIAGSOLVERS_TEST
+45/62 Test #41: TRIDIAGSOLVERS_TEST ........................   Passed    0.65 sec
+      Start  6: DECOMP_NTASK1_TEST
+46/62 Test #55: KPP_CONFIG_UNSUPPORTED_TEST ................   Passed    1.42 sec
+      Start  1: DATA_TYPES_TEST
+47/62 Test #24: FORCING_PLANE_TEST .........................   Passed    1.19 sec
+      Start 37: KOKKOS_HIPAR_TEST
+48/62 Test #25: FORCING_SPHERE_TEST ........................   Passed    1.35 sec
+      Start 36: KOKKOS_FLATPAR_TEST
+49/62 Test  #6: DECOMP_NTASK1_TEST .........................   Passed    1.00 sec
+      Start 38: BUILD_CONFIG_TEST
+50/62 Test #37: KOKKOS_HIPAR_TEST ..........................   Passed    0.75 sec
+      Start 18: CONFIG_TEST
+51/62 Test  #1: DATA_TYPES_TEST ............................   Passed    0.86 sec
+      Start 30: TIMEMGR_TEST
+52/62 Test #36: KOKKOS_FLATPAR_TEST ........................   Passed    0.81 sec
+      Start  5: ERROR_TEST
+53/62 Test #30: TIMEMGR_TEST ...............................   Passed    0.16 sec
+      Start  2: MACHINE_ENV_TEST
+54/62 Test  #5: ERROR_TEST .................................   Passed    0.12 sec
+      Start 31: TIMEINTERVAL_PARSE_TEST
+55/62 Test  #2: MACHINE_ENV_TEST ...........................   Passed    0.10 sec
+      Start  3: BROADCAST_TEST
+56/62 Test #31: TIMEINTERVAL_PARSE_TEST ....................   Passed    0.09 sec
+      Start 33: TIMEINTERVAL_PARSE_EXTENDED_FORMATS_TEST
+57/62 Test  #3: BROADCAST_TEST .............................   Passed    0.09 sec
+      Start 32: CFUNITS_TEST
+58/62 Test #38: BUILD_CONFIG_TEST ..........................   Passed    0.60 sec
+      Start 42: GSWC_CALL_TEST
+59/62 Test #33: TIMEINTERVAL_PARSE_EXTENDED_FORMATS_TEST ...   Passed    0.09 sec
+60/62 Test #42: GSWC_CALL_TEST .............................   Passed    0.02 sec
+61/62 Test #32: CFUNITS_TEST ...............................   Passed    0.08 sec
+62/62 Test #18: CONFIG_TEST ................................   Passed    1.21 sec
+
+94% tests passed, 4 tests failed out of 62
+
+Label Time Summary:
+CUDA       = 401.37 sec*proc (61 tests)
+Omega-0    = 401.37 sec*proc (61 tests)
+
+Total Test time (real) = 101.00 sec
+
+The following tests FAILED:
+	 21 - TEND_PLANE_TEST (Failed)                          CUDA Omega-0
+	 23 - TEND_SPHERE_TEST (Failed)                         CUDA Omega-0
+	 26 - TENDENCIES_TEST (Failed)                          CUDA Omega-0
+	 27 - PGRAD_TEST (Failed)                               CUDA Omega-0
+Errors while running CTest

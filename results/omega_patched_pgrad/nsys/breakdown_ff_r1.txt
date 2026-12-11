@@ -1,0 +1,65 @@
+anchor kernel: OMEGA::PressureGrad::computeColumnScan launches 60
+steady-state windows: 50 (skipped first 9); mean step wall = 6672.2 us
+GPU busy (kernel union) = 5441.6 us/step = 81.6%   idle/gap = 18.4%   kernels/step = 124.0   sum kernel time/step = 5441.6 us
+mean kernel dur = 43.9 us; memcpy/memset per step: {'MEMSET': (1.1, 1.0)}
+
+FAMILY (class)               us/step   %step   %busy  kernels/step
+Tendencies                     1431.5   21.45   26.31     23.0
+Eos                            1120.7   16.80   20.60     18.0
+AuxiliaryState                  645.0    9.67   11.85     19.0
+VertMix                         583.7    8.75   10.73     11.0
+PressureGrad                    461.9    6.92    8.49      3.0
+KPPMix                          357.3    5.35    6.57      9.0
+VertAdv                         355.2    5.32    6.53      9.0
+VertCoord                       340.4    5.10    6.25     15.0
+LinearIdxWrapper                109.5    1.64    2.01     14.0
+TimeStepper                      36.5    0.55    0.67      3.0
+
+FUNCTION                                          us/step  %step  launches/step  avg us/launch
+OMEGA::Tendencies::computeTracerTendenciesOnly     1107.5  16.60     17.0       65.1
+OMEGA::Eos::computeSpecVolAndDerivs                 464.9   6.97      4.0      116.2
+OMEGA::PressureGrad::computeColumnScan              410.6   6.15      1.0      410.6
+OMEGA::Eos::computeBruntVaisalaFreqSq               384.0   5.76      5.0       76.8
+OMEGA::Tendencies::computeVelocityTendenciesOnly    289.0   4.33      4.0       72.3
+OMEGA::Eos::computeSpecVolDisp                      256.7   3.85      5.0       51.3
+OMEGA::VertMix::applyVelVertMixImplicit             249.7   3.74      1.0      249.7
+OMEGA::KPPMix::computeOSBLDepth                     242.2   3.63      4.0       60.6
+OMEGA::VertAdv::computeVerticalPseudoVelocityImp    229.6   3.44      4.0       57.4
+OMEGA::AuxiliaryState::computeMomAux                193.2   2.90      6.0       32.2
+OMEGA::AuxiliaryState::computeTracerAux             150.6   2.26      3.0       50.2
+OMEGA::VertMix::applyTracerVertMixImplicit          127.4   1.91      2.0       63.7
+OMEGA::VertCoord::computeTargetThickness            127.3   1.91      4.0       31.8
+OMEGA::AuxiliaryState::computeAll                   124.2   1.86      2.0       62.1
+OMEGA::VertMix::computeVertMix                      119.6   1.79      6.0       19.9
+OMEGA::AuxiliaryState::computeMomVertAux            111.5   1.67      4.0       27.9
+OMEGA::LinearIdxWrapper                             109.5   1.64     14.0        7.8
+OMEGA::VertCoord::computeGeomZHeight                 92.9   1.39      4.0       23.2
+OMEGA::VertMix::VertMixImplicit                      87.0   1.30      2.0       43.5
+OMEGA::VertCoord::computePressure                    81.3   1.22      4.0       20.3
+OMEGA::KPPMix::computeMixingCoefficients             61.4   0.92      1.0       61.4
+OMEGA::KPPMix::update                                53.6   0.80      4.0       13.4
+OMEGA::VertAdv::computeFCTVAdvTend                   50.0   0.75      1.0       50.0
+OMEGA::PressureGrad::computePressureGrad             39.1   0.59      1.0       39.1
+OMEGA::AuxiliaryState::computeTransportVelocity      39.0   0.58      3.0       13.0
+OMEGA::VertAdv::computeVerticalFluxes                36.1   0.54      2.0       18.0
+OMEGA::Tendencies::computePseudoThicknessTendenc     35.0   0.52      2.0       17.5
+OMEGA::VertAdv::computeVelocityVAdvTend              33.0   0.49      1.0       33.0
+OMEGA::AuxiliaryState::computePseudoThicknessAux     26.5   0.40      1.0       26.5
+OMEGA::VertCoord::zeroEdgeField                      25.8   0.39      2.0       12.9
+OMEGA::TimeStepper::updateTracersByTend              18.1   0.27      1.0       18.1
+OMEGA::Eos::computeDepthMeanSpecificVolume           15.1   0.23      4.0        3.8
+OMEGA::VertCoord::applyEdgeLayerMask                 13.1   0.20      1.0       13.1
+OMEGA::TimeStepper::updateVelocityByTend             13.0   0.20      1.0       13.0
+OMEGA::PressureGrad::computeReconSlopes              12.2   0.18      1.0       12.2
+OMEGA::VertAdv::computePseudoThicknessVAdvTend        6.4   0.10      1.0        6.4
+OMEGA::TimeStepper::updateThicknessByTend             5.4   0.08      1.0        5.4
+
+SM count: 152
+EOS / PGF kernels: launch config, theoretical occupancy (2048 thr/SM, 32 blk/SM, 64K regs; smem ignored)
+OMEGA::Eos::computeSpecVolAndDerivs          grid=7153 blk=64 regs=48 smem=544 blocks/SM=21 theor.occ=66% waves=2.2 avg=116.3us n=241
+OMEGA::Eos::computeDepthMeanSpecificVolume   grid=56 blk=128 regs=42 smem=0 blocks/SM=10 theor.occ=62% waves=0.0 avg=3.8us n=241
+OMEGA::Eos::computeBruntVaisalaFreqSq        grid=7153 blk=64 regs=49 smem=544 blocks/SM=18 theor.occ=56% waves=2.6 avg=76.8us n=301
+OMEGA::Eos::computeSpecVolDisp               grid=7153 blk=64 regs=32 smem=544 blocks/SM=32 theor.occ=100% waves=1.5 avg=51.3us n=302
+OMEGA::PressureGrad::computeReconSlopes      grid=7153 blk=64 regs=34 smem=544 blocks/SM=25 theor.occ=78% waves=1.9 avg=12.2us n=60
+OMEGA::PressureGrad::computeColumnScan       grid=22403 blk=64 regs=80 smem=1032 blocks/SM=12 theor.occ=38% waves=12.3 avg=410.2us n=60
+OMEGA::PressureGrad::computePressureGrad     grid=22403 blk=64 regs=48 smem=544 blocks/SM=21 theor.occ=66% waves=7.0 avg=39.1us n=60
