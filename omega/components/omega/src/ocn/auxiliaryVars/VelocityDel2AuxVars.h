@@ -8,6 +8,20 @@
 
 #include <string>
 
+#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
+#ifndef OMEGA_AUXSTATE_XPMATH
+#define OMEGA_AUXSTATE_XPMATH 1
+#include "AuxiliaryStateXpmath.h"
+namespace OMEGA {
+using AuxStateXp::AuxStateCompute;
+static_assert(sizeof(AuxStateCompute) == sizeof(Real) &&
+                  alignof(AuxStateCompute) == alignof(Real),
+              "AuxStateCompute must match Real scratch size and alignment");
+using ScratchArray1DAuxCompute = ScratchArray1D<AuxStateCompute>;
+} // namespace OMEGA
+#endif
+#endif
+
 namespace OMEGA {
 
 class VelocityDel2AuxVars {
@@ -29,12 +43,26 @@ class VelocityDel2AuxVars {
       const int JVertex0 = VerticesOnEdge(IEdge, 0);
       const int JVertex1 = VerticesOnEdge(IEdge, 1);
 
+      const int KMin = MinLayerEdgeBot(IEdge);
+      const int KMax = MaxLayerEdgeTop(IEdge);
+
+#ifdef OMEGA_AUXSTATE_XPMATH
+      AuxStateCompute InvDcEdge, InvDvEdge;
+      AuxStateXp::velDel2EdgeInvLengths<AuxStateCompute>(
+          DcEdge(IEdge), DvEdge(IEdge), InvDcEdge, InvDvEdge);
+
+      parallelForInner(
+          Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
+             Del2Edge(IEdge, K) =
+                 AuxStateXp::velDel2EdgeCompute<AuxStateCompute>(
+                     EdgeMask(IEdge, K), VelocityDivCell(JCell0, K),
+                     VelocityDivCell(JCell1, K), RelVortVertex(JVertex0, K),
+                     RelVortVertex(JVertex1, K), InvDcEdge, InvDvEdge);
+          });
+#else
       const Real InvDcEdge = 1._Real / DcEdge(IEdge);
       const Real InvDvEdge =
           1._Real / Kokkos::max(DvEdge(IEdge), 0.25_Real * DcEdge(IEdge));
-
-      const int KMin = MinLayerEdgeBot(IEdge);
-      const int KMax = MaxLayerEdgeTop(IEdge);
 
       parallelForInner(
           Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
@@ -46,10 +74,46 @@ class VelocityDel2AuxVars {
                  InvDvEdge;
              Del2Edge(IEdge, K) = EdgeMask(IEdge, K) * GradDiv + CurlVort;
           });
+#endif
    }
 
    KOKKOS_FUNCTION void computeVarsOnCell(const TeamMember &Team,
                                           int ICell) const {
+#ifdef OMEGA_AUXSTATE_XPMATH
+      const AuxStateCompute InvAreaCell =
+          AuxStateXp::invScalar<AuxStateCompute>(AreaCell(ICell));
+
+      ScratchArray1DAuxCompute Del2DivCellTmp(teamScratch(Team), NVertLayers);
+      parallelForInner(
+          Team, NVertLayers,
+          INNER_LAMBDA(int K) { Del2DivCellTmp(K) = AuxStateCompute(0.0f); });
+
+      for (int J = 0; J < NEdgesOnCell(ICell); ++J) {
+         const int JEdge = EdgesOnCell(ICell, J);
+
+         const int MinLyrEdgeBot = MinLayerEdgeBot(JEdge);
+         const int MaxLyrEdgeTop = MaxLayerEdgeTop(JEdge);
+
+         const AuxStateCompute Factor =
+             AuxStateXp::velDel2CellEdgeFactor<AuxStateCompute>(
+                 DvEdge(JEdge), InvAreaCell, EdgeSignOnCell(ICell, J));
+
+         parallelForInner(
+             Team, Range{MinLyrEdgeBot, MaxLyrEdgeTop}, INNER_LAMBDA(int K) {
+                AuxStateXp::velDel2CellAccum<AuxStateCompute>(
+                    Del2DivCellTmp(K), Factor, Del2Edge(JEdge, K));
+             });
+      }
+
+      const int MinLyrCell = MinLayerCell(ICell);
+      const int MaxLyrCell = MaxLayerCell(ICell);
+
+      parallelForInner(
+          Team, Range{MinLyrCell, MaxLyrCell}, INNER_LAMBDA(int K) {
+             Del2DivCell(ICell, K) =
+                 AuxStateXp::toDouble<AuxStateCompute>(Del2DivCellTmp(K));
+          });
+#else
       const Real InvAreaCell = 1._Real / AreaCell(ICell);
 
       ScratchArray1DReal Del2DivCellTmp(teamScratch(Team), NVertLayers);
@@ -77,6 +141,7 @@ class VelocityDel2AuxVars {
       parallelForInner(
           Team, Range{MinLyrCell, MaxLyrCell},
           INNER_LAMBDA(int K) { Del2DivCell(ICell, K) = Del2DivCellTmp(K); });
+#endif
    }
 
    KOKKOS_FUNCTION void computeVarsOnVertex(const TeamMember &Team,
@@ -89,6 +154,45 @@ class VelocityDel2AuxVars {
       // matches VorticityAuxVars::computeVarsOnVertex and avoids reading
       // uninitialized (fill-value) layers of Del2Edge for deeper edges.
 
+#ifdef OMEGA_AUXSTATE_XPMATH
+      const AuxStateCompute InvAreaTriangle =
+          AuxStateXp::invScalar<AuxStateCompute>(AreaTriangle(IVertex));
+
+      ScratchArray1DAuxCompute Del2RelVortVertexTmp(teamScratch(Team),
+                                                    NVertLayers);
+
+      parallelForInner(
+          Team, NVertLayers, INNER_LAMBDA(int K) {
+             Del2RelVortVertexTmp(K) = AuxStateCompute(0.0f);
+          });
+
+      const int MinLyrVertexTop = MinLayerVertexTop(IVertex);
+      const int MaxLyrVertexBot = MaxLayerVertexBot(IVertex);
+
+      for (int J = 0; J < VertexDegree; ++J) {
+         const int JEdge = EdgesOnVertex(IVertex, J);
+
+         const int MinLyrEdgeTop = MinLayerEdgeTop(JEdge);
+         const int MaxLyrEdgeBot = MaxLayerEdgeBot(JEdge);
+
+         const AuxStateCompute Factor =
+             AuxStateXp::velDel2VertexEdgeFactor<AuxStateCompute>(
+                 InvAreaTriangle, DcEdge(JEdge), EdgeSignOnVertex(IVertex, J));
+
+         parallelForInner(
+             Team, Range{MinLyrEdgeTop, MaxLyrEdgeBot}, INNER_LAMBDA(int K) {
+                AuxStateXp::velDel2VertexAccum<AuxStateCompute>(
+                    Del2RelVortVertexTmp(K), Factor, Del2Edge(JEdge, K));
+             });
+      }
+
+      parallelForInner(
+          Team, Range{MinLyrVertexTop, MaxLyrVertexBot}, INNER_LAMBDA(int K) {
+             Del2RelVortVertex(IVertex, K) =
+                 AuxStateXp::toDouble<AuxStateCompute>(
+                     Del2RelVortVertexTmp(K));
+          });
+#else
       const Real InvAreaTriangle = 1._Real / AreaTriangle(IVertex);
 
       ScratchArray1DReal Del2RelVortVertexTmp(teamScratch(Team), NVertLayers);
@@ -118,6 +222,7 @@ class VelocityDel2AuxVars {
           Team, Range{MinLyrVertexTop, MaxLyrVertexBot}, INNER_LAMBDA(int K) {
              Del2RelVortVertex(IVertex, K) = Del2RelVortVertexTmp(K);
           });
+#endif
    }
 
    void registerFields(const std::string &AuxGroupName,

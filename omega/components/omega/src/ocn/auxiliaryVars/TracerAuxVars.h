@@ -9,6 +9,20 @@
 
 #include <string>
 
+#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
+#ifndef OMEGA_AUXSTATE_XPMATH
+#define OMEGA_AUXSTATE_XPMATH 1
+#include "AuxiliaryStateXpmath.h"
+namespace OMEGA {
+using AuxStateXp::AuxStateCompute;
+static_assert(sizeof(AuxStateCompute) == sizeof(Real) &&
+                  alignof(AuxStateCompute) == alignof(Real),
+              "AuxStateCompute must match Real scratch size and alignment");
+using ScratchArray1DAuxCompute = ScratchArray1D<AuxStateCompute>;
+} // namespace OMEGA
+#endif
+#endif
+
 namespace OMEGA {
 
 class TracerAuxVars {
@@ -28,6 +42,48 @@ class TracerAuxVars {
       const auto LDel2TracersCell =
           subviewUnmanaged(Del2TracersCell, L, Kokkos::ALL, Kokkos::ALL);
 
+#ifdef OMEGA_AUXSTATE_XPMATH
+      const AuxStateCompute InvAreaCell =
+          AuxStateXp::invScalar<AuxStateCompute>(AreaCell(ICell));
+
+      ScratchArray1DAuxCompute Del2TrCellTmp(teamScratch(Team), NVertLayers);
+
+      parallelForInner(
+          Team, NVertLayers,
+          INNER_LAMBDA(int K) { Del2TrCellTmp(K) = AuxStateCompute(0.0f); });
+
+      for (int J = 0; J < NEdgesOnCell(ICell); ++J) {
+         const int JEdge = EdgesOnCell(ICell, J);
+
+         const int JCell0 = CellsOnEdge(JEdge, 0);
+         const int JCell1 = CellsOnEdge(JEdge, 1);
+
+         const AuxStateCompute SignedDvDc =
+             AuxStateXp::tracerDel2EdgeFactor<AuxStateCompute>(
+                 EdgeSignOnCell(ICell, J), DvEdge(JEdge), DcEdge(JEdge));
+
+         const int MinLyrEdgeBot = MinLayerEdgeBot(JEdge);
+         const int MaxLyrEdgeTop = MaxLayerEdgeTop(JEdge);
+
+         parallelForInner(
+             Team, Range{MinLyrEdgeBot, MaxLyrEdgeTop}, INNER_LAMBDA(int K) {
+                AuxStateXp::tracerDel2Accum<AuxStateCompute>(
+                    Del2TrCellTmp(K), EdgeMask(JEdge, K), SignedDvDc,
+                    MeanPseudoThickEdge(JEdge, K), LTrCell(JCell0, K),
+                    LTrCell(JCell1, K));
+             });
+      }
+
+      const int MinLyrCell = MinLayerCell(ICell);
+      const int MaxLyrCell = MaxLayerCell(ICell);
+
+      parallelForInner(
+          Team, Range{MinLyrCell, MaxLyrCell}, INNER_LAMBDA(int K) {
+             LDel2TracersCell(ICell, K) =
+                 AuxStateXp::tracerDel2Finalize<AuxStateCompute>(
+                     Del2TrCellTmp(K), InvAreaCell);
+          });
+#else
       const Real InvAreaCell = 1._Real / AreaCell(ICell);
 
       ScratchArray1DReal Del2TrCellTmp(teamScratch(Team), NVertLayers);
@@ -62,6 +118,7 @@ class TracerAuxVars {
           Team, Range{MinLyrCell, MaxLyrCell}, INNER_LAMBDA(int K) {
              LDel2TracersCell(ICell, K) = Del2TrCellTmp(K) * InvAreaCell;
           });
+#endif
    }
 
    void registerFields(const std::string &AuxGroupName,

@@ -184,6 +184,28 @@ void AuxiliaryState::computeTransportVelocity(
                  NormalTransportVelocity(IEdge, K) = NormalVelocity(IEdge, K);
               });
 
+#ifdef OMEGA_AUXSTATE_XPMATH
+          const bool HasAdd  = TransportVelocityAdd.data() != nullptr;
+          const bool HasEddy = EddyVelocity.data() != nullptr;
+          if (HasAdd || HasEddy) {
+             teamBarrier(Team);
+
+             const int KMin = MinLayerEdgeBot(IEdge);
+             const int KMax = MaxLayerEdgeTop(IEdge);
+
+             parallelForInner(
+                 Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
+                    const double AddVal =
+                        HasAdd ? TransportVelocityAdd(IEdge, K) : 0.0;
+                    const double EddyVal =
+                        HasEddy ? EddyVelocity(IEdge, K) : 0.0;
+                    NormalTransportVelocity(IEdge, K) =
+                        AuxStateXp::transportVelAccum<AuxStateCompute>(
+                            NormalTransportVelocity(IEdge, K), HasAdd, AddVal,
+                            HasEddy, EddyVal);
+                 });
+          }
+#else
           teamBarrier(Team);
 
           const int KMin = MinLayerEdgeBot(IEdge);
@@ -199,6 +221,7 @@ void AuxiliaryState::computeTransportVelocity(
                     NormalTransportVelocity(IEdge, K) += EddyVelocity(IEdge, K);
                  }
               });
+#endif
        });
 
    Pacer::stop("AuxState:computeTransportVelocity", 2);

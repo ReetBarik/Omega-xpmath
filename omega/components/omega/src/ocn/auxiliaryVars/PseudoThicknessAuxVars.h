@@ -8,6 +8,20 @@
 
 #include <string>
 
+#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
+#ifndef OMEGA_AUXSTATE_XPMATH
+#define OMEGA_AUXSTATE_XPMATH 1
+#include "AuxiliaryStateXpmath.h"
+namespace OMEGA {
+using AuxStateXp::AuxStateCompute;
+static_assert(sizeof(AuxStateCompute) == sizeof(Real) &&
+                  alignof(AuxStateCompute) == alignof(Real),
+              "AuxStateCompute must match Real scratch size and alignment");
+using ScratchArray1DAuxCompute = ScratchArray1D<AuxStateCompute>;
+} // namespace OMEGA
+#endif
+#endif
+
 namespace OMEGA {
 
 enum class FluxThickEdgeOption { Center, Upwind };
@@ -34,6 +48,30 @@ class PseudoThicknessAuxVars {
       const int KMin = MinLayerEdgeBot(IEdge);
       const int KMax = MaxLayerEdgeTop(IEdge);
 
+#ifdef OMEGA_AUXSTATE_XPMATH
+      switch (FluxThickEdgeChoice) {
+      case FluxThickEdgeOption::Center:
+         parallelForInner(
+             Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
+                const double MeanVal = AuxStateXp::meanTwo<AuxStateCompute>(
+                    PseudoThickCell(JCell0, K), PseudoThickCell(JCell1, K));
+                MeanPseudoThickEdge(IEdge, K) = MeanVal;
+                FluxPseudoThickEdge(IEdge, K) = MeanVal;
+             });
+         break;
+      case FluxThickEdgeOption::Upwind:
+         parallelForInner(
+             Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
+                const double H0 = PseudoThickCell(JCell0, K);
+                const double H1 = PseudoThickCell(JCell1, K);
+                MeanPseudoThickEdge(IEdge, K) =
+                    AuxStateXp::meanTwo<AuxStateCompute>(H0, H1);
+                FluxPseudoThickEdge(IEdge, K) =
+                    AuxStateXp::upwindSelect(NormalVelEdge(IEdge, K), H0, H1);
+             });
+         break;
+      }
+#else
       // Real(0.5) rather than 0.5_Real: nvcc 12.9 on pm-gpu fails to find the
       // _Real literal operator here
       parallelForInner(
@@ -66,6 +104,7 @@ class PseudoThicknessAuxVars {
              });
          break;
       }
+#endif
    }
 
    KOKKOS_FUNCTION void computeVarsOnCells(const TeamMember &Team, int ICell,
@@ -77,6 +116,40 @@ class PseudoThicknessAuxVars {
       const int MinLyrCell = MinLayerCell(ICell);
       const int MaxLyrCell = MaxLayerCell(ICell);
 
+#ifdef OMEGA_AUXSTATE_XPMATH
+      ScratchArray1DAuxCompute TmpProv(teamScratch(Team), NVertLayers);
+      parallelForInner(
+          Team, NVertLayers,
+          INNER_LAMBDA(int K) { TmpProv(K) = AuxStateCompute(0.0f); });
+
+      const AuxStateCompute DtInvAreaCell =
+          AuxStateXp::pseudoThickCellDtInvArea<AuxStateCompute>(
+              Dt, AreaCell(ICell));
+      for (int J = 0; J < NEdgesOnCell(ICell); ++J) {
+         const int JEdge = EdgesOnCell(ICell, J);
+
+         const int MinLyrEdgeBot = MinLayerEdgeBot(JEdge);
+         const int MaxLyrEdgeTop = MaxLayerEdgeTop(JEdge);
+
+         const AuxStateCompute Factor =
+             AuxStateXp::pseudoThickCellEdgeFactor<AuxStateCompute>(
+                 DtInvAreaCell, DvEdge(JEdge), EdgeSignOnCell(ICell, J));
+
+         parallelForInner(
+             Team, Range{MinLyrEdgeBot, MaxLyrEdgeTop}, INNER_LAMBDA(int K) {
+                AuxStateXp::pseudoThickCellAccum<AuxStateCompute>(
+                    TmpProv(K), Factor, FluxPseudoThickEdge(JEdge, K),
+                    NormalVelEdge(JEdge, K));
+             });
+      }
+
+      parallelForInner(
+          Team, Range{MinLyrCell, MaxLyrCell}, INNER_LAMBDA(int K) {
+             ProvPseudoThickness(ICell, K) =
+                 AuxStateXp::pseudoThickCellFinalize<AuxStateCompute>(
+                     PseudoThickCell(ICell, K), TmpProv(K));
+          });
+#else
       ScratchArray1DReal TmpProv(teamScratch(Team), NVertLayers);
       parallelForInner(
           Team, NVertLayers, INNER_LAMBDA(int K) { TmpProv(K) = 0; });
@@ -103,6 +176,7 @@ class PseudoThicknessAuxVars {
              ProvPseudoThickness(ICell, K) =
                  PseudoThickCell(ICell, K) + TmpProv(K);
           });
+#endif
    }
 
    void registerFields(const std::string &AuxGroupName,

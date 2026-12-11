@@ -8,6 +8,20 @@
 
 #include <string>
 
+#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
+#ifndef OMEGA_AUXSTATE_XPMATH
+#define OMEGA_AUXSTATE_XPMATH 1
+#include "AuxiliaryStateXpmath.h"
+namespace OMEGA {
+using AuxStateXp::AuxStateCompute;
+static_assert(sizeof(AuxStateCompute) == sizeof(Real) &&
+                  alignof(AuxStateCompute) == alignof(Real),
+              "AuxStateCompute must match Real scratch size and alignment");
+using ScratchArray1DAuxCompute = ScratchArray1D<AuxStateCompute>;
+} // namespace OMEGA
+#endif
+#endif
+
 namespace OMEGA {
 
 class KineticAuxVars {
@@ -22,6 +36,46 @@ class KineticAuxVars {
    computeVarsOnCell(const TeamMember &Team, int ICell,
                      const Array2DReal &NormalVelEdge) const {
 
+#ifdef OMEGA_AUXSTATE_XPMATH
+      const AuxStateCompute InvAreaCell =
+          AuxStateXp::invScalar<AuxStateCompute>(AreaCell(ICell));
+
+      ScratchArray1DAuxCompute KineticEnergyCellTmp(teamScratch(Team),
+                                                    NVertLayers);
+      ScratchArray1DAuxCompute VelocityDivCellTmp(teamScratch(Team),
+                                                  NVertLayers);
+
+      parallelForInner(
+          Team, NVertLayers, INNER_LAMBDA(int K) {
+             KineticEnergyCellTmp(K) = AuxStateCompute(0.0f);
+             VelocityDivCellTmp(K)   = AuxStateCompute(0.0f);
+          });
+
+      const int KMin = MinLayerCell(ICell);
+      const int KMax = MaxLayerCell(ICell);
+
+      for (int J = 0; J < NEdgesOnCell(ICell); ++J) {
+         const int JEdge = EdgesOnCell(ICell, J);
+         AuxStateCompute KeFactor, DivFactor;
+         AuxStateXp::kineticEdgeFactors<AuxStateCompute>(
+             DvEdge(JEdge), DcEdge(JEdge), EdgeSignOnCell(ICell, J),
+             InvAreaCell, KeFactor, DivFactor);
+         parallelForInner(
+             Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
+                AuxStateXp::kineticAccum<AuxStateCompute>(
+                    KineticEnergyCellTmp(K), VelocityDivCellTmp(K), KeFactor,
+                    DivFactor, NormalVelEdge(JEdge, K));
+             });
+      }
+
+      parallelForInner(
+          Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
+             KineticEnergyCell(ICell, K) =
+                 AuxStateXp::toDouble<AuxStateCompute>(KineticEnergyCellTmp(K));
+             VelocityDivCell(ICell, K) =
+                 AuxStateXp::toDouble<AuxStateCompute>(VelocityDivCellTmp(K));
+          });
+#else
       const Real InvAreaCell = 1._Real / AreaCell(ICell);
 
       ScratchArray1DReal KineticEnergyCellTmp(teamScratch(Team), NVertLayers);
@@ -55,6 +109,7 @@ class KineticAuxVars {
              KineticEnergyCell(ICell, K) = KineticEnergyCellTmp(K);
              VelocityDivCell(ICell, K)   = VelocityDivCellTmp(K);
           });
+#endif
    }
 
    void registerFields(const std::string &AuxGroupName,

@@ -8,6 +8,20 @@
 
 #include <string>
 
+#if defined(OMEGA_ENABLE_XPMATH) && !defined(OMEGA_SINGLE_PRECISION)
+#ifndef OMEGA_AUXSTATE_XPMATH
+#define OMEGA_AUXSTATE_XPMATH 1
+#include "AuxiliaryStateXpmath.h"
+namespace OMEGA {
+using AuxStateXp::AuxStateCompute;
+static_assert(sizeof(AuxStateCompute) == sizeof(Real) &&
+                  alignof(AuxStateCompute) == alignof(Real),
+              "AuxStateCompute must match Real scratch size and alignment");
+using ScratchArray1DAuxCompute = ScratchArray1D<AuxStateCompute>;
+} // namespace OMEGA
+#endif
+#endif
+
 namespace OMEGA {
 
 // Generic linear interpolation routine. This should be in OmegaMath.h or
@@ -50,6 +64,94 @@ class MixedLayerAuxVars {
    computeVarsOnCell(const TeamMember &Team, int ICell,
                      const Array2DReal &SpecVolDisp) const {
 
+#ifdef OMEGA_AUXSTATE_XPMATH
+      const int KMin = MinLayerCell(ICell);
+      const int KMax = MaxLayerCell(ICell);
+
+      const AuxStateCompute SSH =
+          AuxStateXp::fromDouble<AuxStateCompute>(GeomZInterface(ICell, KMin));
+      const AuxStateCompute RefDepthS =
+          AuxStateXp::fromDouble<AuxStateCompute>(ReferenceDepth);
+      const AuxStateCompute DenThresholdS =
+          AuxStateXp::fromDouble<AuxStateCompute>(DenThreshold);
+
+      // Find first interface where depth >= reference depth
+      int KRef;
+      parallelSearchInner(
+          Team, Range{KMin + 1, KMax},
+          INNER_LAMBDA(int K) {
+             const AuxStateCompute Depth =
+                 AuxStateXp::mixedLayerDepthAt<AuxStateCompute>(
+                     SSH, GeomZInterface(ICell, K));
+             return Depth >= RefDepthS;
+          },
+          KRef);
+
+      // Not found, set mixed layer depth to the depth of the deepest layer
+      // and return early
+      if (KRef == -1) {
+         DenMixLayerIndex(ICell) = KMax;
+         DenMixLayerDepth(ICell) = AuxStateXp::toDouble<AuxStateCompute>(
+             AuxStateXp::mixedLayerDepthAt<AuxStateCompute>(
+                 SSH, GeomZMid(ICell, KMax)));
+         return;
+      }
+
+      const int KRefM1 = Kokkos::max(KRef - 1, KMin);
+
+      const AuxStateCompute DepthKRef =
+          AuxStateXp::mixedLayerDepthAt<AuxStateCompute>(
+              SSH, GeomZMid(ICell, KRef));
+      const AuxStateCompute DepthKRefM1 =
+          AuxStateXp::mixedLayerDepthAt<AuxStateCompute>(
+              SSH, GeomZMid(ICell, KRefM1));
+
+      const AuxStateCompute ReferenceSpecVol =
+          AuxStateXp::mixedLayerRefSpecVol<AuxStateCompute>(
+              RefDepthS, SpecVolDisp(ICell, KRef), DepthKRef,
+              SpecVolDisp(ICell, KRefM1), DepthKRefM1);
+
+      const AuxStateCompute Thresh = DenThresholdS * ReferenceSpecVol;
+
+      // Start searching from reference level - 1
+      int KDen;
+      parallelSearchInner(
+          Team, Range{KRefM1, KMax},
+          INNER_LAMBDA(int K) {
+             return AuxStateXp::mixedLayerDenFactor<AuxStateCompute>(
+                        ReferenceSpecVol, SpecVolDisp(ICell, K)) >= Thresh;
+          },
+          KDen);
+
+      // Not found. Setting to the depth of the deepest layer
+      if (KDen == -1) {
+         DenMixLayerIndex(ICell) = KMax;
+         DenMixLayerDepth(ICell) = AuxStateXp::toDouble<AuxStateCompute>(
+             AuxStateXp::mixedLayerDepthAt<AuxStateCompute>(
+                 SSH, GeomZMid(ICell, KMax)));
+      } else { // Found
+         const int KDenM1 = Kokkos::max(KDen - 1, KMin);
+
+         const AuxStateCompute DepthKDen =
+             AuxStateXp::mixedLayerDepthAt<AuxStateCompute>(
+                 SSH, GeomZMid(ICell, KDen));
+         const AuxStateCompute DepthKDenM1 =
+             AuxStateXp::mixedLayerDepthAt<AuxStateCompute>(
+                 SSH, GeomZMid(ICell, KDenM1));
+
+         const AuxStateCompute FactorKDen =
+             AuxStateXp::mixedLayerDenFactor<AuxStateCompute>(
+                 ReferenceSpecVol, SpecVolDisp(ICell, KDen));
+         const AuxStateCompute FactorKDenM1 =
+             AuxStateXp::mixedLayerDenFactor<AuxStateCompute>(
+                 ReferenceSpecVol, SpecVolDisp(ICell, KDenM1));
+
+         DenMixLayerIndex(ICell) = KDen;
+         DenMixLayerDepth(ICell) =
+             AuxStateXp::mixedLayerFinalDepth<AuxStateCompute>(
+                 Thresh, DepthKDen, FactorKDen, DepthKDenM1, FactorKDenM1);
+      }
+#else
       const Real SSH = GeomZInterface(ICell, MinLayerCell(ICell));
 
       const int KMin = MinLayerCell(ICell);
@@ -120,6 +222,7 @@ class MixedLayerAuxVars {
          DenMixLayerIndex(ICell) = KDen;
          DenMixLayerDepth(ICell) = MixedLayerDepth;
       }
+#endif
    }
 
    void registerFields(const std::string &AuxGroupName,
