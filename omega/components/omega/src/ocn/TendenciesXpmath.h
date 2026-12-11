@@ -379,6 +379,141 @@ XPMATH_INLINE_FUNCTION double sfcThicknessForcingUpdate(
    return toDouble<Scalar>(TendOut);
 }
 
+//--- 2. computeVelocityTendenciesOnly helpers -------------------------------
+
+/// PotentialVortHAdvOnEdge (PVFlux mode): accumulate one neighbor edge
+template <class Scalar>
+XPMATH_INLINE_FUNCTION void
+potentialVortHAdvAccum(Scalar &VortTmp, double NormRVortI, double NormFI,
+                       double NormRVortJ, double NormFJ, double Weight,
+                       double FluxThickJ, double NormVelJ) {
+   const Scalar NormVort = scalePow2(
+       fromDouble<Scalar>(NormRVortI) + fromDouble<Scalar>(NormFI) +
+           fromDouble<Scalar>(NormRVortJ) + fromDouble<Scalar>(NormFJ),
+       0.5f);
+   VortTmp = VortTmp + fromDouble<Scalar>(Weight) *
+                           fromDouble<Scalar>(FluxThickJ) *
+                           fromDouble<Scalar>(NormVelJ) * NormVort;
+}
+
+/// PotentialVortHAdvOnEdge (Separate mode): accumulate one neighbor edge
+template <class Scalar>
+XPMATH_INLINE_FUNCTION void
+potentialVortHAdvRelAccum(Scalar &VortTmp, double NormRVortI, double NormRVortJ,
+                          double Weight, double FluxThickJ, double NormVelJ) {
+   const Scalar NormVort = scalePow2(
+       fromDouble<Scalar>(NormRVortI) + fromDouble<Scalar>(NormRVortJ), 0.5f);
+   VortTmp = VortTmp + fromDouble<Scalar>(Weight) *
+                           fromDouble<Scalar>(FluxThickJ) *
+                           fromDouble<Scalar>(NormVelJ) * NormVort;
+}
+
+/// PotentialVortHAdvOnEdge finalize: Tend += EdgeMask * VortTmp
+template <class Scalar>
+XPMATH_INLINE_FUNCTION double
+potentialVortHAdvStore(double TendIn, double EdgeMask, Scalar VortTmp) {
+   if (EdgeMask == 0.0)
+      return TendIn;
+   return toDouble<Scalar>(fromDouble<Scalar>(TendIn) +
+                           fromDouble<Scalar>(EdgeMask) * VortTmp);
+}
+
+/// KEGradOnEdge update: Tend -= EdgeMask * (KE1 - KE0) * InvDcEdge
+template <class Scalar>
+XPMATH_INLINE_FUNCTION double keGradUpdate(double TendIn, double EdgeMask,
+                                           double KE0, double KE1,
+                                           Scalar InvDcEdge) {
+   if (EdgeMask == 0.0)
+      return TendIn;
+   const Scalar Term = fromDouble<Scalar>(EdgeMask) *
+                       (fromDouble<Scalar>(KE1) - fromDouble<Scalar>(KE0)) *
+                       InvDcEdge;
+   return toDouble<Scalar>(fromDouble<Scalar>(TendIn) - Term);
+}
+
+/// SSHGradOnEdge update: Tend -= EdgeMask * Gravity * (Ssh1 - Ssh0) * InvDcEdge
+template <class Scalar>
+XPMATH_INLINE_FUNCTION double sshGradUpdate(double TendIn, double EdgeMask,
+                                            double GravityVal, double Ssh0,
+                                            double Ssh1, Scalar InvDcEdge) {
+   if (EdgeMask == 0.0)
+      return TendIn;
+   const Scalar Term = fromDouble<Scalar>(EdgeMask) *
+                       fromDouble<Scalar>(GravityVal) *
+                       (fromDouble<Scalar>(Ssh1) - fromDouble<Scalar>(Ssh0)) *
+                       InvDcEdge;
+   return toDouble<Scalar>(fromDouble<Scalar>(TendIn) - Term);
+}
+
+/// VelocityDiffusionOnEdge update
+template <class Scalar>
+XPMATH_INLINE_FUNCTION double
+velocityDiffusionUpdate(double TendIn, double EdgeMask, double ViscDel2,
+                        double MeshScale, double Div0, double Div1,
+                        double RVort0, double RVort1, Scalar DcEdgeInv,
+                        Scalar DvEdgeInv) {
+   if (EdgeMask == 0.0)
+      return TendIn;
+   const Scalar Del2U =
+       (fromDouble<Scalar>(Div1) - fromDouble<Scalar>(Div0)) * DcEdgeInv -
+       (fromDouble<Scalar>(RVort1) - fromDouble<Scalar>(RVort0)) * DvEdgeInv;
+   const Scalar Term = fromDouble<Scalar>(EdgeMask) *
+                       fromDouble<Scalar>(ViscDel2) *
+                       fromDouble<Scalar>(MeshScale) * Del2U;
+   return toDouble<Scalar>(fromDouble<Scalar>(TendIn) + Term);
+}
+
+/// VelocityHyperDiffOnEdge update
+template <class Scalar>
+XPMATH_INLINE_FUNCTION double
+velocityHyperDiffUpdate(double TendIn, double EdgeMask, double ViscDel4,
+                        double DivFactor, double MeshScale, double Del2Div0,
+                        double Del2Div1, double Del2RVort0, double Del2RVort1,
+                        Scalar DcEdgeInv, Scalar DvEdgeInv) {
+   if (EdgeMask == 0.0)
+      return TendIn;
+   const Scalar Del2U =
+       fromDouble<Scalar>(DivFactor) *
+           (fromDouble<Scalar>(Del2Div1) - fromDouble<Scalar>(Del2Div0)) *
+           DcEdgeInv -
+       (fromDouble<Scalar>(Del2RVort1) - fromDouble<Scalar>(Del2RVort0)) *
+           DvEdgeInv;
+   const Scalar Term = fromDouble<Scalar>(EdgeMask) *
+                       fromDouble<Scalar>(ViscDel4) *
+                       fromDouble<Scalar>(MeshScale) * Del2U;
+   return toDouble<Scalar>(fromDouble<Scalar>(TendIn) - Term);
+}
+
+/// SfcStressForcingOnEdge update at K == KMin
+template <class Scalar>
+XPMATH_INLINE_FUNCTION double
+sfcStressForcingUpdate(double TendIn, double EdgeMask, double NormalStress,
+                       double PseudoThickEdge, double RhoSwVal) {
+   if (EdgeMask == 0.0)
+      return TendIn;
+   const Scalar InvThick = invScalar<Scalar>(PseudoThickEdge);
+   const Scalar Term     = fromDouble<Scalar>(EdgeMask) * InvThick *
+                       fromDouble<Scalar>(NormalStress) /
+                       fromDouble<Scalar>(RhoSwVal);
+   return toDouble<Scalar>(fromDouble<Scalar>(TendIn) + Term);
+}
+
+/// BottomDragOnEdge update at KBot
+template <class Scalar>
+XPMATH_INLINE_FUNCTION double
+bottomDragUpdate(double TendIn, double EdgeMask, double Coeff, double KE0,
+                 double KE1, double PseudoThickEdge, double NormalVel) {
+   if (EdgeMask == 0.0)
+      return TendIn;
+   const Scalar VelNorm =
+       xpSqrt<Scalar>(fromDouble<Scalar>(KE0) + fromDouble<Scalar>(KE1));
+   const Scalar InvThick = invScalar<Scalar>(PseudoThickEdge);
+   const Scalar Term     = fromDouble<Scalar>(EdgeMask) *
+                       fromDouble<Scalar>(Coeff) * VelNorm * InvThick *
+                       fromDouble<Scalar>(NormalVel);
+   return toDouble<Scalar>(fromDouble<Scalar>(TendIn) - Term);
+}
+
 } // namespace TendenciesXp
 } // namespace OMEGA
 #endif

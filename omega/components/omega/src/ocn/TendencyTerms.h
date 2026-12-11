@@ -152,10 +152,38 @@ class PotentialVortHAdvOnEdge {
                                    const Array2DReal &FluxPseudoThickEdge,
                                    const Array2DReal &NormVelEdge) const {
 
-      ScratchArray1DReal VortTmp(teamScratch(Team), NVertLayers);
-
       const int KMin = MinLayerEdgeBot(IEdge);
       const int KMax = MaxLayerEdgeTop(IEdge);
+
+#ifdef OMEGA_TENDENCIES_XPMATH
+      ScratchArray1DTendCompute VortTmp(teamScratch(Team), NVertLayers);
+
+      parallelForInner(
+          Team, NVertLayers,
+          INNER_LAMBDA(int K) { VortTmp(K) = TendenciesCompute(0.0f); });
+
+      for (int J = 0; J < NEdgesOnEdge(IEdge); ++J) {
+         I4 JEdge        = EdgesOnEdge(IEdge, J);
+         const int KMinJ = Kokkos::max(KMin, MinLayerEdgeBot(JEdge));
+         const int KMaxJ = Kokkos::min(KMax, MaxLayerEdgeTop(JEdge));
+         parallelForInner(
+             Team, Range{KMinJ, KMaxJ}, INNER_LAMBDA(int K) {
+                TendenciesXp::potentialVortHAdvAccum<TendenciesCompute>(
+                    VortTmp(K), NormRVortEdge(IEdge, K), NormFEdge(IEdge, K),
+                    NormRVortEdge(JEdge, K), NormFEdge(JEdge, K),
+                    WeightsOnEdge(IEdge, J), FluxPseudoThickEdge(JEdge, K),
+                    NormVelEdge(JEdge, K));
+             });
+      }
+
+      parallelForInner(
+          Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
+             Tend(IEdge, K) =
+                 TendenciesXp::potentialVortHAdvStore<TendenciesCompute>(
+                     Tend(IEdge, K), EdgeMask(IEdge, K), VortTmp(K));
+          });
+#else
+      ScratchArray1DReal VortTmp(teamScratch(Team), NVertLayers);
 
       parallelForInner(
           Team, NVertLayers, INNER_LAMBDA(int K) { VortTmp(K) = 0; });
@@ -179,6 +207,7 @@ class PotentialVortHAdvOnEdge {
           Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
              Tend(IEdge, K) += EdgeMask(IEdge, K) * VortTmp(K);
           });
+#endif
    }
 
    /// Relative vorticity horizontal advection without Coriolis. Used for the
@@ -189,10 +218,37 @@ class PotentialVortHAdvOnEdge {
                                    const Array2DReal &FluxPseudoThickEdge,
                                    const Array2DReal &NormVelEdge) const {
 
-      ScratchArray1DReal VortTmp(teamScratch(Team), NVertLayers);
-
       const int KMin = MinLayerEdgeBot(IEdge);
       const int KMax = MaxLayerEdgeTop(IEdge);
+
+#ifdef OMEGA_TENDENCIES_XPMATH
+      ScratchArray1DTendCompute VortTmp(teamScratch(Team), NVertLayers);
+
+      parallelForInner(
+          Team, NVertLayers,
+          INNER_LAMBDA(int K) { VortTmp(K) = TendenciesCompute(0.0f); });
+
+      for (int J = 0; J < NEdgesOnEdge(IEdge); ++J) {
+         I4 JEdge        = EdgesOnEdge(IEdge, J);
+         const int KMinJ = Kokkos::max(KMin, MinLayerEdgeBot(JEdge));
+         const int KMaxJ = Kokkos::min(KMax, MaxLayerEdgeTop(JEdge));
+         parallelForInner(
+             Team, Range{KMinJ, KMaxJ}, INNER_LAMBDA(int K) {
+                TendenciesXp::potentialVortHAdvRelAccum<TendenciesCompute>(
+                    VortTmp(K), NormRVortEdge(IEdge, K),
+                    NormRVortEdge(JEdge, K), WeightsOnEdge(IEdge, J),
+                    FluxPseudoThickEdge(JEdge, K), NormVelEdge(JEdge, K));
+             });
+      }
+
+      parallelForInner(
+          Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
+             Tend(IEdge, K) =
+                 TendenciesXp::potentialVortHAdvStore<TendenciesCompute>(
+                     Tend(IEdge, K), EdgeMask(IEdge, K), VortTmp(K));
+          });
+#else
+      ScratchArray1DReal VortTmp(teamScratch(Team), NVertLayers);
 
       parallelForInner(
           Team, NVertLayers, INNER_LAMBDA(int K) { VortTmp(K) = 0; });
@@ -215,6 +271,7 @@ class PotentialVortHAdvOnEdge {
           Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
              Tend(IEdge, K) += EdgeMask(IEdge, K) * VortTmp(K);
           });
+#endif
    }
 
  private:
@@ -308,10 +365,21 @@ class KEGradOnEdge {
       const I4 JCell0 = CellsOnEdge(IEdge, 0);
       const I4 JCell1 = CellsOnEdge(IEdge, 1);
 
-      const Real InvDcEdge = 1._Real / DcEdge(IEdge);
-
       const int KMin = MinLayerEdgeBot(IEdge);
       const int KMax = MaxLayerEdgeTop(IEdge);
+
+#ifdef OMEGA_TENDENCIES_XPMATH
+      const TendenciesCompute InvDcEdge =
+          TendenciesXp::invScalar<TendenciesCompute>(DcEdge(IEdge));
+
+      parallelForInner(
+          Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
+             Tend(IEdge, K) = TendenciesXp::keGradUpdate<TendenciesCompute>(
+                 Tend(IEdge, K), EdgeMask(IEdge, K), KECell(JCell0, K),
+                 KECell(JCell1, K), InvDcEdge);
+          });
+#else
+      const Real InvDcEdge = 1._Real / DcEdge(IEdge);
 
       parallelForInner(
           Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
@@ -319,6 +387,7 @@ class KEGradOnEdge {
                                (KECell(JCell1, K) - KECell(JCell0, K)) *
                                InvDcEdge;
           });
+#endif
    }
 
  private:
@@ -347,16 +416,28 @@ class SSHGradOnEdge {
       const I4 ICell0 = CellsOnEdge(IEdge, 0);
       const I4 ICell1 = CellsOnEdge(IEdge, 1);
 
-      const Real InvDcEdge = 1._Real / DcEdge(IEdge);
-
       const int KMin = MinLayerEdgeBot(IEdge);
       const int KMax = MaxLayerEdgeTop(IEdge);
+
+#ifdef OMEGA_TENDENCIES_XPMATH
+      const TendenciesCompute InvDcEdge =
+          TendenciesXp::invScalar<TendenciesCompute>(DcEdge(IEdge));
+
+      parallelForInner(
+          Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
+             Tend(IEdge, K) = TendenciesXp::sshGradUpdate<TendenciesCompute>(
+                 Tend(IEdge, K), EdgeMask(IEdge, K), Gravity, SshCell(ICell0),
+                 SshCell(ICell1), InvDcEdge);
+          });
+#else
+      const Real InvDcEdge = 1._Real / DcEdge(IEdge);
 
       parallelForInner(
           Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
              Tend(IEdge, K) -= EdgeMask(IEdge, K) * Gravity *
                                (SshCell(ICell1) - SshCell(ICell0)) * InvDcEdge;
           });
+#endif
    }
 
  private:
@@ -391,11 +472,27 @@ class VelocityDiffusionOnEdge {
       const I4 IVertex0 = VerticesOnEdge(IEdge, 0);
       const I4 IVertex1 = VerticesOnEdge(IEdge, 1);
 
-      const Real DcEdgeInv = 1._Real / DcEdge(IEdge);
-      const Real DvEdgeInv = 1._Real / DvEdge(IEdge);
-
       const int KMin = MinLayerEdgeBot(IEdge);
       const int KMax = MaxLayerEdgeTop(IEdge);
+
+#ifdef OMEGA_TENDENCIES_XPMATH
+      const TendenciesCompute DcEdgeInv =
+          TendenciesXp::invScalar<TendenciesCompute>(DcEdge(IEdge));
+      const TendenciesCompute DvEdgeInv =
+          TendenciesXp::invScalar<TendenciesCompute>(DvEdge(IEdge));
+
+      parallelForInner(
+          Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
+             Tend(IEdge, K) =
+                 TendenciesXp::velocityDiffusionUpdate<TendenciesCompute>(
+                     Tend(IEdge, K), EdgeMask(IEdge, K), ViscDel2,
+                     MeshScalingDel2(IEdge), DivCell(ICell0, K),
+                     DivCell(ICell1, K), RVortVertex(IVertex0, K),
+                     RVortVertex(IVertex1, K), DcEdgeInv, DvEdgeInv);
+          });
+#else
+      const Real DcEdgeInv = 1._Real / DcEdge(IEdge);
+      const Real DvEdgeInv = 1._Real / DvEdge(IEdge);
 
       parallelForInner(
           Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
@@ -407,6 +504,7 @@ class VelocityDiffusionOnEdge {
              Tend(IEdge, K) +=
                  EdgeMask(IEdge, K) * ViscDel2 * MeshScalingDel2(IEdge) * Del2U;
           });
+#endif
    }
 
  private:
@@ -445,11 +543,27 @@ class VelocityHyperDiffOnEdge {
       const I4 IVertex0 = VerticesOnEdge(IEdge, 0);
       const I4 IVertex1 = VerticesOnEdge(IEdge, 1);
 
-      const Real DcEdgeInv = 1._Real / DcEdge(IEdge);
-      const Real DvEdgeInv = 1._Real / DvEdge(IEdge);
-
       const int KMin = MinLayerEdgeBot(IEdge);
       const int KMax = MaxLayerEdgeTop(IEdge);
+
+#ifdef OMEGA_TENDENCIES_XPMATH
+      const TendenciesCompute DcEdgeInv =
+          TendenciesXp::invScalar<TendenciesCompute>(DcEdge(IEdge));
+      const TendenciesCompute DvEdgeInv =
+          TendenciesXp::invScalar<TendenciesCompute>(DvEdge(IEdge));
+
+      parallelForInner(
+          Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
+             Tend(IEdge, K) =
+                 TendenciesXp::velocityHyperDiffUpdate<TendenciesCompute>(
+                     Tend(IEdge, K), EdgeMask(IEdge, K), ViscDel4, DivFactor,
+                     MeshScalingDel4(IEdge), Del2DivCell(ICell0, K),
+                     Del2DivCell(ICell1, K), Del2RVortVertex(IVertex0, K),
+                     Del2RVortVertex(IVertex1, K), DcEdgeInv, DvEdgeInv);
+          });
+#else
+      const Real DcEdgeInv = 1._Real / DcEdge(IEdge);
+      const Real DvEdgeInv = 1._Real / DvEdge(IEdge);
 
       parallelForInner(
           Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
@@ -464,6 +578,7 @@ class VelocityHyperDiffOnEdge {
              Tend(IEdge, K) -=
                  EdgeMask(IEdge, K) * ViscDel4 * MeshScalingDel4(IEdge) * Del2U;
           });
+#endif
    }
 
  private:
@@ -497,9 +612,17 @@ class SfcStressForcingOnEdge {
       parallelForInner(
           Team, Range{KMin, KMax}, INNER_LAMBDA(int K) {
              if (K == KMin) {
+#ifdef OMEGA_TENDENCIES_XPMATH
+                Tend(IEdge, K) =
+                    TendenciesXp::sfcStressForcingUpdate<TendenciesCompute>(
+                        Tend(IEdge, K), EdgeMask(IEdge, K),
+                        NormalStressEdge(IEdge), PseudoThickEdge(IEdge, K),
+                        RhoSw);
+#else
                 const Real InvThickEdge = 1._Real / PseudoThickEdge(IEdge, K);
                 Tend(IEdge, K) += EdgeMask(IEdge, K) * InvThickEdge *
                                   NormalStressEdge(IEdge) / RhoSw;
+#endif
              }
           });
    }
@@ -539,12 +662,19 @@ class BottomDragOnEdge {
       const I4 JCell0 = CellsOnEdge(IEdge, 0);
       const I4 JCell1 = CellsOnEdge(IEdge, 1);
 
+#ifdef OMEGA_TENDENCIES_XPMATH
+      Tend(IEdge, KBot) = TendenciesXp::bottomDragUpdate<TendenciesCompute>(
+          Tend(IEdge, KBot), EdgeMask(IEdge, KBot), Coeff, KECell(JCell0, KBot),
+          KECell(JCell1, KBot), PseudoThickEdge(IEdge, KBot),
+          NormalVelEdge(IEdge, KBot));
+#else
       const Real VelNormEdge =
           Kokkos::sqrt(KECell(JCell0, KBot) + KECell(JCell1, KBot));
 
       const Real InvThickEdge = 1._Real / PseudoThickEdge(IEdge, KBot);
       Tend(IEdge, KBot) -= EdgeMask(IEdge, KBot) * Coeff * VelNormEdge *
                            InvThickEdge * NormalVelEdge(IEdge, KBot);
+#endif
    }
 
  private:
