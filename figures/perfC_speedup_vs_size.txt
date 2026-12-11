@@ -1,0 +1,1 @@
+Speedup of xp::ff and xp::ff_fast over FP64 (double) as a function of problem size N for the standalone TEOS-10 specific-volume polynomial microbenchmark on a GB300 (3 launches per N; median with min..max error bars).

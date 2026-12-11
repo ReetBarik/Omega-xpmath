@@ -17,7 +17,7 @@ import numpy as np
 
 TYPES = ('double', 'ff', 'ff_fast')
 TYPE_BITS = {'double': 53, 'ff': 48, 'ff_fast': 48}
-TYPE_LABEL = {'double': 'Double (baseline)', 'ff': 'FloatFloat (ff)', 'ff_fast': 'FloatFloat fast (ff_fast)'}
+TYPE_LABEL = {'double': 'FP64 (baseline)', 'ff': 'xp::ff', 'ff_fast': 'xp::ff_fast'}
 # quantity name in the FinalState file -> short label on the x axis
 QUANTITIES = ('SpecVol', 'SpecVolDCt', 'SpecVolDSa', 'SpecVolDP', 'BruntVaisalaFreqSq', 'SpecVolDisplaced')
 NEAR_ZERO_FLOOR = 1e-25

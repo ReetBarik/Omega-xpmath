@@ -1,0 +1,1 @@
+Cumulative Omega timestep wall time (Omega QU240, 1 rank, 1 GB300, 50 steady-state steps, 3 interleaved rounds (nsys)), split into GPU time of all Eos:: kernels and everything else (step wall minus EOS, including GPU idle gaps). Bars are medians over the 3 rounds. Step speedups are measured.

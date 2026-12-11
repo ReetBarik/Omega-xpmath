@@ -1,32 +1,32 @@
 anchor kernel: OMEGA::VertMix::applyVelVertMixImplicit launches 60
-steady-state windows: 49 (skipped first 10); mean step wall = 7866.2 us
-GPU busy (kernel union) = 6793.4 us/step = 86.4%   idle/gap = 13.6%   kernels/step = 124.0   sum kernel time/step = 6793.4 us
+steady-state windows: 50 (skipped first 9); mean step wall = 7866.4 us
+GPU busy (kernel union) = 6793.1 us/step = 86.4%   idle/gap = 13.6%   kernels/step = 124.0   sum kernel time/step = 6793.1 us
 mean kernel dur = 54.8 us; memcpy/memset per step: {'MEMSET': (1.3, 1.0)}
 
 FAMILY (class)               us/step   %step   %busy  kernels/step
-VertMix                        1670.5   21.24   24.59     11.0
-Tendencies                     1350.5   17.17   19.88     23.0
-Eos                            1124.3   14.29   16.55     18.0
+VertMix                        1670.6   21.24   24.59     11.0
+Tendencies                     1350.6   17.17   19.88     23.0
+Eos                            1124.2   14.29   16.55     18.0
 AuxiliaryState                  842.4   10.71   12.40     19.0
-VertAdv                         500.2    6.36    7.36      9.0
+VertAdv                         500.3    6.36    7.36      9.0
 PressureGrad                    462.7    5.88    6.81      3.0
-KPPMix                          357.5    4.54    5.26      9.0
-VertCoord                       341.0    4.34    5.02     15.0
+KPPMix                          357.1    4.54    5.26      9.0
+VertCoord                       341.0    4.33    5.02     15.0
 LinearIdxWrapper                107.4    1.37    1.58     14.0
 TimeStepper                      36.8    0.47    0.54      3.0
 
 FUNCTION                                          us/step  %step  launches/step  avg us/launch
 OMEGA::Tendencies::computeTracerTendenciesOnly     1031.1  13.11     17.0       60.7
 OMEGA::VertMix::applyVelVertMixImplicit             846.7  10.76      1.0      846.7
-OMEGA::VertMix::applyTracerVertMixImplicit          518.5   6.59      2.0      259.2
-OMEGA::Eos::computeSpecVolAndDerivs                 466.4   5.93      4.0      116.6
-OMEGA::Eos::computeBruntVaisalaFreqSq               384.9   4.89      5.0       77.0
+OMEGA::VertMix::applyTracerVertMixImplicit          518.5   6.59      2.0      259.3
+OMEGA::Eos::computeSpecVolAndDerivs                 466.3   5.93      4.0      116.6
+OMEGA::Eos::computeBruntVaisalaFreqSq               384.8   4.89      5.0       77.0
 OMEGA::PressureGrad::computeColumnScan              379.1   4.82      1.0      379.1
 OMEGA::VertAdv::computeVerticalPseudoVelocityImp    289.9   3.69      4.0       72.5
 OMEGA::Tendencies::computeVelocityTendenciesOnly    285.8   3.63      4.0       71.5
-OMEGA::Eos::computeSpecVolDisp                      257.8   3.28      5.0       51.6
-OMEGA::KPPMix::computeOSBLDepth                     242.5   3.08      4.0       60.6
-OMEGA::VertMix::computeVertMix                      226.0   2.87      6.0       37.7
+OMEGA::Eos::computeSpecVolDisp                      257.9   3.28      5.0       51.6
+OMEGA::KPPMix::computeOSBLDepth                     242.1   3.08      4.0       60.5
+OMEGA::VertMix::computeVertMix                      226.1   2.87      6.0       37.7
 OMEGA::AuxiliaryState::computeMomVertAux            222.4   2.83      4.0       55.6
 OMEGA::AuxiliaryState::computeMomAux                221.0   2.81      6.0       36.8
 OMEGA::AuxiliaryState::computeTracerAux             179.6   2.28      3.0       59.9

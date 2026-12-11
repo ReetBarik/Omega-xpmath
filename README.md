@@ -17,8 +17,8 @@ the commit pinned in `pins.env`; patches live in `patches/` (`0001-xpmath-eos.pa
 | EOS kernel on GB300: float-float 2.4x, fast tier 3.3x faster than double; float 29x (memory-bound) | `studies/gpu_bench`, `results/eos_gpu/timings.txt` | measured, isolated kernel, synthetic inputs |
 | Float pressure-gradient error is dominated by rounding of stored heights/pressures, not by the anchor arithmetic; a wider-type anchor alone does not help | `studies/pgf_study`, `results/pgf_cpu` | measured, two-column model |
 | Whole-chain float-float pressure gradient reaches ~1e-15..1e-13 m/s^2 and is 1.5-1.9x faster than double on GB300 | `studies/pgf_gpu`, `results/pgf_gpu` | measured, isolated kernel; inputs are exact values rounded once, not Omega's accumulations |
-| Omega QU240 step on GB300: EOS ~26% of the step, pressure gradient ~5% | `results/omega_qu240`, `analysis/analyze_prof.py` | measured (nsys, 1 rank, 49 steady-state steps) |
-| Patched `omega.exe`, TEOS-10 EOS kernels in float-float (storage stays double): EOS kernels 2.0-2.2x (`ff`) and 2.9-3.1x (`ff_fast`) faster per launch; step 9.10 -> 7.87 ms (1.157x) and 7.55 ms (1.206x) | `results/omega_patched_eos/nsys`, `patches/0001-xpmath-eos.patch` | **measured**: QU240, 1 rank, 1 GB300, nsys, 49 steady-state steps x 3 interleaved rounds |
+| Omega QU240 step on GB300: EOS ~26% of the step, pressure gradient ~5% | `results/omega_qu240`, `analysis/analyze_prof.py` | measured (nsys, 1 rank, 50 steady-state steps) |
+| Patched `omega.exe`, TEOS-10 EOS kernels in float-float (storage stays double): EOS kernels 2.0-2.2x (`ff`) and 2.9-3.1x (`ff_fast`) faster per launch; step 9.10 -> 7.87 ms (1.157x) and 7.55 ms (1.206x) | `results/omega_patched_eos/nsys`, `patches/0001-xpmath-eos.patch` | **measured**: QU240, 1 rank, 1 GB300, nsys, 50 steady-state steps x 3 interleaved rounds |
 | Same patch: 62/62 CTests pass for OFF, `ff` and `ff_fast`; OFF build reproduces the baseline final state bitwise (5 and 60 steps) | `results/omega_patched_eos` | measured |
 | Same patch: ON vs OFF final states differ by ~1e-2 K in a few columns after ONE step (a convective-mixing / boundary-layer switch triggered by noise in Richardson-number inputs), not by ~1e-14; a double-precision run with 1e-13 relative noise on the initial T,S does the same | `results/omega_patched_eos/diagnosis`, `control_noise_vs_baseline.txt` | measured; what it means for real science runs is **not evaluated** |
 | End-to-end effect of a float-float *pressure gradient* inside Omega | Amdahl from the `studies/pgf_gpu` row | **projection, not measured** (the patch changes only the three EOS kernels) |
@@ -96,7 +96,7 @@ Writes `figures/perfA_kernel_speedup`, `perfB_step_breakdown`, `perfC_speedup_vs
 300 dpi and `.pdf`) and `figures/data/perf_summary.csv` (every plotted value with its source file).
 Inputs: `results/omega_patched_eos/nsys/breakdown_*_r{1,2,3}.txt`, `results/eos_gpu/timings.txt`,
 `results/ncu/omegasize_micro_summary.txt`. The microbenchmark in figure C is the specific-volume
-polynomial only (GB300), not Omega; the Omega numbers are QU240, 1 rank, 1 GB300, 49 steady-state
+polynomial only (GB300), not Omega; the Omega numbers are QU240, 1 rank, 1 GB300, 50 steady-state
 steps, 3 interleaved rounds.
 
 ## Licensing
