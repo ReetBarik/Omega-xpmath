@@ -1,23 +1,54 @@
-# Standalone VertMix::VertMixImplicit GPU microbenchmark summary (NVIDIA GB300)
-# 60 vertical layers, 3 warm-up + 20 timed reps, 3 independent process runs
+# Full VertMix::VertMixImplicit GPU microbenchmark summary (real QU240 connectivity, NVIDIA GB300)
+# 60 vertical layers, OMEGA_TEAMSIZE=64, 3 warm-up + 20 timed reps, 3 independent process runs
+# Real QU240 connectivity from OmegaMesh.nc (NEdges/NCells = 22403/7153 = 3.132)
 # Speedup = paired per-run ratio med_ms(double) / med_ms(variant); median [min..max]
 
-         N     cols  double_ms      ff_ms ff_fast_ms               ff_speedup          ff_fast_speedup
-    100020     1667    0.02834    0.02854    0.02688    0.993x [0.988..0.996]    1.054x [1.045..1.056]
-   1000020    16667    0.14882    0.12243    0.11414    1.216x [1.209..1.216]    1.304x [1.300..1.307]
-  10000020   166667    1.35684    1.05989    0.96895    1.280x [1.280..1.280]    1.400x [1.399..1.401]
- 100000020  1666667   13.42461   10.38444    9.46789    1.293x [1.292..1.293]    1.418x [1.417..1.418]
+=== Combined VertMix::VertMixImplicit (TanReconEdge + computeKineticAuxForBottomDrag) ===
+         N   nCells  double_ms      ff_ms ff_fast_ms               ff_speedup          ff_fast_speedup
+    100020     1667    0.03370    0.03848    0.03781    0.876x [0.872..0.876]    0.887x [0.883..0.914]
+   1000020    16667    0.18578    0.20728    0.19854    0.898x [0.896..0.898]    0.936x [0.936..0.936]
+  10000020   166667    1.71564    1.89467    1.80633    0.905x [0.905..0.906]    0.950x [0.949..0.950]
+ 100000020  1666667   16.98404   18.74166   17.85254    0.906x [0.906..0.906]    0.951x [0.951..0.951]
+
+=== Piece 1: Tangential reconstruction (TanReconEdge on NEdges) ===
+         N  double_ms      ff_ms ff_fast_ms               ff_speedup          ff_fast_speedup
+    100020    0.01867    0.02733    0.02758    0.684x [0.679..0.686]    0.677x [0.677..0.680]
+   1000020    0.06650    0.13877    0.13810    0.479x [0.477..0.482]    0.482x [0.480..0.482]
+  10000020    0.55445    1.25407    1.25436    0.442x [0.442..0.442]    0.442x [0.442..0.442]
+ 100000020    5.41350   12.39337   12.39406    0.437x [0.437..0.437]    0.437x [0.437..0.437]
+
+=== Piece 2: computeKineticAuxForBottomDrag (kinetic aux on NCells) ===
+         N  double_ms      ff_ms ff_fast_ms               ff_speedup          ff_fast_speedup
+    100020    0.02462    0.02158    0.02064    1.131x [1.126..1.146]    1.192x [1.172..1.199]
+   1000020    0.12810    0.07856    0.07019    1.629x [1.628..1.641]    1.830x [1.822..1.833]
+  10000020    1.17041    0.65096    0.56306    1.799x [1.797..1.801]    2.079x [2.077..2.083]
+ 100000020   11.58031    6.35950    5.47006    1.821x [1.821..1.821]    2.117x [2.117..2.117]
+
+=== Diagnostic: Omega TeamScratch FP64 baseline vs Scalar<double> (median across 3 runs) ===
+N=    100020: total scratch=0.03443ms vs double=0.03370ms | kinetic_aux scratch=0.02594ms vs double=0.02462ms
+N=   1000020: total scratch=0.18786ms vs double=0.18578ms | kinetic_aux scratch=0.13080ms vs double=0.12810ms
+N=  10000020: total scratch=1.73039ms vs double=1.71564ms | kinetic_aux scratch=1.18434ms vs double=1.17041ms
+N= 100000020: total scratch=17.11172ms vs double=16.98404ms | kinetic_aux scratch=11.70689ms vs double=11.58031ms
+
+=== Diagnostic: Exact 1x QU240 size (N=429180, nCells=7153, nEdges=22403) ===
+# double=0.08856 ms (tan_recon=0.03582, kinetic_aux=0.06250)
+# ff=0.09974 ms (0.888x; tan_recon=0.06717 [0.533x], kinetic_aux=0.04206 [1.486x])
+# ff_fast=0.09648 ms (0.918x; tan_recon=0.06709 [0.534x], kinetic_aux=0.03870 [1.615x])
+# In-situ Omega nsys (mean MaxLayerCell=50.61): base=0.0790 ms, ff=0.0871 ms (0.907x), ff_fast=0.0841 ms (0.939x)
 
 # Correctness (run=1, L_inf relative difference max|a-b|/max|b|):
 # ACC variant=double N=100020 max_rel_tan=0.000e+00 max_rel_ke=0.000e+00 max_rel_div=0.000e+00 max_rel_all=0.000e+00
-# ACC variant=ff N=100020 max_rel_tan=1.544e-14 max_rel_ke=1.015e-14 max_rel_div=6.099e-15 max_rel_all=1.544e-14
-# ACC variant=ff_fast N=100020 max_rel_tan=1.653e-14 max_rel_ke=9.812e-15 max_rel_div=6.994e-15 max_rel_all=1.653e-14
+# ACC variant=ff N=100020 max_rel_tan=8.247e-15 max_rel_ke=8.467e-15 max_rel_div=6.657e-15 max_rel_all=8.467e-15
+# ACC variant=ff_fast N=100020 max_rel_tan=8.247e-15 max_rel_ke=8.467e-15 max_rel_div=6.950e-15 max_rel_all=8.467e-15
 # ACC variant=double N=1000020 max_rel_tan=0.000e+00 max_rel_ke=0.000e+00 max_rel_div=0.000e+00 max_rel_all=0.000e+00
-# ACC variant=ff N=1000020 max_rel_tan=1.351e-14 max_rel_ke=1.092e-14 max_rel_div=5.890e-15 max_rel_all=1.351e-14
-# ACC variant=ff_fast N=1000020 max_rel_tan=1.834e-14 max_rel_ke=1.192e-14 max_rel_div=6.394e-15 max_rel_all=1.834e-14
+# ACC variant=ff N=1000020 max_rel_tan=8.300e-15 max_rel_ke=1.004e-14 max_rel_div=8.767e-15 max_rel_all=1.004e-14
+# ACC variant=ff_fast N=1000020 max_rel_tan=8.300e-15 max_rel_ke=8.832e-15 max_rel_div=8.968e-15 max_rel_all=8.968e-15
 # ACC variant=double N=10000020 max_rel_tan=0.000e+00 max_rel_ke=0.000e+00 max_rel_div=0.000e+00 max_rel_all=0.000e+00
-# ACC variant=ff N=10000020 max_rel_tan=3.010e-14 max_rel_ke=1.307e-14 max_rel_div=1.278e-14 max_rel_all=3.010e-14
-# ACC variant=ff_fast N=10000020 max_rel_tan=3.217e-14 max_rel_ke=1.279e-14 max_rel_div=1.360e-14 max_rel_all=3.217e-14
+# ACC variant=ff N=10000020 max_rel_tan=8.042e-15 max_rel_ke=9.374e-15 max_rel_div=1.068e-14 max_rel_all=1.068e-14
+# ACC variant=ff_fast N=10000020 max_rel_tan=8.224e-15 max_rel_ke=9.867e-15 max_rel_div=1.137e-14 max_rel_all=1.137e-14
 # ACC variant=double N=100000020 max_rel_tan=0.000e+00 max_rel_ke=0.000e+00 max_rel_div=0.000e+00 max_rel_all=0.000e+00
-# ACC variant=ff N=100000020 max_rel_tan=2.394e-14 max_rel_ke=1.552e-14 max_rel_div=1.052e-14 max_rel_all=2.394e-14
-# ACC variant=ff_fast N=100000020 max_rel_tan=2.580e-14 max_rel_ke=1.511e-14 max_rel_div=9.753e-15 max_rel_all=2.580e-14
+# ACC variant=ff N=100000020 max_rel_tan=9.890e-15 max_rel_ke=1.040e-14 max_rel_div=1.065e-14 max_rel_all=1.065e-14
+# ACC variant=ff_fast N=100000020 max_rel_tan=9.073e-15 max_rel_ke=1.248e-14 max_rel_div=1.065e-14 max_rel_all=1.248e-14
+# ACC variant=double N=429180 max_rel_tan=0.000e+00 max_rel_ke=0.000e+00 max_rel_div=0.000e+00 max_rel_all=0.000e+00
+# ACC variant=ff N=429180 max_rel_tan=8.300e-15 max_rel_ke=1.004e-14 max_rel_div=8.767e-15 max_rel_all=1.004e-14
+# ACC variant=ff_fast N=429180 max_rel_tan=8.300e-15 max_rel_ke=8.832e-15 max_rel_div=8.767e-15 max_rel_all=8.832e-15
