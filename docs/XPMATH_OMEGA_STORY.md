@@ -17,7 +17,7 @@ Storage stays in double; only the converted arithmetic paths use float-float.
 
 ---
 
-## Where the time goes (Perf B)
+## Where the time goes 
 
 ![Step breakdown by kernel family](../figures/perfB_step_breakdown.png)
 
@@ -38,7 +38,7 @@ Grey bands (other GPU kernels + launch idle) barely move — they were not conve
 
 ---
 
-## Per-kernel speedups (Perf A)
+## Per-kernel speedups 
 
 ![Per-kernel speedup vs FP64](../figures/perfA_kernel_speedup.png)
 
@@ -55,7 +55,7 @@ Cumulatively, all converted kernels together are **1.56× (`xp::ff`) / 1.73× (`
 
 ---
 
-## Do the answers still look like double? (Digits boxplot)
+## Do the answers still look like double? 
 
 ![Precise decimal digits of converted outputs](../figures/digits_boxplot.png)
 
