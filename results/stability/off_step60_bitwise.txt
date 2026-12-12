@@ -1,0 +1,14 @@
+# Bitwise sanity check: build-patched-off step-60 frame (Forward-Backward, dt=10m) vs base60/final_state.nc
+# Reference : /vast/projects/pepper_hep/rbarik_omega_run/runs/base60/final_state.nc (time = 36000.0 s)
+# Candidate : /vast/projects/pepper_hep/rbarik_omega_run/runs/stability/diag_fb_off/stability_series.nc [frame 5] (time = 36000.0 s)
+# Note      : Forward-Backward off later hit Salinity OOB at step 362 and aborted with 538 NaNs at step 429
+#             (identically reproduced by unpatched build-gb300-release); long stability runs therefore use
+#             Omega official oQU240 SplitExplicitRK2 config (see results/stability/summary.md).
+field                    bitwise  max_abs    rms_abs    npts
+Temperature              YES      0.000e+00  0.000e+00  429180
+Salinity                 YES      0.000e+00  0.000e+00  429180
+PseudoThickness          YES      0.000e+00  0.000e+00  429180
+NormalVelocity           YES      0.000e+00  0.000e+00  1344180
+SshCell                  YES      0.000e+00  0.000e+00  7153
+BruntVaisalaFreqSq       YES      0.000e+00  0.000e+00  436333
+# Overall bitwise identity across all 6 saved fields: PASS (6/6 YES)

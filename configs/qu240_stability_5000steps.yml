@@ -1,0 +1,338 @@
+# QU240 5,000-step (208.33-day) stability run using Omega's official oQU240 configuration
+# (SplitExplicitRK2, dt=1h, BtrTimeStep=3m, ViscDel4=2.0e14, VelDiffTendencyEnable=false,
+# MeshScalingEnable=false) with periodic StabilitySeries output every 50 steps (50 hours).
+# Based on configs/qu240_final_state_60steps.yml and
+# omega/components/omega/cime_config/omega_buildnml/data/config_overrides.yaml.
+Omega:
+  Timing:
+    Level: 2
+    AutoFence: true
+    TimingBarriers: false
+    PrintAllRanks: false
+  TimeIntegration:
+    CalendarType: No Leap
+    TimeStepper: SplitExplicitRK2
+    TimeStep: 0000_01:00:00
+    StartType: StartUp
+    StartTime: 0001-01-01_00:00:00
+    StopType: AtTime
+    StopCriterion: 0001-07-28_08:00:00
+    ModeSplitShare:
+      BtrTimeStepper: Predictor-Corrector
+      BtrTimeStep: 0000_00:03:00
+      NTimeStepIteration: 2
+      NBclCoriolisIteration: 2
+      ReinitSplitVelocity: false
+  Decomp:
+    HaloWidth: 3
+    DecompMethod: MetisKWay
+  IO:
+    IOTasks:  1
+    IOStride: 1
+    IOBaseTask: 0
+    IORearranger: box
+    IODefaultFormat: pnetcdf
+  State:
+    NTimeLevels: 2
+    PrescribeThicknessType: None
+    PrescribeVelocityType: None
+    Validation:
+      AbortOnOOB: false
+      AbortOnNan: true
+  Advection:
+    Coef3rdOrder: 0.25
+    FluxThicknessType: Center
+    HorzTracerFluxOrder: 3
+    VerticalTracerFluxLimiterEnable: true
+    HorzTracerFluxLimiterEnable: true
+    HorzTracerFluxLimiterBudgetsEnable: false
+    HorzTracerFluxLimiterMonotonicityCheckEnable: false
+    VerticalTracerFluxOrder: 3
+  SfcStress:
+    InterpType: Isotropic
+  SurfaceRestoring:
+    TracersToRestore: [Temperature, Salinity]
+    PistonVelocity: 1.585e-5
+  PressureGrad:
+    # Centered | FiniteVolume
+    PressureGradType: FiniteVolume
+    # The remaining options apply to the FiniteVolume scheme only
+    # edge stencil width; only 2 (two-cell) is implemented
+    HorzOrder: 2
+    # reconstruction in pressure; only 'linear' is implemented
+    VerticalReconstruction: linear
+    # quadrature points per edge layer; an accuracy setting only
+    QuadraturePoints: 2
+  Tendencies:
+    ThicknessFluxTendencyEnable: true
+    PVTendencyEnable: true
+    KETendencyEnable: true
+    # Only appropriate for shallow water (Omega v0) simulations
+    SSHTendencyEnable: false
+    VelDiffTendencyEnable: false
+    ViscDel2: 1.0e3
+    VelHyperDiffTendencyEnable: true
+    ViscDel4: 2.0e14
+    DivFactor: 1.0
+    SfcStressForcingTendencyEnable: false
+    SurfaceTracerRestoringEnable: false
+    BottomDragTendency:
+      Enable: true
+      Mode: Implicit
+      Type: Constant
+      BottomDragCoeff: 1.0e-3
+    SfcThicknessForcingTendencyEnable: false
+    SfcTracerForcingTendencyEnable: false
+    PenetratingShortwaveTendency:
+      Enable: false
+      NearIrFraction: 0.58
+      NearIrCoeff: 2.86
+      BlueFraction: 0.21
+      RedFraction: 0.21
+    TracerHorzAdvTendencyEnable: true
+    TracerDiffTendencyEnable: true
+    EddyDiff2: 10.0
+    TracerHyperDiffTendencyEnable: true
+    EddyDiff4: 0.0
+    UseCustomTendency: false
+    ManufacturedSolutionTendency: false
+    ThicknessVertAdvTendencyEnable: true
+    VelocityVertAdvTendencyEnable: true
+    TracerVertAdvTendencyEnable: true
+    PressureGradTendencyEnable: true
+    FrazilTendencyEnable: false
+    VelVertMixTendencyEnable: true
+    TracerVertMixTendencyEnable: true
+    KPPNonLocalTracerFluxTendencyEnable: true
+    KPPNonLocalTracerDiagnosticsEnable: false
+  HorzMesh:
+    MeshScalingEnable: false
+  ManufacturedSolution:
+    WavelengthX: 5.0e6
+    WavelengthY: 4.33013e6
+    Amplitude: 1.0
+  Tracers:
+    Base: [Temperature, Salinity]
+    Debug: []
+  Eos:
+    EosType: teos10
+    Linear:
+      DRhoDT: -0.2
+      DRhoDS: 0.8
+      RhoT0S0: 1000.0
+  Frazil:
+    FrazilType: teos10
+    LayerMassFracMax: 0.1
+    Phi: 0.75
+    DepthLimit: -1.0
+    ConservationCheck: false
+  Submeso:
+    Enable: false
+    Tau: 172800.0
+    Ce: 0.08
+    LfMin: 1.0e3
+    DsMax: 100.0e3
+  VertMix:
+    Background:
+      Diffusivity: 1.0e-5
+      Viscosity: 1.0e-4
+    Convective:
+      Enable: true
+      Diffusivity: 1.0
+      TriggerBVF: 0.0
+    Shear:
+      Enable: true
+      BaseShearValue: 0.005
+      RiCrit: 0.7
+      Exponent: 3.0
+      RiSmoothLoops: 2
+    KPP:
+      Enable: true
+      UseOSBLSmoothing: true
+      UseLangmuirTurbulence: true
+      CriticalBulkRichardsonNumber: 0.25
+      SurfaceLayerExtent: 0.1
+      # SimpleShapes or MatchBoth
+      MatchTechnique: SimpleShapes
+      InterpType2: LMD94
+      UseEnhancedDiffusion: true
+      IceFractionThresholdForLangmuir: 0.05
+      IceFractionThresholdForMinimumOSBL: 0.15
+      MinimumOSBLUnderSeaIce: 5.0
+      DebugDiagnostics: false
+  RayleighDamping:
+    Enable: false
+    DampingCoeff: 1.0e-4
+  IOStreams:
+    HorzMeshIn:
+      UsePointerFile: false
+      Filename: OmegaMesh.nc
+      Mode: read
+      Precision: double
+      Freq: 1
+      FreqUnits: OnStartup
+      UseStartEnd: false
+      Contents:
+        - HorzMeshIn
+    InitialVertCoord:
+      UsePointerFile: false
+      Filename: OmegaMesh.nc
+      Mode: read
+      Precision: double
+      Freq: 1
+      FreqUnits: OnStartup
+      UseStartEnd: false
+      Contents:
+        - InitVertCoord
+    InitialState:
+      UsePointerFile: false
+      Filename: OmegaMesh.nc
+      Mode: read
+      Precision: double
+      Freq: 1
+      FreqUnits: OnStartup
+      UseStartEnd: false
+      Contents:
+        - State
+        - Base
+    Forcing:
+      UsePointerFile: false
+      Filename: forcing.nc
+      Mode: read
+      Precision: double
+      Freq: 1
+      FreqUnits: Never
+      UseStartEnd: false
+      Contents:
+        - Forcing
+    ShortwaveExtinctionIn:
+      UsePointerFile: false
+      Filename: shortwave_extinction_coeffs.nc
+      Mode: read
+      Precision: double
+      Freq: 1
+      FreqUnits: OnStartup
+      UseStartEnd: false
+      Contents:
+        - ShortwaveExtinction
+    RestartRead:
+      UsePointerFile: true
+      PointerFilename: ocn.pointer
+      Mode: read
+      Precision: double
+      Freq: 1
+      FreqUnits: OnStartup
+      UseStartEnd: false
+      Contents:
+        - Restart
+    RestartWrite:
+      UsePointerFile: true
+      PointerFilename: ocn.pointer
+      Filename: restart.$Y-$M-$D_$h.$m.$s.nc
+      Mode: write
+      IfExists: replace
+      Precision: double
+      Freq: 6
+      FreqUnits: Never
+      UseStartEnd: false
+      Contents:
+        - Restart
+    FinalState:
+      UsePointerFile: false
+      Filename: final_state.nc
+      Mode: write
+      IfExists: replace
+      Precision: double
+      Freq: 1
+      FreqUnits: Never
+      UseStartEnd: false
+      Contents:
+        - Tracers
+        - State
+        - SshCell
+        - BruntVaisalaFreqSq
+    StabilitySeries:
+      UsePointerFile: false
+      Filename: stability_series.nc
+      Mode: write
+      IfExists: append
+      Precision: double
+      Freq: 50
+      FreqUnits: hours
+      FileFreq: 10
+      FileFreqUnits: years
+      UseStartEnd: false
+      Contents:
+        - Tracers
+        - State
+        - SshCell
+        - BruntVaisalaFreqSq
+    History:
+      UsePointerFile: false
+      Filename: history.$Y-$M.nc
+      Mode: write
+      IfExists: replace
+      Precision: double
+      Freq: 1
+      FreqUnits: Never
+      UseStartEnd: false
+      Contents:
+        - Tracers
+        - State
+        - SshCell
+        - GeomZMid
+        - GeomZInterface
+    Highfreq:
+      UsePointerFile: false
+      Filename: highfreq.$Y-$M.nc
+      Mode: write
+      IfExists: append
+      Precision: single
+      Freq: 10
+      FreqUnits: Never
+      FileFreq: 1
+      FileFreqUnits: months
+      UseStartEnd: true
+      StartTime: 0001-06-01_00:00:00
+      EndTime: 0001-07-31_00:00:00
+      Contents:
+        - Tracers
+  Analysis:
+    GlobalStats:
+      Enable: false
+      Fields: [NormalVelocity, PseudoThickness, Temperature, Salinity,
+          KineticEnergyCell, SshCell]
+      SpatialStats: [Max, Min, Mean, StdDev]
+      ReductionPeriod: []
+      SamplingInterval: dt
+      SnapshotPeriod: [1Day]
+      Filename: global.stats.$Y.nc
+      Stream:
+        FileFreq: 1
+        FileFreqUnits: years
+    MOC:
+      Enable: false
+      NumBins: 180
+      MinLat: -90.0
+      MaxLat: 90.0
+      Regions: [Global]
+      Transects: []
+      ReductionPeriod: [1Month]
+      SamplingInterval: dt
+      SnapshotPeriod: []
+      Filename: moc.$Y-$M.nc
+      Stream:
+        FileFreq: 1
+        FileFreqUnits: months
+    MonthlyAverages:
+      Enable: false
+      Fields: [Temperature, Salinity, PseudoThickness, SpecVol, GeomZMid,
+          GeomZInterface, SshCell, NormalVelocity, FluxPseudoThickEdge,
+          KineticEnergyCell]
+      ReductionPeriod: [1Month]
+      SamplingInterval: dt
+      Weighting: Mass
+      Filename: monthly.averages.$Y-$M.nc
+      Stream:
+        FileFreq: 1
+        FileFreqUnits: months
