@@ -1,0 +1,7 @@
+# CTest ff on blackwell00 (B200 / sm_100)
+94% tests passed, 4 tests failed out of 62
+The following tests FAILED:
+	 21 - TEND_PLANE_TEST (Failed)                          CUDA Omega-0
+	 23 - TEND_SPHERE_TEST (Failed)                         CUDA Omega-0
+	 26 - TENDENCIES_TEST (Failed)                          CUDA Omega-0
+	 27 - PGRAD_TEST (Failed)                               CUDA Omega-0

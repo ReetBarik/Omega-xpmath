@@ -1,0 +1,2 @@
+# CTest off on blackwell00 (B200 / sm_100)
+100% tests passed out of 62
