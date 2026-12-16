@@ -18,7 +18,7 @@ each study (see the docstrings there). Reads only the six npz files written by t
         --aux-npz $WORK/aux_digits/aux_digits.npz \
         --vertadv-npz $WORK/vertadv_digits/vertadv_digits.npz \
         --pgrad-npz $WORK/pgrad_digits/pgrad_digits.npz \
-        --out figures/digits_boxplot
+        --out figures/GB300/digits_boxplot
 """
 import argparse
 import json

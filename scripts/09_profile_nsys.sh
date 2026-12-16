@@ -4,7 +4,7 @@
 # STATUS: RECONSTRUCTED, NOT VERBATIM (2nd arg of analyze_prof.py fixed to the anchor launch count = nsteps; verified: reproduces 233.7/167.8/107.8 us and 9.10 ms). The original nsys command line was not saved (only its
 # output). This uses the same trace scope that evidently was used (CUDA kernels, no NVTX ranges
 # were available) and the same analysis script; check the numbers it prints against
-# results/omega_qu240/ before relying on it.
+# results/GB300/omega_qu240/ before relying on it.
 #
 #   scripts/09_profile_nsys.sh [nsteps=60] [skip=10]
 set -euo pipefail

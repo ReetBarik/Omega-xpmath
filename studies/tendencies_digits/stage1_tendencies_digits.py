@@ -4,7 +4,7 @@
 Reads baseline QU240 5-step final_state.nc + OmegaMesh.nc, constructs the stored double
 auxiliary fields matching Omega's HorzMesh/VertCoord/AuxiliaryState, invokes
 tendencies_digits_ref (binary128 long double vs double, xp::ff, xp::ff_fast), and writes
-results/tendencies_digits/tendencies_digits.npz and tendencies_digits_meta.json.
+results/GB300/tendencies_digits/tendencies_digits.npz and tendencies_digits_meta.json.
 """
 import argparse
 import json
@@ -32,7 +32,7 @@ def main():
     ap.add_argument('--mesh', required=True, help='OmegaMesh.nc')
     ap.add_argument('--ref', required=True, help='tendencies_digits_ref binary')
     ap.add_argument('--scratch', required=True, help='scratch dir for raw binaries')
-    ap.add_argument('--out-dir', required=True, help='output dir (results/tendencies_digits)')
+    ap.add_argument('--out-dir', required=True, help='output dir (results/GB300/tendencies_digits)')
     a = ap.parse_args()
 
     os.makedirs(a.scratch, exist_ok=True)

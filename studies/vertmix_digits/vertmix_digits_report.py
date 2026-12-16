@@ -3,7 +3,7 @@
 
     python3 studies/vertmix_digits/vertmix_digits_report.py \
         --npz $WORK/vertmix_digits/vertmix_digits.npz \
-        --outdir results/vertmix_digits
+        --outdir results/GB300/vertmix_digits
 """
 import argparse
 import csv

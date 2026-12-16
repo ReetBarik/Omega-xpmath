@@ -1,0 +1,9 @@
+pgrad_digits_ref: OK
+Saved pgrad_digits.npz (76.5 MB, kept outside git at /vast/projects/pepper_hep/rbarik_omega_run/pgrad_digits/) and /vast/projects/pepper_hep/Omega-xpmath/results/GB300/pgrad_digits/pgrad_digits_meta.json
+Quantity                     | FP64 med |   ff med | ff_fast med | nonfin
+ReconSlopeCt                 |    16.00 |    13.95 |       13.95 |      0
+ReconSlopeSa                 |    16.00 |    12.24 |       12.24 |      0
+DeltaZIncr                   |    13.60 |    12.07 |       12.07 |      0
+DeltaZMoment                 |    13.53 |    12.04 |       12.04 |      0
+DeltaZFixedP                 |    13.14 |    10.02 |       10.02 |      0
+FiniteVolumeTend             |    16.00 |    14.68 |       14.69 |      0

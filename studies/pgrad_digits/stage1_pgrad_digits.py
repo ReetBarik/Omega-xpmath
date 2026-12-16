@@ -35,7 +35,7 @@ def main():
     ap.add_argument('--mesh', required=True, help='OmegaMesh.nc')
     ap.add_argument('--ref', required=True, help='pgrad_digits_ref binary')
     ap.add_argument('--scratch', required=True, help='scratch dir for raw binaries')
-    ap.add_argument('--out-dir', required=True, help='output dir for meta JSON (results/pgrad_digits)')
+    ap.add_argument('--out-dir', required=True, help='output dir for meta JSON (results/GB300/pgrad_digits)')
     ap.add_argument('--npz-path', required=True, help='output path for pgrad_digits.npz (outside git)')
     a = ap.parse_args()
 

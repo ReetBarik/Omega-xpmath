@@ -1,9 +1,9 @@
 # Precise decimal digits of the Omega EOS kernels (double vs xpmath ff, ff_fast)
 
-Figure: `figures/eos_digits_boxplot.{png,pdf}`. Arithmetic error of the kernels only (binary128 evaluation of the same
+Figure: `figures/GB300/eos_digits_boxplot.{png,pdf}`. Arithmetic error of the kernels only (binary128 evaluation of the same
 algorithm on the same stored double inputs), not model error. Style follows `~/qcdloop/error_analysis/float/plot_xpmath_coeff1_real.py`.
 
-Pipeline (details and findings in `results/eos_digits/`):
+Pipeline (details and findings in `results/GB300/eos_digits/`):
 
 1. GPU node (seconds): `scripts/16_run_eos_digits_0steps.sh` -> `$RUNS/xd_base0`, `xd_ff0`, `xd_ff_fast0`
    (config `configs/qu240_final_state_0steps_pressmid.yml` = the 0-step config + `PressureMid` in FinalState).

@@ -19,7 +19,7 @@ Storage stays in double; only the converted arithmetic paths use float-float.
 
 ## Where the time goes 
 
-![Step breakdown by kernel family](../figures/perfB_step_breakdown.png)
+![Step breakdown by kernel family](../figures/GB300/perfB_step_breakdown.png)
 
 *Figure: Omega timestep wall time on QU240, split by converted kernel family, other GPU work, and host/launch idle. Medians over 3 interleaved nsys rounds (50 steady-state steps).*
 
@@ -40,7 +40,7 @@ Grey bands (other GPU kernels + launch idle) barely move — they were not conve
 
 ## Per-kernel speedups 
 
-![Per-kernel speedup vs FP64](../figures/perfA_kernel_speedup.png)
+![Per-kernel speedup vs FP64](../figures/GB300/perfA_kernel_speedup.png)
 
 *Figure: Speedup of each converted function vs FP64. Bar height = baseline time / patched time; error bars = min–max over 3 rounds.*
 
@@ -57,7 +57,7 @@ Cumulatively, all converted kernels together are **1.56× (`xp::ff`) / 1.73× (`
 
 ## Do the answers still look like double? 
 
-![Precise decimal digits of converted outputs](../figures/digits_boxplot.png)
+![Precise decimal digits of converted outputs](../figures/GB300/digits_boxplot.png)
 
 *Figure: Precise decimal digits for all 59 quantities written by the 24 converted functions, vs a binary128 reference of the same algorithm on the same double inputs (arithmetic error, not model error). Cap = 16 digits. This audit had 0 non-finite outputs.*
 
@@ -69,7 +69,7 @@ Most quantities keep **~12–15 matching decimal digits** under both float-float
 
 Over **208 model days** (5,000 steps) under official `oQU240` settings, the figures below compare `xp::ff` and `xp::ff_fast` trajectories to an FP64 baseline, alongside the spread among pure-FP64 runs that start from microscopically different initial conditions.
 
-![Multi-step stability headline](../figures/stability_headline.png)
+![Multi-step stability headline](../figures/GB300/stability_headline.png)
 
 *Figure: Difference from the FP64 baseline over 208 days. Gray band = min–max envelope of three pure-FP64 comparisons among two independent 1e-12 relative initial T/S perturbations. (a) worst single-point temperature difference; (b) typical (RMS) difference; (c) map cells differing by > 0.001 °C; (d) vertical interfaces that disagree with FP64 on stable vs. mixing.*
 

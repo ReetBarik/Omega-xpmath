@@ -3,7 +3,7 @@
 # baseline (all OFF), ff (all 6 families ff), ff_fast (all 6 families ff_fast),
 # repeated for ROUNDS=3 rounds in one session on GB300 with nothing else running.
 # Analyzes with nsteps=60, skip=9 (50 steady-state windows).
-# Saves breakdowns + gpu_log.csv + summary.txt under results/omega_patched_pgrad/nsys/.
+# Saves breakdowns + gpu_log.csv + summary.txt under results/GB300/omega_patched_pgrad/nsys/.
 set -euo pipefail
 here=$(cd "$(dirname "$0")" && pwd)
 repo=$(cd "$here/.." && pwd)
@@ -11,7 +11,7 @@ source "$here/../env/gb300.sh"
 
 rounds=${1:-3}
 OUT=${OUT:-$RESULTS_OUT/pgrad_timing}
-DEST="$repo/results/omega_patched_pgrad/nsys"
+DEST="$repo/results/GB300/omega_patched_pgrad/nsys"
 mkdir -p "$OUT" "$DEST"
 
 declare -A B=(

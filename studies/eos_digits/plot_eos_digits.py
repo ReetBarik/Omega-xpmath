@@ -7,7 +7,7 @@ y = precise decimal digits (shared). Same style as ~/qcdloop/error_analysis/floa
 yellow boxes with black edge, red median, dark-orange outliers, dashed grid, 300 dpi PNG with a tight bbox.
 Reads only the npz written by stage1_eos_digits.py and recomputes digits with a uniform cap (default 16.0).
 
-    python3 studies/eos_digits/plot_eos_digits.py --npz $WORK/eos_digits/eos_digits.npz --out figures/eos_digits_boxplot
+    python3 studies/eos_digits/plot_eos_digits.py --npz $WORK/eos_digits/eos_digits.npz --out figures/GB300/eos_digits_boxplot
 """
 import argparse
 import json

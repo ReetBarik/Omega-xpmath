@@ -1,7 +1,7 @@
 # QU240 config of qu240_omega.yml plus a FinalState stream written at shutdown; 0 steps (initial state).
 # Same as qu240_final_state_0steps.yml, with the mid-layer pressure the EOS kernels read (PressureMid) added to FinalState,
 # for the precise-digits study (studies/eos_digits).
-# Used for the bitwise-identity and ON-vs-OFF comparisons (results/omega_patched_eos).
+# Used for the bitwise-identity and ON-vs-OFF comparisons (results/GB300/omega_patched_eos).
 Omega:
   Timing:
     Level: 2

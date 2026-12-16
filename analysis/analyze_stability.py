@@ -7,7 +7,7 @@ Run on graceblackwell00 with $WORK/venv/bin/python3 (needs netCDF4 and numpy):
         --run-root $WORK/runs/stability/1000steps \
         --mesh $WORK/meshes/OmegaMesh.nc \
         --pert-dir $WORK/runs/stability/meshes \
-        --out-dir results/stability \
+        --out-dir results/GB300/stability \
         --tag 1000steps \
         --dt-seconds 3600
 

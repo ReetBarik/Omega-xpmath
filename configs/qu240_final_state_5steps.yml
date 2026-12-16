@@ -1,5 +1,5 @@
 # QU240 config of qu240_omega.yml plus a FinalState stream written at shutdown; 5 ten-minute steps.
-# Used for the bitwise-identity and ON-vs-OFF comparisons (results/omega_patched_eos).
+# Used for the bitwise-identity and ON-vs-OFF comparisons (results/GB300/omega_patched_eos).
 Omega:
   Timing:
     Level: 2

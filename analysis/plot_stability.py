@@ -1,15 +1,15 @@
 #!/usr/bin/env python3
 """Stability figures for long multi-step Omega QU240 runs.
 
-Reads ONLY CSV files under results/stability/ (no GPU or netCDF4; login-node
+Reads ONLY CSV files under results/GB300/stability/ (no GPU or netCDF4; login-node
 Python 3.6 + numpy + matplotlib). Writes 300 dpi .png, vector .pdf, and .txt
-captions under figures/:
-  - figures/stability_headline.{png,pdf,txt}   (main 2x2 paper figure)
-  - figures/stability_diagnostics.{png,pdf,txt} (optional 1x2 heat/salt appendix)
+captions under figures/GB300/:
+  - figures/GB300/stability_headline.{png,pdf,txt}   (main 2x2 paper figure)
+  - figures/GB300/stability_diagnostics.{png,pdf,txt} (optional 1x2 heat/salt appendix)
 
 Usage:
     MPLCONFIGDIR=/tmp/mpl python3 analysis/plot_stability.py \\
-        [--results results/stability] [--out figures] [--tag auto]
+        [--results results/GB300/stability] [--out figures/GB300] [--tag auto]
 """
 from __future__ import print_function
 
@@ -254,7 +254,7 @@ def plot_headline(acc_rows, cons_rows, out_dir, tag, extra_1k_days=None):
     caption = (
         "Main stability headline figure for the six-family float-float Omega model on QU240 "
         "(official oQU240 SplitExplicitRK2: dt = 1 hour, BtrTimeStep = 3 min, ViscDel4 = 2.0e14; "
-        "%d steps / %.2f days; %d checkpoints from results/stability/accuracy_%s.csv). "
+        "%d steps / %.2f days; %d checkpoints from results/GB300/stability/accuracy_%s.csv). "
         "All panels compare xp::ff (solid blue) and xp::ff_fast (dashed orange) to the FP64 "
         "baseline; the gray band is the true min-to-max envelope of the three FP64 1e-12 "
         "sensitivity pairs {noise_1e-12_s1 vs FP64 baseline, noise_1e-12_s2 vs FP64 baseline, "
@@ -405,7 +405,7 @@ def plot_diagnostics(acc_rows, cons_rows, out_dir, tag, extra_1k_days=None):
     caption = (
         "Optional appendix heat/salt conservation diagnostics for the six-family "
         "float-float Omega model on QU240 (%d steps / %.2f days; data from "
-        "results/stability/conservation_%s.csv). Panels (a) and (b) show absolute "
+        "results/GB300/stability/conservation_%s.csv). Panels (a) and (b) show absolute "
         "volume-weighted mean temperature and salinity drift for FP64 baseline, xp::ff, "
         "and xp::ff_fast, with on-panel peak callouts in K and PSU (and as a fraction of "
         "the global mean). Map-spread and N^2 mixing-disagreement counts are on the "
@@ -426,8 +426,8 @@ def plot_diagnostics(acc_rows, cons_rows, out_dir, tag, extra_1k_days=None):
 def main():
     ap = argparse.ArgumentParser(description=__doc__)
     root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
-    ap.add_argument("--results", default=os.path.join(root, "results", "stability"))
-    ap.add_argument("--out", default=os.path.join(root, "figures"))
+    ap.add_argument("--results", default=os.path.join(root, "results", "GB300", "stability"))
+    ap.add_argument("--out", default=os.path.join(root, "figures", "GB300"))
     ap.add_argument("--tag", default="auto", help="auto | 1000steps | 5000steps")
     args = ap.parse_args()
 

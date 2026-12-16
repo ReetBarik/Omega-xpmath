@@ -1,0 +1,15 @@
+tendencies_digits_ref: OK
+Saved tendencies_digits.npz (62.4 MB, kept outside git at /vast/projects/pepper_hep/rbarik_omega_run/tendencies_digits/) and results/GB300/tendencies_digits/tendencies_digits_meta.json
+Quantity               | FP64 med |   ff med | ff_fast med | nonfin
+PseudoThicknessTend    |    16.00 |    14.50 |       14.51 |      0
+VelTend_PVHAdv         |    16.00 |    14.57 |       14.57 |      0
+VelTend_KEGrad         |    16.00 |    14.58 |       14.59 |      0
+VelTend_Diff           |    16.00 |    14.58 |       14.59 |      0
+VelTend_HyperDiff      |    16.00 |    14.57 |       14.58 |      0
+NormalVelocityTend     |    15.93 |    14.50 |       14.50 |      0
+FCT_HProv              |    16.00 |    14.76 |       14.76 |      0
+FCT_HProvInv           |    16.00 |    14.68 |       14.68 |      0
+TracerTend_Temp        |    15.76 |    14.32 |       14.33 |      0
+TracerTend_Salt        |    15.58 |    14.12 |       14.12 |      0
+ProvTracer_Temp        |    16.00 |    14.58 |       14.59 |      0
+ProvTracer_Salt        |    16.00 |    14.56 |       14.57 |      0

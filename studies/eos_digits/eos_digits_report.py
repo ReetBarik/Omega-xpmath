@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """STAGE 2a (any node, numpy only): summary CSV, lowest-digit points, comparison with the host test.
 
-    python3 studies/eos_digits/eos_digits_report.py --npz $WORK/eos_digits/eos_digits.npz --outdir results/eos_digits
+    python3 studies/eos_digits/eos_digits_report.py --npz $WORK/eos_digits/eos_digits.npz --outdir results/GB300/eos_digits
 """
 import argparse
 import csv
@@ -116,7 +116,7 @@ def write_host_comparison(rows, outdir):
     host = parse_host(HOST_TEST)
     med = {(r['type'], r['quantity']): r['median_rel_err'] for r in rows}
     lines = ['# Median relative error vs binary128: QU240 state (this study) vs the host test grid',
-             '# (results/omega_patched_eos/host_test/eos_xp_test.txt, ARBITRARY DOUBLE section: 20900 synthetic states,',
+             '# (results/GB300/omega_patched_eos/host_test/eos_xp_test.txt, ARBITRARY DOUBLE section: 20900 synthetic states,',
              '# Ct -2..36, Sa 0.5..41, P 0..1e8 Pa; N2 on adjacent-level pairs with large dCt/dSa/dP).',
              '# The input distributions differ, so agreement within a small factor is what to expect.',
              '%-20s %-8s %12s %12s %8s' % ('quantity', 'type', 'QU240 med', 'host med', 'ratio')]

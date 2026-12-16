@@ -1,17 +1,18 @@
 #!/usr/bin/env python3
 """Performance figures for the xpmath-converted Omega kernels (perf A, perf B, perf C).
 
-Reads ONLY files under results/ (no GPU needed). Writes figures/*.png (300 dpi), figures/*.pdf
-and figures/data/perf_summary.csv (every plotted number + its source file).
+Reads ONLY files under results/GB300/ (no GPU needed). Writes figures/GB300/*.png (300 dpi),
+figures/GB300/*.pdf and figures/GB300/data/perf_summary.csv (every plotted number + its source
+file).
 
-    python3 analysis/make_perf_figures.py [--results results] [--out figures]
+    python3 analysis/make_perf_figures.py [--results results/GB300] [--out figures/GB300]
 
 Needs python3 with numpy and matplotlib (tested numpy 1.19, matplotlib 3.3).
 
 Converted kernels (24 functions, 83 launches/step): three TEOS-10 EOS kernels, four VertMix
 kernels, three Tendencies kernels, six AuxiliaryState functions, five VertAdv functions, and three
 PressureGrad functions. All step breakdowns come from ONE nsys run per variant
-(results/omega_patched_pgrad/nsys), so every converted family and the rest of the step are
+(results/GB300/omega_patched_pgrad/nsys), so every converted family and the rest of the step are
 measured in the same runs.
 
 Style reused from error_analysis/float/plot_kokkos_fp64_speedup.py: default matplotlib font
@@ -70,7 +71,7 @@ CONVERTED = [
 KNAMES = [k for k, _ in CONVERTED]
 NSTEPS = 50  # profiled steady-state steps per nsys round (60 run, 9 warm-up, 50 windows)
 RUN = "omega_patched_pgrad/nsys"
-SRC = "results/omega_patched_pgrad/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+SRC = "results/GB300/omega_patched_pgrad/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
 CONTEXT = "Omega QU240, 1 rank, 1 GB300, %d steady-state steps, 3 interleaved rounds (nsys)" % NSTEPS
 STEP_LABEL = "Profiled steps = %d" % NSTEPS
 
@@ -360,7 +361,7 @@ def fig_c(res, out):
     all_ns = {}
     for fam, rel, ls, marker in families:
         t = load_timings(res / rel)
-        srcT = "results/" + rel
+        srcT = "results/GB300/" + rel
         Ns = sorted({n for (_, n) in t})
         all_ns[fam] = Ns
         micro[fam] = {}
@@ -413,8 +414,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__,
                                  formatter_class=argparse.RawDescriptionHelpFormatter)
     root = Path(__file__).resolve().parent.parent
-    ap.add_argument("--results", type=Path, default=root / "results")
-    ap.add_argument("--out", type=Path, default=root / "figures")
+    ap.add_argument("--results", type=Path, default=root / "results" / "GB300")
+    ap.add_argument("--out", type=Path, default=root / "figures" / "GB300")
     a = ap.parse_args()
     (a.out / "data").mkdir(parents=True, exist_ok=True)
     nsys = load_nsys(a.results)
