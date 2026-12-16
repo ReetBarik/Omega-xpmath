@@ -16,8 +16,10 @@ import numpy as np
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from eos_digits_common import QUANTITIES, TYPES, TYPE_LABEL, cap_for  # noqa: E402
 
-HOST_TEST = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'results', 'omega_patched_eos',
-                         'host_test', 'eos_xp_test.txt')
+_REPO = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..')
+HOST_TEST = os.path.join(_REPO, 'results', 'GB300', 'omega_patched_eos', 'host_test', 'eos_xp_test.txt')
+if not os.path.isfile(HOST_TEST):
+    HOST_TEST = os.path.join(_REPO, 'results', 'omega_patched_eos', 'host_test', 'eos_xp_test.txt')
 HOST_NAME = {'SpecVol': 'SpecVol', 'SpecVolDCt': 'SpecVolDCt', 'SpecVolDSa': 'SpecVolDSa', 'SpecVolDP': 'SpecVolDP',
              'BruntVaisalaFreqSq': 'N2'}
 NWORST = 10
@@ -113,6 +115,9 @@ def parse_host(path):
 
 
 def write_host_comparison(rows, outdir):
+    if not os.path.isfile(HOST_TEST):
+        print('skip host_test_comparison: missing', HOST_TEST)
+        return
     host = parse_host(HOST_TEST)
     med = {(r['type'], r['quantity']): r['median_rel_err'] for r in rows}
     lines = ['# Median relative error vs binary128: QU240 state (this study) vs the host test grid',

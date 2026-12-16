@@ -1,0 +1,13 @@
+npz: /vast/projects/pepper_hep/rbarik_omega_run_gb200/vertmix_digits/vertmix_digits.npz
+total_nonfinite=0
+Quantity                     | FP64 med |   ff med | ff_fast med | nonfin
+TangentialVelocity           |    16.00 |    14.68 |       14.69 |      0
+KineticEnergyCell            |    16.00 |    14.66 |       14.66 |      0
+VelocityDivCell              |    16.00 |    14.54 |       14.55 |      0
+GradRichNum                  |    15.36 |    13.67 |       13.67 |      0
+GradRichNumSmoothed          |    16.00 |    14.98 |       14.98 |      0
+VertDiff                     |    16.00 |    15.77 |       15.77 |      0
+VertVisc                     |    16.00 |    15.39 |       15.39 |      0
+NormalVelocity               |    15.91 |    14.50 |       14.51 |      0
+Temperature                  |    15.97 |    14.56 |       14.57 |      0
+Salinity                     |    15.96 |    14.54 |       14.55 |      0

@@ -1,0 +1,363 @@
+# 10 lowest-digit points per (quantity, type). elem = cell or edge (0-based), layer = K (0-based).
+# cap = 16.0 (uniform). value = stored double output, reference = binary128 reference.
+
+== TangentialVelocity (VertMix::VertMixImplicit)  double  (cap 16.0, median |ref| 2.199e-03)
+  digits  9.461  elem 20312 layer 15  value +3.35100314684255718e-10  reference +3.35100314568297714e-10  relerr 3.46e-10
+  digits 10.855  elem 18708 layer 18  value +2.14491367865783655e-08  reference +2.14491367862790453e-08  relerr 1.40e-11
+  digits 11.091  elem 20545 layer 46  value -4.88313859976947928e-08  reference -4.88313859972984608e-08  relerr 8.12e-12
+  digits 11.142  elem 20862 layer  1  value -3.89912233712342085e-08  reference -3.89912233715151720e-08  relerr 7.21e-12
+  digits 11.316  elem 20281 layer 24  value +4.72413137138382767e-09  reference +4.72413137136102148e-09  relerr 4.83e-12
+  digits 11.342  elem   277 layer 43  value +3.17098256092068591e-09  reference +3.17098256090624954e-09  relerr 4.55e-12
+  digits 11.351  elem 14489 layer 43  value +3.15119857208006823e-08  reference +3.15119857206603396e-08  relerr 4.45e-12
+  digits 11.416  elem 22055 layer  6  value -2.78769012861270317e-08  reference -2.78769012862339630e-08  relerr 3.84e-12
+  digits 11.532  elem 10912 layer 17  value +4.39031686607629576e-08  reference +4.39031686608918191e-08  relerr 2.94e-12
+  digits 11.539  elem  3067 layer 24  value -2.85270421907131422e-08  reference -2.85270421907955327e-08  relerr 2.89e-12
+
+== TangentialVelocity (VertMix::VertMixImplicit)  ff  (cap 16.0, median |ref| 2.199e-03)
+  digits  8.649  elem 20312 layer 15  value +3.35100313816893980e-10  reference +3.35100314568297714e-10  relerr 2.24e-09
+  digits  9.062  elem   277 layer 43  value +3.17098256365829639e-09  reference +3.17098256090624954e-09  relerr 8.68e-10
+  digits  9.464  elem 20281 layer 24  value +4.72413137298302588e-09  reference +4.72413137136102148e-09  relerr 3.43e-10
+  digits  9.725  elem 10912 layer 17  value +4.39031686526314413e-08  reference +4.39031686608918191e-08  relerr 1.88e-10
+  digits  9.767  elem 14489 layer 43  value +3.15119857152712513e-08  reference +3.15119857206603396e-08  relerr 1.71e-10
+  digits  9.850  elem 20545 layer 46  value -4.88313860042000059e-08  reference -4.88313859972984608e-08  relerr 1.41e-10
+  digits  9.908  elem  4433 layer  0  value +8.25699034215365835e-08  reference +8.25699034317308367e-08  relerr 1.23e-10
+  digits  9.957  elem 14777 layer 24  value +7.55148895983936974e-08  reference +7.55148895900629166e-08  relerr 1.10e-10
+  digits  9.972  elem  5438 layer 11  value +4.42030306611190804e-08  reference +4.42030306564086839e-08  relerr 1.07e-10
+  digits  9.998  elem 18102 layer 48  value +5.51527169281862406e-08  reference +5.51527169337231626e-08  relerr 1.00e-10
+
+== TangentialVelocity (VertMix::VertMixImplicit)  ff_fast  (cap 16.0, median |ref| 2.199e-03)
+  digits  8.091  elem 20312 layer 15  value +3.35100317286340932e-10  reference +3.35100314568297714e-10  relerr 8.11e-09
+  digits  9.447  elem 20862 layer  1  value -3.89912233854372570e-08  reference -3.89912233715151720e-08  relerr 3.57e-10
+  digits  9.450  elem   277 layer 43  value +3.17098256203199313e-09  reference +3.17098256090624954e-09  relerr 3.55e-10
+  digits  9.454  elem 22055 layer  6  value -2.78769012960339291e-08  reference -2.78769012862339630e-08  relerr 3.52e-10
+  digits  9.482  elem 18708 layer 18  value +2.14491367792057908e-08  reference +2.14491367862790453e-08  relerr 3.30e-10
+  digits  9.725  elem 10912 layer 17  value +4.39031686526314413e-08  reference +4.39031686608918191e-08  relerr 1.88e-10
+  digits  9.797  elem 20281 layer 24  value +4.72413137211566414e-09  reference +4.72413137136102148e-09  relerr 1.60e-10
+  digits  9.836  elem  5438 layer 11  value +4.42030306628538039e-08  reference +4.42030306564086839e-08  relerr 1.46e-10
+  digits  9.850  elem 20545 layer 46  value -4.88313860042000059e-08  reference -4.88313859972984608e-08  relerr 1.41e-10
+  digits  9.908  elem  4433 layer  0  value +8.25699034215365835e-08  reference +8.25699034317308367e-08  relerr 1.23e-10
+
+== KineticEnergyCell (VertMix::VertMixImplicit)  double  (cap 16.0, median |ref| 1.944e-05)
+  digits 15.215  elem  5665 layer 23  value +4.83733100509097130e-06  reference +4.83733100509097384e-06  relerr 6.09e-16
+  digits 15.291  elem  3368 layer 28  value +3.20779990171776426e-05  reference +3.20779990171776291e-05  relerr 5.12e-16
+  digits 15.307  elem  6815 layer 44  value +9.49811389616225950e-06  reference +9.49811389616225442e-06  relerr 4.93e-16
+  digits 15.316  elem   436 layer 46  value +1.35799016708782096e-04  reference +1.35799016708782150e-04  relerr 4.83e-16
+  digits 15.328  elem  6451 layer 32  value +3.37272960608669614e-05  reference +3.37272960608669750e-05  relerr 4.70e-16
+  digits 15.330  elem  6168 layer 22  value +3.24868290019295628e-05  reference +3.24868290019295763e-05  relerr 4.68e-16
+  digits 15.331  elem   104 layer  3  value +8.81064812398356804e-06  reference +8.81064812398356465e-06  relerr 4.67e-16
+  digits 15.332  elem  3050 layer 13  value +8.97127383815119977e-06  reference +8.97127383815120316e-06  relerr 4.66e-16
+  digits 15.334  elem  5005 layer 43  value +1.68284825695096501e-05  reference +1.68284825695096433e-05  relerr 4.63e-16
+  digits 15.335  elem  4223 layer 59  value +1.75071372941297532e-05  reference +1.75071372941297600e-05  relerr 4.62e-16
+
+== KineticEnergyCell (VertMix::VertMixImplicit)  ff  (cap 16.0, median |ref| 1.944e-05)
+  digits 13.643  elem   634 layer  3  value +3.69985437919657760e-05  reference +3.69985437919649357e-05  relerr 2.28e-14
+  digits 13.679  elem  5547 layer 43  value +2.77153227502155387e-05  reference +2.77153227502161181e-05  relerr 2.09e-14
+  digits 13.694  elem  3461 layer 42  value +9.78557467973288284e-05  reference +9.78557467973308070e-05  relerr 2.02e-14
+  digits 13.713  elem    93 layer 22  value +1.45511582814511411e-05  reference +1.45511582814514223e-05  relerr 1.94e-14
+  digits 13.714  elem  4722 layer  0  value +7.82436168277316629e-06  reference +7.82436168277301552e-06  relerr 1.93e-14
+  digits 13.730  elem  6144 layer 18  value +2.34009334184676543e-06  reference +2.34009334184680905e-06  relerr 1.86e-14
+  digits 13.732  elem  6987 layer 33  value +3.34594784107006011e-05  reference +3.34594784107012245e-05  relerr 1.85e-14
+  digits 13.741  elem    93 layer 16  value +1.23245457703788678e-05  reference +1.23245457703790914e-05  relerr 1.81e-14
+  digits 13.752  elem  4346 layer  7  value +3.32736289857730842e-05  reference +3.32736289857736738e-05  relerr 1.77e-14
+  digits 13.758  elem  6295 layer 41  value +6.22474071425463231e-05  reference +6.22474071425474073e-05  relerr 1.75e-14
+
+== KineticEnergyCell (VertMix::VertMixImplicit)  ff_fast  (cap 16.0, median |ref| 1.944e-05)
+  digits 13.717  elem  4012 layer 41  value +3.99210534734360193e-05  reference +3.99210534734367850e-05  relerr 1.92e-14
+  digits 13.726  elem  3098 layer 18  value +9.54999793654316090e-06  reference +9.54999793654334048e-06  relerr 1.88e-14
+  digits 13.735  elem   634 layer 14  value +4.61899687110375477e-05  reference +4.61899687110366939e-05  relerr 1.84e-14
+  digits 13.738  elem  6343 layer 53  value +1.63224427221091194e-05  reference +1.63224427221094176e-05  relerr 1.83e-14
+  digits 13.746  elem  3736 layer 18  value +1.10340504739439295e-05  reference +1.10340504739441277e-05  relerr 1.79e-14
+  digits 13.750  elem   276 layer 10  value +3.36922909957733645e-05  reference +3.36922909957727682e-05  relerr 1.78e-14
+  digits 13.752  elem  4346 layer  7  value +3.32736289857730842e-05  reference +3.32736289857736738e-05  relerr 1.77e-14
+  digits 13.754  elem  2252 layer 18  value +4.14320752097942224e-06  reference +4.14320752097949509e-06  relerr 1.76e-14
+  digits 13.758  elem  3994 layer 18  value +6.71920527533032344e-05  reference +6.71920527533044135e-05  relerr 1.75e-14
+  digits 13.759  elem   784 layer 51  value +2.51378039615058214e-06  reference +2.51378039615062576e-06  relerr 1.74e-14
+
+== VelocityDivCell (VertMix::VertMixImplicit)  double  (cap 16.0, median |ref| 2.570e-08)
+  digits 10.575  elem  5823 layer 19  value -3.92901694093532430e-14  reference -3.92901694083075227e-14  relerr 2.66e-11
+  digits 10.922  elem  4943 layer 21  value +4.98846338242854988e-13  reference +4.98846338236884585e-13  relerr 1.20e-11
+  digits 10.985  elem  4356 layer 54  value +1.93792606807489658e-14  reference +1.93792606809496709e-14  relerr 1.04e-11
+  digits 11.220  elem  2515 layer 40  value +5.15164612709264008e-13  reference +5.15164612712366945e-13  relerr 6.02e-12
+  digits 11.296  elem  1962 layer 23  value +4.03312523025957771e-13  reference +4.03312523023918092e-13  relerr 5.06e-12
+  digits 11.403  elem  6494 layer 32  value -4.13678160047420853e-13  reference -4.13678160049054565e-13  relerr 3.95e-12
+  digits 11.408  elem  5447 layer 13  value +7.38092776372697063e-13  reference +7.38092776369811725e-13  relerr 3.91e-12
+  digits 11.441  elem  6389 layer 32  value -1.36063611291249405e-13  reference -1.36063611290756247e-13  relerr 3.62e-12
+  digits 11.522  elem  2344 layer 41  value +2.52852544438038385e-12  reference +2.52852544437278251e-12  relerr 3.01e-12
+  digits 11.639  elem  1916 layer 28  value -4.81738153493382108e-13  reference -4.81738153494488987e-13  relerr 2.30e-12
+
+== VelocityDivCell (VertMix::VertMixImplicit)  ff  (cap 16.0, median |ref| 2.570e-08)
+  digits  8.499  elem  4356 layer 54  value +1.93792606195376005e-14  reference +1.93792606809496709e-14  relerr 3.17e-09
+  digits  9.237  elem  6389 layer 32  value -1.36063611211840067e-13  reference -1.36063611290756247e-13  relerr 5.80e-10
+  digits  9.394  elem  6494 layer 32  value -4.13678160216165698e-13  reference -4.13678160049054565e-13  relerr 4.04e-10
+  digits  9.473  elem  4943 layer 21  value +4.98846338069147059e-13  reference +4.98846338236884585e-13  relerr 3.36e-10
+  digits  9.508  elem  5823 layer 19  value -3.92901693961183532e-14  reference -3.92901694083075227e-14  relerr 3.10e-10
+  digits  9.915  elem  2515 layer 40  value +5.15164612649707003e-13  reference +5.15164612712366945e-13  relerr 1.22e-10
+  digits  9.928  elem  1962 layer 23  value +4.03312522976326934e-13  reference +4.03312523023918092e-13  relerr 1.18e-10
+  digits 10.303  elem  6537 layer 22  value -6.25295408281850252e-12  reference -6.25295408312943196e-12  relerr 4.97e-11
+  digits 10.391  elem  4533 layer 48  value -2.67492388351738374e-12  reference -2.67492388362617940e-12  relerr 4.07e-11
+  digits 10.396  elem   814 layer 30  value +4.49875002926290962e-12  reference +4.49875002944382630e-12  relerr 4.02e-11
+
+== VelocityDivCell (VertMix::VertMixImplicit)  ff_fast  (cap 16.0, median |ref| 2.570e-08)
+  digits  8.074  elem  4356 layer 54  value +1.93792608445307271e-14  reference +1.93792606809496709e-14  relerr 8.44e-09
+  digits  9.111  elem  6389 layer 32  value -1.36063611185370287e-13  reference -1.36063611290756247e-13  relerr 7.75e-10
+  digits  9.420  elem  1962 layer 23  value +4.03312522870447816e-13  reference +4.03312523023918092e-13  relerr 3.81e-10
+  digits  9.440  elem  5823 layer 19  value -3.92901694225881328e-14  reference -3.92901694083075227e-14  relerr 3.63e-10
+  digits  9.830  elem  6494 layer 32  value -4.13678160110286580e-13  reference -4.13678160049054565e-13  relerr 1.48e-10
+  digits  9.832  elem  2515 layer 40  value +5.15164612636472114e-13  reference +5.15164612712366945e-13  relerr 1.47e-10
+  digits 10.054  elem  4943 layer 21  value +4.98846338280905296e-13  reference +4.98846338236884585e-13  relerr 8.82e-11
+  digits 10.303  elem  6537 layer 22  value -6.25295408281850252e-12  reference -6.25295408312943196e-12  relerr 4.97e-11
+  digits 10.360  elem  6579 layer 12  value +3.93504090076631001e-12  reference +3.93504090059441881e-12  relerr 4.37e-11
+  digits 10.419  elem   144 layer 51  value -2.74982628124172484e-12  reference -2.74982628113693503e-12  relerr 3.81e-11
+
+== GradRichNum (VertMix::computeVertMix)  double  (cap 16.0, median |ref| 3.545e+05)
+  digits 13.926  elem  4253 layer 57  value +3.25648147211888863e+04  reference +3.25648147211885007e+04  relerr 1.19e-14
+  digits 13.926  elem  7115 layer 57  value +3.25648147211888863e+04  reference +3.25648147211885007e+04  relerr 1.19e-14
+  digits 13.971  elem  6308 layer 56  value +3.75679860428238317e+03  reference +3.75679860428242318e+03  relerr 1.07e-14
+  digits 13.978  elem  1042 layer 56  value +4.85469544500573761e+02  reference +4.85469544500568645e+02  relerr 1.05e-14
+  digits 13.992  elem   236 layer 59  value +1.31927418465838650e+03  reference +1.31927418465837309e+03  relerr 1.02e-14
+  digits 13.994  elem  2987 layer 58  value +4.88830662449485244e+04  reference +4.88830662449490192e+04  relerr 1.01e-14
+  digits 13.999  elem   815 layer 59  value +3.28444556260129184e+03  reference +3.28444556260125910e+03  relerr 1.00e-14
+  digits 14.002  elem   591 layer 55  value +4.15869353779585435e+03  reference +4.15869353779589528e+03  relerr 9.95e-15
+  digits 14.007  elem  5079 layer 56  value +2.38542486758647319e+04  reference +2.38542486758649684e+04  relerr 9.85e-15
+  digits 14.015  elem  5471 layer 57  value +5.63487678613601588e+02  reference +5.63487678613607045e+02  relerr 9.67e-15
+
+== GradRichNum (VertMix::computeVertMix)  ff  (cap 16.0, median |ref| 3.545e+05)
+  digits 11.143  elem  2478 layer 18  value +1.83624460763942972e+07  reference +1.83624460762622803e+07  relerr 7.19e-12
+  digits 11.171  elem   368 layer 12  value +9.00509358889144659e+06  reference +9.00509358883072995e+06  relerr 6.74e-12
+  digits 11.236  elem  2483 layer 18  value +2.19796983076967895e+07  reference +2.19796983075692430e+07  relerr 5.80e-12
+  digits 11.279  elem  5391 layer 10  value +5.46242178128781915e+06  reference +5.46242178125910088e+06  relerr 5.26e-12
+  digits 11.304  elem  1912 layer 14  value +1.75335588980322424e+06  reference +1.75335588979451940e+06  relerr 4.96e-12
+  digits 11.314  elem  4849 layer 14  value +1.78990312245856225e+06  reference +1.78990312244987069e+06  relerr 4.86e-12
+  digits 11.327  elem  4958 layer  6  value +1.78210097492938936e+07  reference +1.78210097493778765e+07  relerr 4.71e-12
+  digits 11.380  elem   602 layer  6  value +1.90568929494438171e+07  reference +1.90568929495232478e+07  relerr 4.17e-12
+  digits 11.383  elem  2295 layer  1  value +5.67033506370091438e+06  reference +5.67033506367742270e+06  relerr 4.14e-12
+  digits 11.413  elem  3742 layer 15  value +6.04581655737908185e+06  reference +6.04581655740243010e+06  relerr 3.86e-12
+
+== GradRichNum (VertMix::computeVertMix)  ff_fast  (cap 16.0, median |ref| 3.545e+05)
+  digits 11.143  elem  2478 layer 18  value +1.83624460763943419e+07  reference +1.83624460762622803e+07  relerr 7.19e-12
+  digits 11.171  elem   368 layer 12  value +9.00509358889144659e+06  reference +9.00509358883072995e+06  relerr 6.74e-12
+  digits 11.236  elem  2483 layer 18  value +2.19796983076967597e+07  reference +2.19796983075692430e+07  relerr 5.80e-12
+  digits 11.279  elem  5391 layer 10  value +5.46242178128781915e+06  reference +5.46242178125910088e+06  relerr 5.26e-12
+  digits 11.304  elem  1912 layer 14  value +1.75335588980322890e+06  reference +1.75335588979451940e+06  relerr 4.97e-12
+  digits 11.314  elem  4849 layer 14  value +1.78990312245856225e+06  reference +1.78990312244987069e+06  relerr 4.86e-12
+  digits 11.326  elem  4958 layer  6  value +1.78210097492938340e+07  reference +1.78210097493778765e+07  relerr 4.72e-12
+  digits 11.380  elem   602 layer  6  value +1.90568929494438171e+07  reference +1.90568929495232478e+07  relerr 4.17e-12
+  digits 11.384  elem  2295 layer  1  value +5.67033506370085478e+06  reference +5.67033506367742270e+06  relerr 4.13e-12
+  digits 11.413  elem  3742 layer 15  value +6.04581655737908185e+06  reference +6.04581655740243010e+06  relerr 3.86e-12
+
+== GradRichNumSmoothed (VertMix::computeVertMix)  double  (cap 16.0, median |ref| 3.737e+05)
+  digits 15.496  elem  1214 layer  4  value +1.26506568818916008e+06  reference +1.26506568818915961e+06  relerr 3.19e-16
+  digits 15.520  elem  2931 layer 40  value +5.44323899980194494e+06  reference +5.44323899980194308e+06  relerr 3.02e-16
+  digits 15.520  elem  6585 layer 50  value +5.30511490805589827e+05  reference +5.30511490805589943e+05  relerr 3.02e-16
+  digits 15.533  elem  6456 layer 12  value +1.29185576552504906e+06  reference +1.29185576552504860e+06  relerr 2.93e-16
+  digits 15.536  elem  2145 layer 33  value +1.04146664920344119e+03  reference +1.04146664920344142e+03  relerr 2.91e-16
+  digits 15.539  elem  6641 layer  8  value +1.30809763306452008e+06  reference +1.30809763306451961e+06  relerr 2.89e-16
+  digits 15.540  elem  6717 layer 28  value +9.45627649424677365e+04  reference +9.45627649424677656e+04  relerr 2.89e-16
+  digits 15.542  elem  2415 layer 58  value +6.58781213274945505e+05  reference +6.58781213274945738e+05  relerr 2.87e-16
+  digits 15.544  elem  2534 layer  4  value +1.00865805749738105e+07  reference +1.00865805749738067e+07  relerr 2.86e-16
+  digits 15.549  elem  6787 layer  7  value +6.70321781640535919e+05  reference +6.70321781640535686e+05  relerr 2.82e-16
+
+== GradRichNumSmoothed (VertMix::computeVertMix)  ff  (cap 16.0, median |ref| 3.737e+05)
+  digits 13.990  elem   268 layer 26  value +1.98395484788957983e+05  reference +1.98395484788960021e+05  relerr 1.02e-14
+  digits 14.003  elem  1858 layer 30  value +5.67606279121071100e+05  reference +5.67606279121076688e+05  relerr 9.93e-15
+  digits 14.006  elem  5564 layer 41  value +1.35421212588499486e+06  reference +1.35421212588498159e+06  relerr 9.86e-15
+  digits 14.006  elem   814 layer 21  value +6.56651762875765562e+04  reference +6.56651762875759159e+04  relerr 9.86e-15
+  digits 14.006  elem  1916 layer 42  value +2.26921582179374993e+06  reference +2.26921582179377228e+06  relerr 9.86e-15
+  digits 14.007  elem   106 layer 44  value +1.11800541591878235e+06  reference +1.11800541591879330e+06  relerr 9.85e-15
+  digits 14.013  elem   833 layer 10  value +1.28257782967281342e+06  reference +1.28257782967280084e+06  relerr 9.71e-15
+  digits 14.013  elem   973 layer  1  value +1.98491553472513333e+05  reference +1.98491553472511412e+05  relerr 9.70e-15
+  digits 14.015  elem  1237 layer 46  value +1.67506026858194964e+04  reference +1.67506026858193363e+04  relerr 9.66e-15
+  digits 14.022  elem  5641 layer  6  value +2.67065792461991310e+05  reference +2.67065792461993871e+05  relerr 9.50e-15
+
+== GradRichNumSmoothed (VertMix::computeVertMix)  ff_fast  (cap 16.0, median |ref| 3.737e+05)
+  digits 13.990  elem   268 layer 26  value +1.98395484788957983e+05  reference +1.98395484788960021e+05  relerr 1.02e-14
+  digits 14.003  elem  1858 layer 30  value +5.67606279121071100e+05  reference +5.67606279121076688e+05  relerr 9.93e-15
+  digits 14.006  elem  5564 layer 41  value +1.35421212588499486e+06  reference +1.35421212588498159e+06  relerr 9.86e-15
+  digits 14.006  elem   814 layer 21  value +6.56651762875765562e+04  reference +6.56651762875759159e+04  relerr 9.86e-15
+  digits 14.006  elem  1916 layer 42  value +2.26921582179374993e+06  reference +2.26921582179377228e+06  relerr 9.86e-15
+  digits 14.007  elem   106 layer 44  value +1.11800541591878235e+06  reference +1.11800541591879330e+06  relerr 9.85e-15
+  digits 14.013  elem   833 layer 10  value +1.28257782967281342e+06  reference +1.28257782967280084e+06  relerr 9.71e-15
+  digits 14.013  elem   973 layer  1  value +1.98491553472513333e+05  reference +1.98491553472511412e+05  relerr 9.70e-15
+  digits 14.015  elem  1237 layer 46  value +1.67506026858194964e+04  reference +1.67506026858193363e+04  relerr 9.66e-15
+  digits 14.022  elem  5641 layer  6  value +2.67065792461991310e+05  reference +2.67065792461993871e+05  relerr 9.50e-15
+
+== VertDiff (VertMix::computeVertMix)  double  (cap 16.0, median |ref| 1.000e-05)
+  digits 15.223  elem  6726 layer  3  value +5.00999999999999623e-03  reference +5.00999999999999883e-03  relerr 5.99e-16
+  digits 15.447  elem  6722 layer  1  value +5.00999999999999796e-03  reference +5.00999999999999970e-03  relerr 3.57e-16
+  digits 15.478  elem  6726 layer  2  value +5.00999999999999796e-03  reference +5.00999999999999970e-03  relerr 3.33e-16
+  digits 16.000  elem     0 layer  1  value +1.00000000000000008e-05  reference +1.00000000000000008e-05  relerr 0.00e+00
+  digits 16.000  elem     0 layer  2  value +1.00000000000000008e-05  reference +1.00000000000000008e-05  relerr 0.00e+00
+  digits 16.000  elem     0 layer  3  value +1.00000000000000008e-05  reference +1.00000000000000008e-05  relerr 0.00e+00
+  digits 16.000  elem     0 layer  4  value +1.00000000000000008e-05  reference +1.00000000000000008e-05  relerr 0.00e+00
+  digits 16.000  elem     0 layer  5  value +1.00000000000000008e-05  reference +1.00000000000000008e-05  relerr 0.00e+00
+  digits 16.000  elem     0 layer  6  value +1.00000000000000008e-05  reference +1.00000000000000008e-05  relerr 0.00e+00
+  digits 16.000  elem     0 layer  7  value +1.00000000000000008e-05  reference +1.00000000000000008e-05  relerr 0.00e+00
+
+== VertDiff (VertMix::computeVertMix)  ff  (cap 16.0, median |ref| 1.000e-05)
+  digits 15.396  elem   147 layer  5  value +1.00501000000000040e+00  reference +1.00500999999999996e+00  relerr 4.02e-16
+  digits 15.396  elem  4026 layer 32  value +1.00501000000000040e+00  reference +1.00500999999999996e+00  relerr 4.02e-16
+  digits 15.397  elem  2145 layer 17  value +1.00501000000000040e+00  reference +1.00500999999999996e+00  relerr 4.01e-16
+  digits 15.397  elem  2145 layer 18  value +1.00501000000000040e+00  reference +1.00500999999999996e+00  relerr 4.01e-16
+  digits 15.397  elem   660 layer 24  value +1.00501000000000040e+00  reference +1.00500999999999996e+00  relerr 4.01e-16
+  digits 15.397  elem   660 layer 23  value +1.00501000000000040e+00  reference +1.00500999999999996e+00  relerr 4.01e-16
+  digits 15.397  elem  4245 layer 15  value +1.00501000000000040e+00  reference +1.00500999999999996e+00  relerr 4.01e-16
+  digits 15.397  elem   407 layer 12  value +1.00501000000000040e+00  reference +1.00500999999999996e+00  relerr 4.01e-16
+  digits 15.397  elem   407 layer 13  value +1.00501000000000040e+00  reference +1.00500999999999996e+00  relerr 4.01e-16
+  digits 15.397  elem  5750 layer 11  value +1.00501000000000040e+00  reference +1.00500999999999996e+00  relerr 4.01e-16
+
+== VertDiff (VertMix::computeVertMix)  ff_fast  (cap 16.0, median |ref| 1.000e-05)
+  digits 15.396  elem   147 layer  5  value +1.00501000000000040e+00  reference +1.00500999999999996e+00  relerr 4.02e-16
+  digits 15.396  elem  4026 layer 32  value +1.00501000000000040e+00  reference +1.00500999999999996e+00  relerr 4.02e-16
+  digits 15.397  elem  2145 layer 17  value +1.00501000000000040e+00  reference +1.00500999999999996e+00  relerr 4.01e-16
+  digits 15.397  elem  2145 layer 18  value +1.00501000000000040e+00  reference +1.00500999999999996e+00  relerr 4.01e-16
+  digits 15.397  elem   660 layer 24  value +1.00501000000000040e+00  reference +1.00500999999999996e+00  relerr 4.01e-16
+  digits 15.397  elem   660 layer 23  value +1.00501000000000040e+00  reference +1.00500999999999996e+00  relerr 4.01e-16
+  digits 15.397  elem  4245 layer 15  value +1.00501000000000040e+00  reference +1.00500999999999996e+00  relerr 4.01e-16
+  digits 15.397  elem   407 layer 12  value +1.00501000000000040e+00  reference +1.00500999999999996e+00  relerr 4.01e-16
+  digits 15.397  elem   407 layer 13  value +1.00501000000000040e+00  reference +1.00500999999999996e+00  relerr 4.01e-16
+  digits 15.397  elem  5750 layer 11  value +1.00501000000000040e+00  reference +1.00500999999999996e+00  relerr 4.01e-16
+
+== VertVisc (VertMix::computeVertMix)  double  (cap 16.0, median |ref| 1.000e-04)
+  digits 15.340  elem  6726 layer  3  value +5.09999999999999690e-03  reference +5.09999999999999950e-03  relerr 4.58e-16
+  digits 15.656  elem  6722 layer  1  value +5.09999999999999863e-03  reference +5.09999999999999950e-03  relerr 2.21e-16
+  digits 15.707  elem  6726 layer  2  value +5.09999999999999863e-03  reference +5.09999999999999950e-03  relerr 1.96e-16
+  digits 15.978  elem   147 layer  5  value +1.00510000000000010e+00  reference +1.00510000000000010e+00  relerr 1.05e-16
+  digits 15.979  elem  4026 layer 32  value +1.00510000000000010e+00  reference +1.00510000000000010e+00  relerr 1.05e-16
+  digits 15.982  elem  2145 layer 17  value +1.00510000000000010e+00  reference +1.00510000000000010e+00  relerr 1.04e-16
+  digits 15.982  elem  2145 layer 18  value +1.00510000000000010e+00  reference +1.00510000000000010e+00  relerr 1.04e-16
+  digits 15.982  elem   660 layer 24  value +1.00510000000000010e+00  reference +1.00510000000000010e+00  relerr 1.04e-16
+  digits 15.982  elem   660 layer 23  value +1.00510000000000010e+00  reference +1.00510000000000010e+00  relerr 1.04e-16
+  digits 15.982  elem  4245 layer 15  value +1.00510000000000010e+00  reference +1.00510000000000010e+00  relerr 1.04e-16
+
+== VertVisc (VertMix::computeVertMix)  ff  (cap 16.0, median |ref| 1.000e-04)
+  digits 14.885  elem  2695 layer  1  value +5.09999999999999343e-03  reference +5.10000000000000037e-03  relerr 1.30e-15
+  digits 14.885  elem  4624 layer  1  value +5.09999999999999343e-03  reference +5.10000000000000037e-03  relerr 1.30e-15
+  digits 14.885  elem  2787 layer  1  value +5.09999999999999343e-03  reference +5.10000000000000037e-03  relerr 1.30e-15
+  digits 14.885  elem  6633 layer  1  value +5.09999999999999343e-03  reference +5.10000000000000037e-03  relerr 1.30e-15
+  digits 14.885  elem  1353 layer  1  value +5.09999999999999343e-03  reference +5.10000000000000037e-03  relerr 1.30e-15
+  digits 14.887  elem  3607 layer  1  value +5.09999999999999343e-03  reference +5.10000000000000037e-03  relerr 1.30e-15
+  digits 14.889  elem  2693 layer  1  value +5.09999999999999343e-03  reference +5.10000000000000037e-03  relerr 1.29e-15
+  digits 14.889  elem  1583 layer  1  value +5.09999999999999343e-03  reference +5.10000000000000037e-03  relerr 1.29e-15
+  digits 14.889  elem   788 layer  1  value +5.09999999999999343e-03  reference +5.10000000000000037e-03  relerr 1.29e-15
+  digits 14.890  elem  5520 layer  1  value +5.09999999999999343e-03  reference +5.10000000000000037e-03  relerr 1.29e-15
+
+== VertVisc (VertMix::computeVertMix)  ff_fast  (cap 16.0, median |ref| 1.000e-04)
+  digits 14.885  elem  2695 layer  1  value +5.09999999999999343e-03  reference +5.10000000000000037e-03  relerr 1.30e-15
+  digits 14.885  elem  4624 layer  1  value +5.09999999999999343e-03  reference +5.10000000000000037e-03  relerr 1.30e-15
+  digits 14.885  elem  2787 layer  1  value +5.09999999999999343e-03  reference +5.10000000000000037e-03  relerr 1.30e-15
+  digits 14.885  elem  6633 layer  1  value +5.09999999999999343e-03  reference +5.10000000000000037e-03  relerr 1.30e-15
+  digits 14.885  elem  1353 layer  1  value +5.09999999999999343e-03  reference +5.10000000000000037e-03  relerr 1.30e-15
+  digits 14.887  elem  3607 layer  1  value +5.09999999999999343e-03  reference +5.10000000000000037e-03  relerr 1.30e-15
+  digits 14.889  elem  2693 layer  1  value +5.09999999999999343e-03  reference +5.10000000000000037e-03  relerr 1.29e-15
+  digits 14.889  elem  1583 layer  1  value +5.09999999999999343e-03  reference +5.10000000000000037e-03  relerr 1.29e-15
+  digits 14.889  elem   788 layer  1  value +5.09999999999999343e-03  reference +5.10000000000000037e-03  relerr 1.29e-15
+  digits 14.890  elem  5520 layer  1  value +5.09999999999999343e-03  reference +5.10000000000000037e-03  relerr 1.29e-15
+
+== NormalVelocity (VertMix::applyVelVertMixImplicit)  double  (cap 16.0, median |ref| 3.182e-03)
+  digits  2.695  elem 12714 layer  9  value -1.79838835455407714e-02  reference -1.80202641046345764e-02  relerr 2.02e-03
+  digits  2.725  elem  6871 layer 13  value +8.88986330232940589e-03  reference +8.90662938885562402e-03  relerr 1.88e-03
+  digits  2.773  elem 13545 layer  8  value -1.16582741048822515e-03  reference -1.16779522420529876e-03  relerr 1.69e-03
+  digits  2.787  elem 16695 layer  6  value -1.95402660894435157e-02  reference -1.95722130111538051e-02  relerr 1.63e-03
+  digits  2.802  elem  2172 layer  8  value +1.15491713907807901e-02  reference +1.15674175362395996e-02  relerr 1.58e-03
+  digits  2.810  elem 10614 layer 10  value +9.98117817478988553e-04  reference +9.99667295911940007e-04  relerr 1.55e-03
+  digits  2.819  elem 11324 layer 13  value +1.68463913885178104e-02  reference +1.68719919421038943e-02  relerr 1.52e-03
+  digits  2.835  elem  7882 layer  9  value -1.46335465477229285e-03  reference -1.46549771234934624e-03  relerr 1.46e-03
+  digits  2.840  elem  3322 layer 14  value +8.85198869266174901e-03  reference +8.86479948029552170e-03  relerr 1.45e-03
+  digits  2.861  elem 13203 layer 19  value +1.27456732754451293e-02  reference +1.27632580958127097e-02  relerr 1.38e-03
+
+== NormalVelocity (VertMix::applyVelVertMixImplicit)  ff  (cap 16.0, median |ref| 3.182e-03)
+  digits  2.695  elem 12714 layer  9  value -1.79838835455407436e-02  reference -1.80202641046345764e-02  relerr 2.02e-03
+  digits  2.725  elem  6871 layer 13  value +8.88986330232943017e-03  reference +8.90662938885562402e-03  relerr 1.88e-03
+  digits  2.773  elem 13545 layer  8  value -1.16582741048821929e-03  reference -1.16779522420529876e-03  relerr 1.69e-03
+  digits  2.787  elem 16695 layer  6  value -1.95402660894435920e-02  reference -1.95722130111538051e-02  relerr 1.63e-03
+  digits  2.802  elem  2172 layer  8  value +1.15491713907807658e-02  reference +1.15674175362395996e-02  relerr 1.58e-03
+  digits  2.810  elem 10614 layer 10  value +9.98117817478993974e-04  reference +9.99667295911940007e-04  relerr 1.55e-03
+  digits  2.819  elem 11324 layer 13  value +1.68463913885177896e-02  reference +1.68719919421038943e-02  relerr 1.52e-03
+  digits  2.835  elem  7882 layer  9  value -1.46335465477229892e-03  reference -1.46549771234934624e-03  relerr 1.46e-03
+  digits  2.840  elem  3322 layer 14  value +8.85198869266173860e-03  reference +8.86479948029552170e-03  relerr 1.45e-03
+  digits  2.861  elem 13203 layer 19  value +1.27456732754451518e-02  reference +1.27632580958127097e-02  relerr 1.38e-03
+
+== NormalVelocity (VertMix::applyVelVertMixImplicit)  ff_fast  (cap 16.0, median |ref| 3.182e-03)
+  digits  2.695  elem 12714 layer  9  value -1.79838835455407436e-02  reference -1.80202641046345764e-02  relerr 2.02e-03
+  digits  2.725  elem  6871 layer 13  value +8.88986330232943017e-03  reference +8.90662938885562402e-03  relerr 1.88e-03
+  digits  2.773  elem 13545 layer  8  value -1.16582741048822450e-03  reference -1.16779522420529876e-03  relerr 1.69e-03
+  digits  2.787  elem 16695 layer  6  value -1.95402660894435920e-02  reference -1.95722130111538051e-02  relerr 1.63e-03
+  digits  2.802  elem  2172 layer  8  value +1.15491713907807381e-02  reference +1.15674175362395996e-02  relerr 1.58e-03
+  digits  2.810  elem 10614 layer 10  value +9.98117817478993974e-04  reference +9.99667295911940007e-04  relerr 1.55e-03
+  digits  2.819  elem 11324 layer 13  value +1.68463913885177896e-02  reference +1.68719919421038943e-02  relerr 1.52e-03
+  digits  2.835  elem  7882 layer  9  value -1.46335465477229892e-03  reference -1.46549771234934624e-03  relerr 1.46e-03
+  digits  2.840  elem  3322 layer 14  value +8.85198869266168309e-03  reference +8.86479948029552170e-03  relerr 1.45e-03
+  digits  2.861  elem 13203 layer 19  value +1.27456732754451518e-02  reference +1.27632580958127097e-02  relerr 1.38e-03
+
+== Temperature (VertMix::applyTracerVertMixImplicit)  double  (cap 16.0, median |ref| 7.336e+00)
+  digits 14.380  elem  7112 layer  7  value +3.01038404961686537e-03  reference +3.01038404961687794e-03  relerr 4.17e-15
+  digits 15.058  elem   376 layer 31  value -5.56765293915129425e-03  reference -5.56765293915129945e-03  relerr 8.76e-16
+  digits 15.134  elem   321 layer 37  value +3.05351433558233643e+00  reference +3.05351433558233865e+00  relerr 7.35e-16
+  digits 15.135  elem  7051 layer 24  value +7.53925019953639808e+00  reference +7.53925019953639275e+00  relerr 7.33e-16
+  digits 15.145  elem  5280 layer 40  value +4.31021674579183944e+00  reference +4.31021674579183678e+00  relerr 7.17e-16
+  digits 15.148  elem  2051 layer 35  value +8.23045031529786009e+00  reference +8.23045031529786542e+00  relerr 7.11e-16
+  digits 15.157  elem  1569 layer  7  value +1.29313429928145887e+01  reference +1.29313429928145798e+01  relerr 6.96e-16
+  digits 15.159  elem  1362 layer 24  value +4.12816133416833253e+00  reference +4.12816133416833519e+00  relerr 6.94e-16
+  digits 15.161  elem  2230 layer 42  value +3.08530157696322549e+00  reference +3.08530157696322771e+00  relerr 6.91e-16
+  digits 15.163  elem  5821 layer 29  value +9.68533032951068762e+00  reference +9.68533032951068051e+00  relerr 6.87e-16
+
+== Temperature (VertMix::applyTracerVertMixImplicit)  ff  (cap 16.0, median |ref| 7.336e+00)
+  digits 13.093  elem  7112 layer  7  value +3.01038404961712081e-03  reference +3.01038404961687794e-03  relerr 8.07e-14
+  digits 13.353  elem  7111 layer 12  value -8.41800680685019995e-03  reference -8.41800680684982698e-03  relerr 4.44e-14
+  digits 13.476  elem   376 layer 31  value -5.56765293915148507e-03  reference -5.56765293915129945e-03  relerr 3.34e-14
+  digits 13.477  elem   372 layer 29  value +3.55823361646917958e-03  reference +3.55823361646929797e-03  relerr 3.33e-14
+  digits 13.547  elem  6145 layer 14  value +3.32179816892247004e+00  reference +3.32179816892256419e+00  relerr 2.84e-14
+  digits 13.560  elem  3463 layer 15  value -3.17480541023016372e-01  reference -3.17480541023025087e-01  relerr 2.75e-14
+  digits 13.592  elem  1142 layer 13  value -1.00675142190559086e+00  reference -1.00675142190561662e+00  relerr 2.56e-14
+  digits 13.602  elem  4253 layer 25  value +1.61089401225794973e+01  reference +1.61089401225798987e+01  relerr 2.50e-14
+  digits 13.610  elem  5872 layer 35  value +3.52631152145301030e+00  reference +3.52631152145309690e+00  relerr 2.46e-14
+  digits 13.614  elem  5489 layer 15  value +1.56325750936101713e+01  reference +1.56325750936105514e+01  relerr 2.43e-14
+
+== Temperature (VertMix::applyTracerVertMixImplicit)  ff_fast  (cap 16.0, median |ref| 7.336e+00)
+  digits 13.225  elem   372 layer 29  value +3.55823361646908590e-03  reference +3.55823361646929797e-03  relerr 5.96e-14
+  digits 13.560  elem  3463 layer 15  value -3.17480541023016372e-01  reference -3.17480541023025087e-01  relerr 2.75e-14
+  digits 13.567  elem  7111 layer 12  value -8.41800680685005423e-03  reference -8.41800680684982698e-03  relerr 2.71e-14
+  digits 13.572  elem  4641 layer 34  value +4.98935165747434439e+00  reference +4.98935165747447762e+00  relerr 2.68e-14
+  digits 13.572  elem  5246 layer 15  value +1.60064755517915955e+01  reference +1.60064755517920254e+01  relerr 2.68e-14
+  digits 13.588  elem  4976 layer 38  value +1.27403582906367774e+00  reference +1.27403582906371060e+00  relerr 2.58e-14
+  digits 13.592  elem  1142 layer 13  value -1.00675142190559086e+00  reference -1.00675142190561662e+00  relerr 2.56e-14
+  digits 13.602  elem  6275 layer  5  value -6.30027634789108504e-01  reference -6.30027634789124269e-01  relerr 2.50e-14
+  digits 13.611  elem   633 layer 24  value +1.06953983548316955e+01  reference +1.06953983548319584e+01  relerr 2.45e-14
+  digits 13.614  elem  5489 layer 15  value +1.56325750936101713e+01  reference +1.56325750936105514e+01  relerr 2.43e-14
+
+== Salinity (VertMix::applyTracerVertMixImplicit)  double  (cap 16.0, median |ref| 3.476e+01)
+  digits 15.100  elem  4433 layer 40  value +3.45295794101156375e+01  reference +3.45295794101156091e+01  relerr 7.94e-16
+  digits 15.116  elem   334 layer 36  value +3.45181503643792524e+01  reference +3.45181503643792809e+01  relerr 7.65e-16
+  digits 15.127  elem  4730 layer 30  value +3.52290298326065141e+01  reference +3.52290298326064857e+01  relerr 7.46e-16
+  digits 15.136  elem  7078 layer 24  value +3.47048629112248648e+01  reference +3.47048629112248932e+01  relerr 7.31e-16
+  digits 15.150  elem  2511 layer 35  value +3.48855255383454690e+01  reference +3.48855255383454477e+01  relerr 7.07e-16
+  digits 15.157  elem   189 layer 24  value +3.57216308694314293e+01  reference +3.57216308694314009e+01  relerr 6.97e-16
+  digits 15.161  elem  4913 layer 47  value +3.49855665031382159e+01  reference +3.49855665031382372e+01  relerr 6.91e-16
+  digits 15.161  elem  2615 layer 40  value +3.50230165333933385e+01  reference +3.50230165333933599e+01  relerr 6.90e-16
+  digits 15.162  elem  2090 layer 35  value +3.45267808394968014e+01  reference +3.45267808394968228e+01  relerr 6.89e-16
+  digits 15.162  elem  1842 layer 13  value +3.37420840205590693e+01  reference +3.37420840205590480e+01  relerr 6.89e-16
+
+== Salinity (VertMix::applyTracerVertMixImplicit)  ff  (cap 16.0, median |ref| 3.476e+01)
+  digits 13.552  elem  5879 layer 41  value +3.44148622223588063e+01  reference +3.44148622223578400e+01  relerr 2.81e-14
+  digits 13.564  elem  1738 layer  5  value +3.34658201937370450e+01  reference +3.34658201937379616e+01  relerr 2.73e-14
+  digits 13.576  elem    89 layer 24  value +3.50167046151952945e+01  reference +3.50167046151962253e+01  relerr 2.65e-14
+  digits 13.578  elem   169 layer 54  value +3.51777185911757897e+01  reference +3.51777185911767205e+01  relerr 2.64e-14
+  digits 13.592  elem  2151 layer 11  value +3.57223325940763061e+01  reference +3.57223325940772227e+01  relerr 2.56e-14
+  digits 13.596  elem  3856 layer 14  value +3.40210545620648190e+01  reference +3.40210545620656788e+01  relerr 2.53e-14
+  digits 13.596  elem  2101 layer 14  value +3.53957973443930314e+01  reference +3.53957973443939267e+01  relerr 2.53e-14
+  digits 13.604  elem  7095 layer 31  value +3.42531503891054854e+01  reference +3.42531503891063380e+01  relerr 2.49e-14
+  digits 13.606  elem  1293 layer 56  value +3.51792445792084436e+01  reference +3.51792445792093176e+01  relerr 2.48e-14
+  digits 13.606  elem  1467 layer 35  value +3.44965899280028339e+01  reference +3.44965899280036865e+01  relerr 2.48e-14
+
+== Salinity (VertMix::applyTracerVertMixImplicit)  ff_fast  (cap 16.0, median |ref| 3.476e+01)
+  digits 13.528  elem  6509 layer  7  value +3.21099316151990024e+01  reference +3.21099316151999545e+01  relerr 2.96e-14
+  digits 13.576  elem    89 layer 24  value +3.50167046151952945e+01  reference +3.50167046151962253e+01  relerr 2.65e-14
+  digits 13.583  elem  4716 layer 30  value +3.50681311760822609e+01  reference +3.50681311760831775e+01  relerr 2.61e-14
+  digits 13.584  elem  2632 layer 13  value +3.54822716799376394e+01  reference +3.54822716799385631e+01  relerr 2.61e-14
+  digits 13.585  elem  3158 layer 13  value +3.38787603873556691e+01  reference +3.38787603873565502e+01  relerr 2.60e-14
+  digits 13.598  elem  4292 layer  8  value +3.25952118623140450e+01  reference +3.25952118623148692e+01  relerr 2.52e-14
+  digits 13.603  elem  4088 layer 14  value +3.56257404663965644e+01  reference +3.56257404663974526e+01  relerr 2.49e-14
+  digits 13.604  elem  7095 layer 31  value +3.42531503891054854e+01  reference +3.42531503891063380e+01  relerr 2.49e-14
+  digits 13.606  elem  1293 layer 56  value +3.51792445792084436e+01  reference +3.51792445792093176e+01  relerr 2.48e-14
+  digits 13.611  elem  3279 layer 15  value +3.41822769032783071e+01  reference +3.41822769032791456e+01  relerr 2.45e-14
+

@@ -1,0 +1,9 @@
+npz: /vast/projects/pepper_hep/rbarik_omega_run_gb200/eos_digits/eos_digits.npz
+total_nonfinite=0
+Quantity                     | FP64 med |   ff med | ff_fast med | nonfin
+SpecVol                      |    15.85 |    14.45 |       14.45 |      0
+SpecVolDCt                   |    15.21 |    13.82 |       13.83 |      0
+SpecVolDSa                   |    14.43 |    13.18 |       13.20 |      0
+SpecVolDP                    |    15.66 |    14.45 |       14.45 |      0
+BruntVaisalaFreqSq           |    14.87 |    13.54 |       13.55 |      0
+SpecVolDisplaced             |    15.85 |    14.45 |       14.45 |      0

@@ -1,0 +1,28 @@
+# Median relative error vs binary128: QU240 state (this study) vs the host test grid
+# (results/GB300/omega_patched_eos/host_test/eos_xp_test.txt, ARBITRARY DOUBLE section: 20900 synthetic states,
+# Ct -2..36, Sa 0.5..41, P 0..1e8 Pa; N2 on adjacent-level pairs with large dCt/dSa/dP).
+# The input distributions differ, so agreement within a small factor is what to expect.
+quantity             type        QU240 med     host med    ratio
+SpecVol              double       1.42e-16     1.30e-16     1.09
+SpecVol              ff           1.94e-15     1.70e-15     1.14
+SpecVol              ff_fast      1.93e-15     1.60e-15     1.21
+SpecVolDCt           double       6.11e-16     5.10e-16     1.20
+SpecVolDCt           ff           1.51e-14     9.00e-15     1.67
+SpecVolDCt           ff_fast      1.47e-14     9.10e-15     1.62
+SpecVolDSa           double       3.69e-15     3.70e-15     1.00
+SpecVolDSa           ff           6.55e-14     7.10e-14     0.92
+SpecVolDSa           ff_fast      6.28e-14     5.70e-14     1.10
+SpecVolDP            double       2.18e-16     2.00e-16     1.09
+SpecVolDP            ff           2.75e-15     3.30e-15     0.83
+SpecVolDP            ff_fast      2.64e-15     3.10e-15     0.85
+BruntVaisalaFreqSq   double       1.36e-15     8.10e-16     1.67
+BruntVaisalaFreqSq   ff           2.91e-14     1.70e-14     1.71
+BruntVaisalaFreqSq   ff_fast      2.81e-14     1.80e-14     1.56
+SpecVolDisplaced     double       1.40e-16 (as SpecVol)         
+SpecVolDisplaced     ff           1.76e-15 (as SpecVol)         
+SpecVolDisplaced     ff_fast      1.75e-15 (as SpecVol)         
+
+# Digits before the cap, from the median relative error: -log10(median rel err)
+double   SpecVol 15.85  SpecVolDCt 15.21  SpecVolDSa 14.43  SpecVolDP 15.66  BruntVaisalaFreqSq 14.87  SpecVolDisplaced 15.85
+ff       SpecVol 14.71  SpecVolDCt 13.82  SpecVolDSa 13.18  SpecVolDP 14.56  BruntVaisalaFreqSq 13.54  SpecVolDisplaced 14.76
+ff_fast  SpecVol 14.71  SpecVolDCt 13.83  SpecVolDSa 13.20  SpecVolDP 14.58  BruntVaisalaFreqSq 13.55  SpecVolDisplaced 14.76
