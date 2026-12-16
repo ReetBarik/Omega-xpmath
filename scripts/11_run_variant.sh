@@ -3,7 +3,9 @@
 #   scripts/11_run_variant.sh <build-dir> <config.yml> <rundir> [-- wrapper cmd ...]
 # e.g. scripts/11_run_variant.sh $WORK/build-patched-ff configs/qu240_final_state_60steps.yml $RUNS/ff60
 set -euo pipefail
-source "$(dirname "$0")/../env/gb300.sh"
+# MACHINE comes from config.sh (gb300 | gb200) via common.sh.
+source "$(dirname "$0")/../env/common.sh"
+source_gpu_env
 b=$1; cfg=$2; rundir=$3; shift 3 || true
 [ "${1:-}" = "--" ] && shift
 rm -rf "$rundir"; mkdir -p "$rundir"

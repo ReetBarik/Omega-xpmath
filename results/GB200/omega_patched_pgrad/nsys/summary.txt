@@ -1,0 +1,45 @@
+Node: blackwell00 (NVIDIA GB200)
+Enabled xpmath families in ff / ff_fast builds: EOS + VertMix + Tendencies + AuxiliaryState + VertAdv + PressureGrad (all OFF in baseline)
+Rounds per variant: {'baseline': 3, 'ff': 3, 'ff_fast': 3} (medians; [min..max] over rounds)
+Profiled steps per round: 50 (60-step QU240 run, first 9 steps skipped as warm-up)
+
+=== PressureGrad functions: per-step time [us/step] ===
+function                                           lnch/st |               baseline |                     ff |                ff_fast
+OMEGA::PressureGrad::computeColumnScan                 1.0 |      74.8 [74.6..75.1] |   409.1 [408.5..409.7] |   377.4 [377.4..377.4]
+OMEGA::PressureGrad::computePressureGrad               1.0 |      21.8 [21.8..21.9] |      38.3 [38.3..38.4] |      36.8 [36.8..36.8]
+OMEGA::PressureGrad::computeReconSlopes                1.0 |         8.4 [8.3..8.5] |      12.5 [12.5..12.5] |      12.5 [12.5..12.5]
+
+=== PressureGrad functions: speedup vs baseline FP64 ===
+  OMEGA::PressureGrad::computeColumnScan              ff  0.18x [0.18..0.18x]   ff_fast  0.20x [0.20..0.20x]  <-- SLOWER
+  OMEGA::PressureGrad::computePressureGrad            ff  0.57x [0.57..0.57x]   ff_fast  0.59x [0.59..0.60x]  <-- SLOWER
+  OMEGA::PressureGrad::computeReconSlopes             ff  0.67x [0.66..0.68x]   ff_fast  0.67x [0.66..0.68x]  <-- SLOWER
+
+=== Per-kernel breakdown inside PressureGrad [us/step] ===
+kernel                             |           baseline |                 ff |            ff_fast |   ff spd |  fff spd
+computeColumnScan                  | 74.85 [74.64..75.13] | 409.08 [408.51..409.72] | 377.42 [377.37..377.44] |    0.18x |    0.20x  <-- SLOWER
+computePressureGrad                | 21.84 [21.77..21.85] | 38.35 [38.33..38.38] | 36.79 [36.77..36.81] |    0.57x |    0.59x  <-- SLOWER
+computeReconSlopes                 |  8.39 [8.34..8.48] | 12.52 [12.50..12.53] | 12.50 [12.49..12.50] |    0.67x |    0.67x  <-- SLOWER
+
+=== Family & whole-step summary (EOS + VertMix + Tendencies + AuxiliaryState + VertAdv + PressureGrad cumulative) ===
+  Step wall (total)                      [us/step]: base 3481.1 [3479.0..3485.7] | ff 6495.7 [6492.7..6502.5] | ff_fast 5887.1 [5876.7..5900.6]
+                                         speedup : ff 0.536x [0.536..0.536x] | ff_fast 0.591x [0.590..0.592x]
+  GPU busy (all kernels)                 [us/step]: base 2062.7 [2062.6..2063.2] | ff 5110.2 [5110.1..5110.5] | ff_fast 4547.0 [4546.6..4547.1]
+                                         speedup : ff 0.404x [0.404..0.404x] | ff_fast 0.454x [0.454..0.454x]
+  EOS family (18 launches/step)          [us/step]: base   174.6 [174.5..174.7] | ff 1130.7 [1130.3..1130.9] | ff_fast   791.1 [790.9..791.3]
+                                         speedup : ff 0.154x [0.154..0.155x] | ff_fast 0.221x [0.221..0.221x]
+  VertMix family (11 launches/step)      [us/step]: base   237.1 [237.0..237.1] | ff   599.5 [599.3..599.6] | ff_fast   565.4 [565.3..565.5]
+                                         speedup : ff 0.395x [0.395..0.396x] | ff_fast 0.419x [0.419..0.419x]
+  Tendencies family (23 launches/step)   [us/step]: base   513.6 [513.5..513.6] | ff 1385.5 [1385.4..1385.8] | ff_fast 1287.7 [1287.4..1287.8]
+                                         speedup : ff 0.371x [0.371..0.371x] | ff_fast 0.399x [0.399..0.399x]
+  AuxiliaryState family (19 lnch/st)     [us/step]: base   331.4 [331.2..331.5] | ff   641.6 [641.6..641.9] | ff_fast   603.9 [603.8..603.9]
+                                         speedup : ff 0.517x [0.516..0.517x] | ff_fast 0.549x [0.549..0.549x]
+  VertAdv family (9 launches/step)       [us/step]: base   180.8 [180.7..180.8] | ff   369.2 [368.8..369.3] | ff_fast   349.1 [349.1..349.2]
+                                         speedup : ff 0.490x [0.489..0.490x] | ff_fast 0.518x [0.517..0.518x]
+  PressureGrad family (3 launches/step)  [us/step]: base   105.0 [104.8..105.5] | ff   459.9 [459.4..460.6] | ff_fast   426.7 [426.7..426.7]
+                                         speedup : ff 0.228x [0.228..0.229x] | ff_fast 0.246x [0.246..0.247x]
+  All 6 converted families (83)          [us/step]: base 1542.5 [1542.2..1542.7] | ff 4586.4 [4586.3..4586.6] | ff_fast 4023.8 [4023.7..4024.0]
+                                         speedup : ff 0.336x [0.336..0.336x] | ff_fast 0.383x [0.383..0.383x]
+  Other GPU kernels                      [us/step]: base   520.4 [520.0..520.7] | ff   523.8 [523.6..524.1] | ff_fast   523.0 [522.8..523.4]
+  Host/launch idle gap                   [us/step]: base 1418.4 [1415.8..1423.1] | ff 1385.5 [1382.2..1392.4] | ff_fast 1340.0 [1329.7..1354.0]
+
+Converted share of baseline FP64: 74.8% of GPU busy, 44.3% of step wall

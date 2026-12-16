@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
-"""Summarize 3-round interleaved nsys breakdowns for PressureGrad (+ EOS + VertMix + Tendencies + AuxiliaryState + VertAdv) on GB300.
+"""Summarize 3-round interleaved nsys breakdowns for PressureGrad (+ EOS + VertMix + Tendencies + AuxiliaryState + VertAdv).
 
 Usage:
-    python3 analysis/summarize_pgrad_nsys.py <nsys_dir> [sqlite_dir] [hostname]
+    python3 analysis/summarize_pgrad_nsys.py <nsys_dir> [sqlite_dir] [hostname] [gpu_label]
 """
 import bisect
 import collections
@@ -16,6 +16,16 @@ import sys
 nsys_dir = sys.argv[1]
 sqlite_dir = sys.argv[2] if len(sys.argv) > 2 else None
 node_name = sys.argv[3] if len(sys.argv) > 3 else os.uname().nodename
+# Optional GPU label (e.g. GB200 / GB300); inferred from hostname when omitted.
+gpu_label = sys.argv[4] if len(sys.argv) > 4 else None
+if gpu_label is None:
+    hn = node_name.lower()
+    if 'blackwell' in hn and 'grace' not in hn:
+        gpu_label = 'GB200'
+    elif 'graceblackwell' in hn or 'gb300' in hn:
+        gpu_label = 'GB300'
+    else:
+        gpu_label = 'GPU'
 variants = ('baseline', 'ff', 'ff_fast')
 
 PGRAD_FUNCS = (
@@ -135,7 +145,7 @@ for v in variants:
 nrounds = {v: len(data[v]) for v in variants}
 nw = data['baseline'][0]['nw']
 
-print(f'Node: {node_name} (NVIDIA GB300)')
+print(f'Node: {node_name} (NVIDIA {gpu_label})')
 print('Enabled xpmath families in ff / ff_fast builds: EOS + VertMix + Tendencies + AuxiliaryState + VertAdv + PressureGrad (all OFF in baseline)')
 print(f'Rounds per variant: {nrounds} (medians; [min..max] over rounds)')
 print(f'Profiled steps per round: {nw} (60-step QU240 run, first 9 steps skipped as warm-up)')
