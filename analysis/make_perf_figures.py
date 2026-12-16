@@ -71,11 +71,31 @@ CONVERTED = [
 KNAMES = [k for k, _ in CONVERTED]
 NSTEPS = 50  # profiled steady-state steps per nsys round (60 run, 9 warm-up, 50 windows)
 RUN = "omega_patched_pgrad/nsys"
-SRC = "results/GB300/omega_patched_pgrad/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
-CONTEXT = "Omega QU240, 1 rank, 1 GB300, %d steady-state steps, 3 interleaved rounds (nsys)" % NSTEPS
 STEP_LABEL = "Profiled steps = %d" % NSTEPS
 
+# Filled in main() from --results/--out (GB200 vs GB300). Defaults match GB300 story.
+SRC = "results/GB300/omega_patched_pgrad/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt"
+CONTEXT = "Omega QU240, 1 rank, 1 GB300, %d steady-state steps, 3 interleaved rounds (nsys)" % NSTEPS
+PLATFORM = "GB300"
+
 ROWS = []  # (figure, quantity, series, value, err_lo, err_hi, unit, source)
+
+
+def detect_platform(results, out):
+    """Return (platform_tag, context_gpu_phrase) from results/out paths."""
+    blob = "%s %s" % (results, out)
+    if "GB200" in blob:
+        return "GB200", "B200/blackwell00"
+    return "GB300", "GB300"
+
+
+def configure_platform(results, out):
+    global SRC, CONTEXT, PLATFORM
+    PLATFORM, gpu = detect_platform(results, out)
+    tag = PLATFORM
+    SRC = "results/%s/omega_patched_pgrad/nsys/breakdown_{baseline,ff,ff_fast}_r{1,2,3}.txt" % tag
+    CONTEXT = ("Omega QU240, 1 rank, 1 %s, %d steady-state steps, 3 interleaved rounds (nsys)"
+               % (gpu, NSTEPS))
 
 
 def rec(fig, qty, series, val, lo, hi, unit, src):
@@ -253,6 +273,17 @@ def fig_a(nsys, out):
     fig.suptitle("Omega Converted Kernels: Speedup of xp::ff and xp::ff_fast over FP64",
                  fontsize=13, fontweight="bold", y=0.995)
     fig.tight_layout(rect=[0, 0, 1, 0.98])
+    # Note kernels that are slower than FP64 (median speedup < 1) without baking in
+    # GB300-specific numeric callouts that would be wrong on B200.
+    slow = []
+    for k in KNAMES:
+        ff_s, ff_fast_s = sp[k]["ff"][0], sp[k]["ff_fast"][0]
+        if ff_s < 1.0 and ff_fast_s < 1.0:
+            slow.append("%s (%.2fx / %.2fx)" % (k, ff_s, ff_fast_s))
+        elif ff_s < 1.0 or ff_fast_s < 1.0:
+            slow.append("%s (ff %.2fx, ff_fast %.2fx)" % (k, ff_s, ff_fast_s))
+    slow_note = (" Kernels slower than FP64 in at least one tier: %s."
+                 % "; ".join(slow)) if slow else ""
     caption = (
         "Speedup of xp::ff and xp::ff_fast over FP64 (double) for the 24 converted Omega "
         "functions grouped by kernel family: three TEOS-10 EOS kernels, four VertMix kernels, "
@@ -260,12 +291,9 @@ def fig_a(nsys, out):
         "PressureGrad functions (" + CONTEXT + "). Bar height is median-of-rounds baseline time "
         "divided by median-of-rounds patched time; error bars show min to max across the 3 rounds. "
         "Times inside bars are the cumulative GPU time of that kernel over the %d profiled steps; "
-        "baseline FP64 cumulative times are in the x-axis tick labels. Measured, not projected. "
-        "VertMix::VertMixImplicit, Tendencies::computeTracerTendenciesOnly, "
-        "AuxiliaryState::computePseudoThicknessAux, and VertAdv::computePseudoThicknessVAdvTend "
-        "are slower than FP64 in both tiers; PressureGrad::computeColumnScan is slower in xp::ff "
-        "(0.92x) and near parity in xp::ff_fast (1.01x)." % NSTEPS
-    )
+        "baseline FP64 cumulative times are in the x-axis tick labels. Measured, not projected."
+        % NSTEPS
+    ) + slow_note
     save(fig, out, "perfA_kernel_speedup", caption)
     return sp, tm
 
@@ -356,12 +384,18 @@ def fig_c(res, out):
         ("EOS", "eos_gpu/timings.txt", "-", "o"),
         ("VertMix", "vertmix_micro/timings.txt", "--", "s"),
     ]
+    missing = [rel for _, rel, _, _ in families if not (res / rel).is_file()]
+    if missing:
+        print("skipping perfC_speedup_vs_size (missing microbench data: %s)" %
+              ", ".join(missing))
+        return None, None, None
+    _, gpu = detect_platform(res, out)
     fig, ax = plt.subplots(figsize=(8.5, 5.6))
     micro = {}
     all_ns = {}
     for fam, rel, ls, marker in families:
         t = load_timings(res / rel)
-        srcT = "results/GB300/" + rel
+        srcT = "results/%s/" % PLATFORM + rel
         Ns = sorted({n for (_, n) in t})
         all_ns[fam] = Ns
         micro[fam] = {}
@@ -399,12 +433,13 @@ def fig_c(res, out):
     fig.tight_layout()
     caption = (
         "Speedup of xp::ff and xp::ff_fast over FP64 (double) as a function of problem size N "
-        "(cell-layer points, 60 layers) on a GB300, standalone microbenchmarks (median with "
+        "(cell-layer points, 60 layers) on a %s, standalone microbenchmarks (median with "
         "min..max error bars). Solid lines (circles): EOS TEOS-10 specific-volume polynomial "
         "(one kernel launch per N). Dashed lines (squares): full VertMix::VertMixImplicit (tangential "
         "velocity reconstruction plus kinetic energy and bottom-drag aux, real QU240 connectivity, "
         "2 launches per call). The VertMix curves are below 1 at large N, consistent with the "
         "in-situ VertMixImplicit result in perfA; they are not in-situ measurements."
+        % gpu
     )
     save(fig, out, "perfC_speedup_vs_size", caption)
     return micro, all_ns, None
@@ -417,6 +452,7 @@ def main():
     ap.add_argument("--results", type=Path, default=root / "results" / "GB300")
     ap.add_argument("--out", type=Path, default=root / "figures" / "GB300")
     a = ap.parse_args()
+    configure_platform(a.results, a.out)
     (a.out / "data").mkdir(parents=True, exist_ok=True)
     nsys = load_nsys(a.results)
     sp, tm = fig_a(nsys, a.out)

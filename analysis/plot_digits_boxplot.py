@@ -57,6 +57,22 @@ VA_Q = [(q, q) for q in D.QUANTITIES]
 PG_Q = [(q, q) for q in P.QUANTITIES]
 
 
+def resolve_meta(npz_path, stem=None):
+    """Find *_meta.json next to the npz, or under results/GB{200,300}/<stem>/."""
+    if stem is None:
+        stem = os.path.splitext(os.path.basename(npz_path))[0]
+    candidates = [
+        os.path.splitext(npz_path)[0] + '_meta.json',
+        os.path.join(ROOT, 'results', 'GB200', stem, stem + '_meta.json'),
+        os.path.join(ROOT, 'results', 'GB300', stem, stem + '_meta.json'),
+        os.path.join(ROOT, 'results', stem, stem + '_meta.json'),
+    ]
+    for path in candidates:
+        if os.path.exists(path):
+            return path
+    raise SystemExit('meta not found for %s; tried:\n  %s' % (npz_path, '\n  '.join(candidates)))
+
+
 def load_series_precomputed(npz_path, meta_path, quantities, cap):
     """VertAdv npz stores finished digit arrays under '<Quantity>_<tier>_digits'."""
     z = np.load(npz_path)
@@ -76,10 +92,7 @@ def load_series_precomputed(npz_path, meta_path, quantities, cap):
 def load_series(npz_path, quantities, digits_fn, extra_kw):
     """series[t][i] = digits array for quantity i of type t; also n_points and n_nonfinite"""
     z = np.load(npz_path)
-    meta_path = os.path.splitext(npz_path)[0] + '_meta.json'
-    if not os.path.exists(meta_path):
-        stem = os.path.splitext(os.path.basename(npz_path))[0]
-        meta_path = os.path.join(ROOT, 'results', stem, stem + '_meta.json')
+    meta_path = resolve_meta(npz_path)
     meta = json.load(open(meta_path))
     series = {t: [] for t in TYPES}
     npts = {}
@@ -119,11 +132,9 @@ def main():
     s_tend, n_tend, nf_tend = load_series(a.tendencies_npz, TEND_Q, T.digits_vec, {'cap': cap})
     s_aux, n_aux, nf_aux = load_series(a.aux_npz, AUX_Q, A.digits_vec, {'cap': cap})
     s_va, n_va, nf_va = load_series_precomputed(
-        a.vertadv_npz, os.path.join(ROOT, 'results', 'vertadv_digits', 'vertadv_digits_meta.json'),
-        VA_Q, cap)
+        a.vertadv_npz, resolve_meta(a.vertadv_npz, 'vertadv_digits'), VA_Q, cap)
     s_pg, n_pg, nf_pg = load_series_precomputed(
-        a.pgrad_npz, os.path.join(ROOT, 'results', 'pgrad_digits', 'pgrad_digits_meta.json'),
-        PG_Q, cap)
+        a.pgrad_npz, resolve_meta(a.pgrad_npz, 'pgrad_digits'), PG_Q, cap)
     quantities = ([q for q, _ in EOS_Q] + [q for q, _ in VM_Q] + [q for q, _ in TEND_Q]
                   + [q for q, _ in AUX_Q] + [q for q, _ in VA_Q] + [q for q, _ in PG_Q])
     labels = quantities  # names are unique across the six families
@@ -208,6 +219,12 @@ def main():
     n_pg_cell = n_pg[('double', 'ReconSlopeCt')]
     n_pg_edge = n_pg[('double', 'FiniteVolumeTend')]
     n_pg_iface = n_pg[('double', 'DeltaZFixedP')]
+    if 'GB200' in os.path.abspath(a.out):
+        platform_note = ' Measured on B200/blackwell00.'
+    elif 'GB300' in os.path.abspath(a.out):
+        platform_note = ' Measured on GB300.'
+    else:
+        platform_note = ''
     caption = (
         'Precise decimal digits of all %d quantities written by the 24 converted Omega '
         'functions. TEOS-10 EOS (%d quantities on the EOS QU240 state: %d active cell-layer points '
@@ -228,7 +245,7 @@ def main():
            len(TEND_Q), n_tend_cell, n_tend_edge, n_aux_q, n_aux_edge, n_aux_cell, n_aux_vert,
            len(VA_Q), n_va_iface, n_va_edge, len(PG_Q), n_pg_cell, n_pg_edge, n_pg_iface,
            cap, nf_eos + nf_vm + nf_tend + nf_aux + nf_va + nf_pg)
-    )
+    ) + platform_note
     with open(a.out + '.txt', 'w') as f:
         f.write(caption + '\n')
     print('saved %s.png, %s.pdf, and %s.txt' % (a.out, a.out, a.out))

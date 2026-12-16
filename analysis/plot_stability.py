@@ -39,6 +39,17 @@ COL = {
 SCALE_TMEAN = 1e11
 SCALE_SMEAN = 1e10
 
+PLATFORM_GPU = "GB300"
+RESULTS_PREFIX = "results/GB300/stability"
+
+
+def platform_label(results_dir, out_dir):
+    """GPU phrase for captions: GB200 -> B200/blackwell00; else GB300."""
+    blob = "%s %s" % (results_dir, out_dir)
+    if "GB200" in blob:
+        return "B200/blackwell00", "results/GB200/stability"
+    return "GB300", "results/GB300/stability"
+
 
 def read_csv(path):
     rows = []
@@ -254,7 +265,7 @@ def plot_headline(acc_rows, cons_rows, out_dir, tag, extra_1k_days=None):
     caption = (
         "Main stability headline figure for the six-family float-float Omega model on QU240 "
         "(official oQU240 SplitExplicitRK2: dt = 1 hour, BtrTimeStep = 3 min, ViscDel4 = 2.0e14; "
-        "%d steps / %.2f days; %d checkpoints from results/GB300/stability/accuracy_%s.csv). "
+        "%d steps / %.2f days; %d checkpoints from %s/accuracy_%s.csv; %s). "
         "All panels compare xp::ff (solid blue) and xp::ff_fast (dashed orange) to the FP64 "
         "baseline; the gray band is the true min-to-max envelope of the three FP64 1e-12 "
         "sensitivity pairs {noise_1e-12_s1 vs FP64 baseline, noise_1e-12_s2 vs FP64 baseline, "
@@ -272,7 +283,7 @@ def plot_headline(acc_rows, cons_rows, out_dir, tag, extra_1k_days=None):
         "|dS_mean| = %.2e / %.2e / %.2e PSU; |rel_dH| = %.2e / %.2e / %.2e; "
         "|rel_dMS| = %.2e / %.2e / %.2e (FP64 baseline / xp::ff / xp::ff_fast)."
         % (
-            max_step, max_days, len(steps), tag, peak_dV,
+            max_step, max_days, len(steps), RESULTS_PREFIX, tag, PLATFORM_GPU, peak_dV,
             final_stats["max_abs_dT"][0], final_stats["max_abs_dT"][1],
             final_stats["max_abs_dT"][2], final_stats["max_abs_dT"][3],
             final_stats["rms_dT"][0], final_stats["rms_dT"][1],
@@ -405,7 +416,7 @@ def plot_diagnostics(acc_rows, cons_rows, out_dir, tag, extra_1k_days=None):
     caption = (
         "Optional appendix heat/salt conservation diagnostics for the six-family "
         "float-float Omega model on QU240 (%d steps / %.2f days; data from "
-        "results/GB300/stability/conservation_%s.csv). Panels (a) and (b) show absolute "
+        "%s/conservation_%s.csv; %s). Panels (a) and (b) show absolute "
         "volume-weighted mean temperature and salinity drift for FP64 baseline, xp::ff, "
         "and xp::ff_fast, with on-panel peak callouts in K and PSU (and as a fraction of "
         "the global mean). Map-spread and N^2 mixing-disagreement counts are on the "
@@ -415,7 +426,7 @@ def plot_diagnostics(acc_rows, cons_rows, out_dir, tag, extra_1k_days=None):
         "peak |dS_mean| = %.2e / %.2e / %.2e PSU "
         "(FP64 baseline / xp::ff / xp::ff_fast)."
         % (
-            max_step, max_days, tag, peak_dV,
+            max_step, max_days, RESULTS_PREFIX, tag, PLATFORM_GPU, peak_dV,
             peak_dT["off"], peak_dT["ff"], peak_dT["ff_fast"],
             peak_dS["off"], peak_dS["ff"], peak_dS["ff_fast"],
         )
@@ -431,6 +442,8 @@ def main():
     ap.add_argument("--tag", default="auto", help="auto | 1000steps | 5000steps")
     args = ap.parse_args()
 
+    global PLATFORM_GPU, RESULTS_PREFIX
+    PLATFORM_GPU, RESULTS_PREFIX = platform_label(args.results, args.out)
     tag = pick_tag(args.results, args.tag)
     acc_rows = read_csv(os.path.join(args.results, "accuracy_%s.csv" % tag))
     cons_rows = read_csv(os.path.join(args.results, "conservation_%s.csv" % tag))
