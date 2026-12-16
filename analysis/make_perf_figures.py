@@ -203,6 +203,12 @@ def fig_a(nsys, out):
     ]
     fam_kernels = {f: [k for k, fam in CONVERTED if fam == f] for f, _ in fam_order}
     max_n = max(len(ks) for ks in fam_kernels.values())
+    # GB200: all converted kernels are <=~1x; keep bars readable (labels above bars).
+    # GB300: keep the original log range that fits ~4x speedups.
+    if PLATFORM == "GB200":
+        y0, y1, yticks = 0.08, 1.5, [0.1, 0.25, 0.5, 1.0]
+    else:
+        y0, y1, yticks = 0.4, 6.5, [0.5, 1, 2, 4]
     short_fn = {
         "computeSpecVolAndDerivs": "computeSpecVolAndDerivs",
         "computeBruntVaisalaFreqSq": "computeBruntVaisalaFreqSq",
@@ -238,13 +244,14 @@ def fig_a(nsys, out):
             y = np.array([sp[k][v][0] for k in ks])
             lo = np.array([sp[k][v][1] for k in ks])
             hi = np.array([sp[k][v][2] for k in ks])
-            ax.bar(x + off, y - 0.4, bw, bottom=0.4, color=COL[v], label=LABEL[v], edgecolor="k",
+            ax.bar(x + off, y - y0, bw, bottom=y0, color=COL[v], label=LABEL[v], edgecolor="k",
                    linewidth=0.5, yerr=[y - lo, hi - y], capsize=4, error_kw={"elinewidth": 1})
             for i, k in enumerate(ks):
                 ax.text(x[i] + off, hi[i] * 1.05, "%.2fx" % y[i], ha="center", va="bottom",
                         fontsize=8.5, fontweight="bold")
-                if y[i] >= 0.85:
-                    ax.text(x[i] + off, 0.44, "%.1f ms" % tm[k][v], ha="center", va="bottom",
+                # Interior ms label only when the bar is tall enough to hold it.
+                if y[i] >= max(0.85, 2.2 * y0):
+                    ax.text(x[i] + off, y0 * 1.1, "%.1f ms" % tm[k][v], ha="center", va="bottom",
                             fontsize=7.5, color="white", rotation=90)
                 rec("F-A", "speedup_vs_double", "%s/%s" % (k, v), y[i], lo[i], hi[i], "x", SRC)
                 rec("F-A", "cumulative_time_%dsteps" % NSTEPS, "%s/%s" % (k, v), tm[k][v], None,
@@ -257,8 +264,8 @@ def fig_a(nsys, out):
         ax.axhline(1.0, color="k", ls="--", lw=1)
         ax.set_xlim(-0.55, max_n - 0.45)
         ax.set_yscale("log")
-        ax.set_ylim(0.4, 6.5)
-        ax.set_yticks([0.5, 1, 2, 4])
+        ax.set_ylim(y0, y1)
+        ax.set_yticks(yticks)
         ax.get_yaxis().set_major_formatter(matplotlib.ticker.ScalarFormatter())
         ax.yaxis.set_minor_formatter(matplotlib.ticker.NullFormatter())
         ax.set_xticks(x)
@@ -323,7 +330,8 @@ def fig_b(nsys, out):
             ("PressureGrad", pgr, FAM_COL["PressureGrad"], "converted PressureGrad functions (3)"),
             ("other", other, OTHER_COL, "other GPU kernels (not converted)"),
             ("gap", gap, GAP_COL, "launch/idle gap")]
-    ymax = 1.38 * wall["baseline"]
+    # On GB200, xpmath is slower than FP64, so scale to the tallest bar (not baseline).
+    ymax = 1.38 * max(wall.values())
     bottom = np.zeros(3)
     for name, d, color, lab in segs:
         h = np.array([d[v] for v in VARIANTS])
