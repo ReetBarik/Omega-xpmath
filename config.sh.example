@@ -2,7 +2,13 @@
 # nothing else in the repo hard-codes a user or project directory.
 
 # Big scratch area: dependency builds, Omega build, runs, meshes. Not in git.
+# Use a separate WORK tree per platform (e.g. .../rbarik_omega_run for GB300,
+# .../rbarik_omega_run_gb200 for B200) so installs do not overwrite each other.
 export WORK=${WORK:-/vast/projects/pepper_hep/$USER/omega_xpmath_work}
+
+# Active GPU platform: gb300 (Grace+Blackwell sm_103) or gb200 (x86_64 B200 sm_100).
+# Selects env/${MACHINE}.sh, default OMEGA_BUILD, and -DOMEGA_CIME_MACHINE.
+export MACHINE=${MACHINE:-gb300}
 
 # Omega source tree (vendored in-repo under omega/; run scripts/00_init_submodules.sh first).
 export OMEGA_SRC=${OMEGA_SRC:-$REPO_ROOT/omega}
@@ -14,5 +20,6 @@ export XPMATH_ROOT=${XPMATH_ROOT:-$WORK/xpmath-install}
 export KOKKOS_ROOT=${KOKKOS_ROOT:-$WORK/kokkos-install}
 
 # GPU node used for runs (scripts only check you are on it; they do not ssh/submit).
+# gb300: graceblackwell01 ; gb200: blackwell00
 export GPU_NODE=${GPU_NODE:-graceblackwell01}
 export BUILD_JOBS=${BUILD_JOBS:-8}

@@ -4,13 +4,23 @@
 | Role | Node | Notes |
 |---|---|---|
 | CPU-only studies, edits | `jlselogin7` (x86_64) | no GPU, no `nvcc` on PATH. A binary built here does **not** run on the GB300 (`Exec format error`). |
-| GPU runs | `graceblackwell01` (aarch64, 72 cores, 1x GB300, compute capability 10.3 = sm_103, 252 GB, driver 615.71) | all reported GPU numbers. `graceblackwell00` refused ssh connections when we tried it, so it was never used. |
+| GPU runs (GB300) | `graceblackwell01` (aarch64, 72 cores, 1x GB300, compute capability 10.3 = sm_103, 252 GB, driver 615.71) | reported GB300 GPU numbers. `graceblackwell00` refused ssh when first tried. |
+| GPU runs (B200) | `blackwell00` (x86_64, 8x NVIDIA B200, compute capability 10.0 = sm_100) | `MACHINE=gb200` in `config.sh`; separate `$WORK` tree from GB300. Use 1 MPI rank = 1 GPU. |
+
+Set `MACHINE=gb300` or `MACHINE=gb200` in `config.sh`; scripts load `env/${MACHINE}.sh`.
 
 ## Toolchain actually used on the GB300
 - `gcc/11.2.0`, `cuda/13.3.1` (nvcc 13.3.73), `cmake/4.4.3` via `module use /soft/modulefiles`.
 - Kokkos 5.1.0: Omega's in-tree copy (EKAT's `extern/kokkos`, pinned in `pins.env`) and a separate
   install for the standalone studies. Both target `BLACKWELL103`.
 - xpmath-kokkos at the commit in `pins.env`.
+
+## Toolchain on blackwell00 (B200)
+- `gcc/11.1.0` (11.2.0 is not on this node), `cuda/13.3.1` (nvcc 13.3.73), `cmake/4.5.0`
+  (4.4.3 is not on this node) via `module use /soft/modulefiles`.
+- Kokkos arch: `BLACKWELL100` / `CMAKE_CUDA_ARCHITECTURES=100` (sm_100). Confirmed present in
+  Kokkos 5.1.0 (`Kokkos_ARCH_BLACKWELL100`).
+- Same pinned Omega / xpmath / dep versions as GB300; rebuild deps under the B200 `$WORK` (x86_64).
 
 ## Things that broke, and the workaround kept in the scripts
 | Problem | Workaround |
@@ -31,7 +41,8 @@
   That affects any other CIME work you do from the same account.
 - Nothing in these scripts submits batch jobs or ssh-es; run them on a node you hold.
 - The vendored `omega/` source tree is never modified by the build/run scripts; all builds go out-of-source under `$WORK`.
-- Machine definitions live in `machines/` (`config_machines.xml.in`, `gb300_gnugpu.cmake`) and are templated into `$WORK/cime_user` by `scripts/03_setup_machine.sh`.
+- Machine definitions live in `machines/` (`config_machines.xml.in`, `gb300_gnugpu.cmake`,
+  `gb200_gnugpu.cmake`) and are templated into `$WORK/cime_user` by `scripts/03_setup_machine.sh`.
 - Submodules under `omega/` are initialized and SHA-verified over HTTPS by `scripts/00_init_submodules.sh`.
 
 ## Meshes

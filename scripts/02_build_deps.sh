@@ -1,15 +1,17 @@
 #!/bin/bash
-# Build MPICH, PnetCDF, parallel HDF5, NetCDF-C and ParMETIS from source into $DEPS (aarch64 GB300).
+# Build MPICH, PnetCDF, parallel HDF5, NetCDF-C and ParMETIS from source into $DEPS.
 # Mirrors the build that was used for the reported results, with paths taken from config.sh.
-# Run on the GPU node (aarch64). About 1 GB of build tree, ~70 MB installed.
+# Run on the GPU node matching MACHINE (aarch64 GB300 or x86_64 B200). About 1 GB of build tree,
+# ~70 MB installed.
 #
 # Fixes that were needed and are kept here:
 #  * PnetCDF must be built with -fPIC or NetCDF fails to link against it.
 #  * ParMETIS does not install libmetis.a / metis.h, so they are copied by hand.
-#  * ParMETIS's 'make config' needs cmake (module cmake/3.22.1; do not use 4.4.3 here).
+#  * ParMETIS's 'make config' needs cmake (module cmake/3.22.1; do not use 4.x here).
 #  * MPICH is built without CUDA support, so Omega must be configured with -DOMEGA_MPI_ON_DEVICE=OFF.
 set -euo pipefail
-source "$(dirname "$0")/../env/gb300.sh"
+source "$(dirname "$0")/../env/common.sh"
+source_gpu_env
 J=$BUILD_JOBS
 S=$DEPS_SRC; I=$DEPS; W=$DEPS_BUILD
 mkdir -p "$W" "$I"; cd "$W"

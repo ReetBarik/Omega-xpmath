@@ -39,9 +39,9 @@ Results marked "ncu" in `results/GB300/ncu` came from an agent-driven run and ha
 omega/                vendored minimal standalone Omega tree (base d70bcaa + EOS and VertMix xpmath commits) and pinned submodules
 pins.env              pinned versions: Omega base SHA, submodule SHAs, xpmath commit, dependency checksums
 config.sh.example     copy to config.sh (git-ignored): WORK, OMEGA_SRC (defaults to $REPO_ROOT/omega), XPMATH_ROOT, KOKKOS_ROOT
-env/                  common.sh (paths), gb300.sh (modules), login_x86.sh
-scripts/              numbered pipeline for Omega on the GB300 (00..16) + study build/run scripts
-machines/, shim/      CIME machine definition and shims for the GB300, templated by scripts/03
+env/                  common.sh (paths), gb300.sh / gb200.sh (modules), login_x86.sh
+scripts/              numbered pipeline for Omega (00..16) + study build/run scripts; MACHINE selects platform
+machines/, shim/      CIME machine definitions (gb300 + gb200) and shims, templated by scripts/03
 configs/              omega.yml used for the QU240 profiling run
 studies/              standalone re-implementations of Omega kernels:
                         smoke, eos_study (CPU), gpu_bench (GPU EOS), pgf_study (CPU), pgf_gpu (GPU)
